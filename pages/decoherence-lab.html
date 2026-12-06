@@ -83,6 +83,15 @@
     .dual-panel-label { font-family: var(--font-mono); font-size: .66rem; text-transform: uppercase; letter-spacing: .07em; color: var(--text-muted); margin-bottom: var(--sp-2); }
     .bloch-svg { width: 100%; height: auto; display: block; }
     .scope-canvas { width: 100%; height: 170px; display: block; border-radius: 6px; background: color-mix(in srgb, var(--bg-base) 55%, transparent); }
+    .dl-ctls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .55rem 1.2rem; margin-top: var(--sp-4); padding-top: var(--sp-3); border-top: 1px dashed var(--border); }
+    .dl-ctl label { display: flex; justify-content: space-between; gap: .5rem; font-size: .78rem; color: var(--text-secondary); }
+    .dl-ctl label b { font-family: var(--font-mono); color: var(--text-primary); font-weight: 600; }
+    .dl-ctl input[type=range] { width: 100%; }
+    .dl-seg { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-size: .78rem; color: var(--text-secondary); }
+    .dl-seg button { font: 600 .74rem/1 var(--font-sans, inherit); padding: .32rem .7rem; border-radius: 999px; border: 1px solid var(--border-med); background: transparent; color: var(--text-secondary); cursor: pointer; }
+    .dl-seg button[aria-pressed="true"] { border-color: var(--ink-blue); color: var(--text-primary); background: color-mix(in srgb, var(--ink-blue) 14%, transparent); }
+    .dl-seg button:disabled { opacity: .45; cursor: not-allowed; }
+    .dl-hint { grid-column: 1 / -1; margin: 0; font-size: .78rem; color: var(--text-muted); }
     .readout { font-family: var(--font-mono); font-size: .74rem; color: var(--text-secondary); margin-top: var(--sp-2); text-align: right; min-height: 1em; }
 
     /* ── Callout (nuance box, distinct from theory-box) ──── */
@@ -189,17 +198,21 @@
       </div>
 
       <h2 class="section-title" id="dissipation"><span class="accent">03</span> Dissipation — T&#8321;</h2>
-      <p class="section-sub">Turn on spontaneous emission: $\Gamma>0$, and with no extra dephasing $\gamma_\perp=\Gamma/2$ exactly (natural/homogeneous broadening). Real energy now leaves into the vacuum field every time the atom sits in $|e\rangle$. Watch several full oscillations decay before the sweep resets.</p>
+      <p class="section-sub">Turn on spontaneous emission: $\Gamma>0$, and with no extra dephasing $\gamma_\perp=\Gamma/2$ exactly (natural/homogeneous broadening). Real energy now leaves into the vacuum field every time the atom sits in $|e\rangle$. Watch several full oscillations decay before the sweep resets, then slide Γ up against the drive and see where the vector ends up.</p>
       <div class="dual-view">
         <div class="dual-head"><b>Damped Rabi oscillation</b><span class="rate-chip">1/T&#8321; = &Gamma;</span></div>
         <div class="dual-grid">
-          <div class="dual-panel"><div class="dual-panel-label">Bloch sphere</div><svg class="bloch-svg" id="bloch-b" viewBox="0 0 260 260" role="img" aria-label="Bloch vector spiraling inward and downward toward the ground-state pole over several oscillations, then resetting."></svg></div>
-          <div class="dual-panel"><div class="dual-panel-label">Detector signal &sigma;<sub>z</sub>(t) — oscilloscope sweep</div><canvas class="scope-canvas" id="scope-b" role="img" aria-label="Scope b interactive visualization"></canvas><div class="readout" id="read-b"></div></div>
+          <div class="dual-panel"><div class="dual-panel-label">Bloch sphere</div><svg class="bloch-svg" id="bloch-b" viewBox="0 0 260 260" role="img" aria-label="Bloch vector spiraling inward toward its driven steady state, marked on the sphere, then resetting."></svg></div>
+          <div class="dual-panel"><div class="dual-panel-label">Detector signal &sigma;<sub>z</sub>(t) — oscilloscope sweep</div><canvas class="scope-canvas" id="scope-b" role="img" aria-label="Damped Rabi oscillation of the population inversion settling at its steady-state value"></canvas><div class="readout" id="read-b"></div></div>
+        </div>
+        <div class="dl-ctls">
+          <div class="dl-ctl"><label for="dl-g-b">Damping Γ / Ω <b id="dl-g-b-v">0.12</b></label><input type="range" id="dl-g-b" min="0" max="5" step="0.01" value="0.12"></div>
+          <p class="dl-hint" id="dl-hint-b"></p>
         </div>
       </div>
       <div class="formula-box" style="--fb-accent:var(--ink-rust);border-left:3px solid var(--ink-rust)">
         $$\sigma_z(t) = -1 + \frac{\Omega^2}{\Omega^2+\Gamma^2/2}\left[1-e^{-3\Gamma t/4}\left(\cos\Omega_\Gamma t + \frac{3\Gamma}{4\Omega_\Gamma}\sin\Omega_\Gamma t\right)\right], \qquad \Omega_\Gamma = \sqrt{\Omega^2-(\Gamma/4)^2}$$
-        <p style="text-align:left;color:var(--text-muted);font-size:.83rem;margin-top:.5rem">Torrey's exact resonance solution, Steck §5.5.2 (starting in $|g\rangle$). Same oscillation as §02, now spiraling into the ball and settling on the pole. $\Omega_\Gamma$ and the $e^{-3\Gamma t/4}$ envelope are exactly what you fit to Rabi-flop data to extract T&#8321;.</p>
+        <p style="text-align:left;color:var(--text-muted);font-size:.83rem;margin-top:.5rem">Torrey's exact resonance solution, Steck §5.5.2 (starting in $|g\rangle$). Same oscillation as §02, now spiraling into the ball. It settles at the steady state σ<sub>z</sub> = −Γ²/(Γ² + 2Ω²) (the ring on the sphere): near the centre when Ω ≫ Γ, because the drive keeps the transition saturated, and down toward |g⟩ only as Γ grows to rival Ω. The formula holds while Γ &lt; 4Ω; beyond that Ω<sub>Γ</sub> is imaginary and the approach is overdamped, with no oscillation at all. $\Omega_\Gamma$ and the $e^{-3\Gamma t/4}$ envelope are exactly what you fit to Rabi-flop data to extract T&#8321;.</p>
       </div>
       <div class="theory-box">
         <h4>What actually happens physically</h4>
@@ -207,12 +220,20 @@
       </div>
 
       <h2 class="section-title" id="dephasing"><span class="accent">04</span> Dephasing — T&#8322;* / T<sub>&phi;</sub></h2>
-      <p class="section-sub">Set $\Gamma=0$ again — no energy loss anywhere — but now five atoms (or five repeated shots) each see a slightly different detuning $\Delta_i$: laser-linewidth jitter, a field gradient, spatial intensity variation across a tweezer array. Watch the five thin traces: <b>none of them decay</b>. What decays is only their average.</p>
+      <p class="section-sub">Set $\Gamma=0$ again — no energy loss anywhere — but now five atoms (or five repeated shots) each see a slightly different detuning $\Delta_i$: laser-linewidth jitter, a field gradient, spatial intensity variation across a tweezer array. Watch the five thin traces: <b>none of them decay</b>. What decays is only their average. Then switch to free precession (the Ramsey situation: a π/2 pulse, then no drive) and turn on the echo.</p>
       <div class="dual-view">
-        <div class="dual-head"><b>Ensemble of 5, detuning spread &plusmn;0.4&Omega;</b><span class="rate-chip">&Gamma;=0, 1/T<sub>&phi;</sub></span></div>
+        <div class="dual-head"><b id="head-c">Ensemble of 5, detuning spread &plusmn;0.4&Omega;</b><span class="rate-chip">&Gamma;=0, 1/T<sub>&phi;</sub></span></div>
         <div class="dual-grid">
           <div class="dual-panel"><div class="dual-panel-label">Bloch sphere — 5 members + live average</div><svg class="bloch-svg" id="bloch-c" viewBox="0 0 260 260" role="img" aria-label="Five thin Bloch vectors at the same latitude fanning apart while the bold average vector shrinks toward the axis."></svg></div>
-          <div class="dual-panel"><div class="dual-panel-label">Detector signal — 5 members + live average</div><canvas class="scope-canvas" id="scope-c" role="img" aria-label="Scope c interactive visualization"></canvas><div class="readout" id="read-c"></div></div>
+          <div class="dual-panel"><div class="dual-panel-label" id="lbl-scope-c">Detector signal — 5 members + live average</div><canvas class="scope-canvas" id="scope-c" role="img" aria-label="Signal of the five ensemble members and their average"></canvas><div class="readout" id="read-c"></div></div>
+        </div>
+        <div class="dl-ctls">
+          <div class="dl-seg" role="group" aria-label="Drive"><span>Drive:</span>
+            <button type="button" data-dl-mode="driven" aria-pressed="true">Driven (Rabi)</button>
+            <button type="button" data-dl-mode="free" aria-pressed="false">Free precession (Ramsey)</button>
+            <button type="button" id="dl-echo" aria-pressed="false" disabled>π-pulse echo at T</button></div>
+          <div class="dl-ctl"><label for="dl-s-c">Detuning spread ±Δ / Ω <b id="dl-s-c-v">0.40</b></label><input type="range" id="dl-s-c" min="0" max="1" step="0.01" value="0.4"></div>
+          <p class="dl-hint" id="dl-hint-c"></p>
         </div>
       </div>
       <div class="callout">
@@ -227,12 +248,16 @@
       </div>
 
       <h2 class="section-title" id="decoherence-combined"><span class="accent">05</span> Decoherence — T&#8322;, both at once</h2>
-      <p class="section-sub">Real experiments have both: $\Gamma>0$ <i>and</i> a $\Delta_i$ spread. The same five atoms individually relax toward $|g\rangle$ while also drifting out of phase with each other — the ensemble average spirals inward and down at once, over several visible oscillations before settling.</p>
+      <p class="section-sub">Real experiments have both: $\Gamma>0$ <i>and</i> a $\Delta_i$ spread. The same five atoms each damp toward the driven steady state while also drifting out of phase with each other — the ensemble average spirals inward toward that steady state, over several visible oscillations before settling. Raise either knob and watch which one sets how fast the average shrinks.</p>
       <div class="dual-view">
         <div class="dual-head"><b>Both mechanisms, same ensemble</b><span class="rate-chip">1/T&#8322; (net)</span></div>
         <div class="dual-grid">
-          <div class="dual-panel"><div class="dual-panel-label">Bloch sphere — combined</div><svg class="bloch-svg" id="bloch-d" viewBox="0 0 260 260" role="img" aria-label="Five vectors spiraling toward the pole while fanning apart, average vector shown with a color that blends from rust to blue."></svg></div>
-          <div class="dual-panel"><div class="dual-panel-label">Detector signal — combined</div><canvas class="scope-canvas" id="scope-d" role="img" aria-label="Scope d interactive visualization"></canvas><div class="readout" id="read-d"></div></div>
+          <div class="dual-panel"><div class="dual-panel-label">Bloch sphere — combined</div><svg class="bloch-svg" id="bloch-d" viewBox="0 0 260 260" role="img" aria-label="Five vectors spiraling inward toward the driven steady state while fanning apart, average vector shown with a color that blends from rust to blue."></svg></div>
+          <div class="dual-panel"><div class="dual-panel-label">Detector signal — combined</div><canvas class="scope-canvas" id="scope-d" role="img" aria-label="Signal of the five ensemble members and their average with both damping and dephasing"></canvas><div class="readout" id="read-d"></div></div>
+        </div>
+        <div class="dl-ctls">
+          <div class="dl-ctl"><label for="dl-g-d">Damping Γ / Ω <b id="dl-g-d-v">0.12</b></label><input type="range" id="dl-g-d" min="0" max="2" step="0.01" value="0.12"></div>
+          <div class="dl-ctl"><label for="dl-s-d">Detuning spread ±Δ / Ω <b id="dl-s-d-v">0.40</b></label><input type="range" id="dl-s-d" min="0" max="1" step="0.01" value="0.4"></div>
         </div>
       </div>
       <div class="formula-box">
@@ -376,15 +401,17 @@
     return function(cx,cy,pts){ pts.forEach((p,i)=>{ lines[i].setAttribute('x1',cx); lines[i].setAttribute('y1',cy); lines[i].setAttribute('x2',p.sx); lines[i].setAttribute('y2',p.sy); }); };
   }
 
-  function deriv(st,Delta,Gamma,gPerp){
+  // Optical Bloch equations (Steck §5.5): drive Om about x, detuning Delta, T1 rate Gamma, transverse rate gPerp.
+  // Om = 0 is free precession (the Ramsey dark time).
+  function deriv(st,Delta,Gamma,gPerp,Om){
     const x=st[0],y=st[1],z=st[2];
-    return [ Delta*y - gPerp*x, -Delta*x - OMEGA*z - gPerp*y, OMEGA*y - Gamma*(z+1) ];
+    return [ Delta*y - gPerp*x, -Delta*x - Om*z - gPerp*y, Om*y - Gamma*(z+1) ];
   }
-  function rk4(st,Delta,Gamma,gPerp,h){
-    const k1=deriv(st,Delta,Gamma,gPerp);
-    const s2=[st[0]+h/2*k1[0], st[1]+h/2*k1[1], st[2]+h/2*k1[2]]; const k2=deriv(s2,Delta,Gamma,gPerp);
-    const s3=[st[0]+h/2*k2[0], st[1]+h/2*k2[1], st[2]+h/2*k2[2]]; const k3=deriv(s3,Delta,Gamma,gPerp);
-    const s4=[st[0]+h*k3[0], st[1]+h*k3[1], st[2]+h*k3[2]]; const k4=deriv(s4,Delta,Gamma,gPerp);
+  function rk4(st,Delta,Gamma,gPerp,h,Om){
+    const k1=deriv(st,Delta,Gamma,gPerp,Om);
+    const s2=[st[0]+h/2*k1[0], st[1]+h/2*k1[1], st[2]+h/2*k1[2]]; const k2=deriv(s2,Delta,Gamma,gPerp,Om);
+    const s3=[st[0]+h/2*k2[0], st[1]+h/2*k2[1], st[2]+h/2*k2[2]]; const k3=deriv(s3,Delta,Gamma,gPerp,Om);
+    const s4=[st[0]+h*k3[0], st[1]+h*k3[1], st[2]+h*k3[2]]; const k4=deriv(s4,Delta,Gamma,gPerp,Om);
     return [ st[0]+h/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]), st[1]+h/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]), st[2]+h/6*(k1[2]+2*k2[2]+2*k3[2]+k4[2]) ];
   }
 
@@ -459,15 +486,29 @@
     const n=cfg.deltas.length;
     const thinBloch = (svg && n>1) ? makeThin(svg,n,cfg.thinColor()) : null;
     const live = svg ? makeLive(svg,proj,cfg.CX||130,cfg.CY||138,26) : null;
+    // optional marker (the driven steady state in §03): a ring on the sphere, re-projected with the view
+    let mark=null, markLbl=null;
+    if (svg && cfg.marker){
+      mark=mk('circle',{r:5,fill:'none','stroke-width':1.6,stroke:'var(--text-secondary)','stroke-dasharray':'2 2'});
+      markLbl=mk('text',{'font-family':'var(--font-mono)','font-size':9,fill:'var(--text-muted)'}); markLbl.textContent='steady state';
+      svg.appendChild(mark); svg.appendChild(markLbl);
+    }
+    function placeMark(){
+      if(!mark) return; const v=cfg.marker(); const q=proj(v[0],v[1],v[2]);
+      mark.setAttribute('cx',q.sx); mark.setAttribute('cy',q.sy); markLbl.setAttribute('x',q.sx+8); markLbl.setAttribute('y',q.sy+3);
+    }
     const ctx = cfg.canvasId ? canvasSetup(cfg.canvasId) : null;
     const readoutEl = cfg.readoutId ? document.getElementById(cfg.readoutId) : null;
 
-    let states = cfg.deltas.map(()=>[0,0,-1]);
-    let simTime = 0;
+    // free precession starts on the equator, as after an ideal π/2 pulse about x from |g⟩
+    const start = ()=> cfg.free ? [0,1,0] : [0,0,-1];
+    let states = cfg.deltas.map(start);
+    let simTime = 0, echoed = false;
     let thinHist = cfg.deltas.map(()=>[]);
     let avgHist = [];
+    const comp = ()=> cfg.free ? 1 : 2;      // what the scope shows: σ_z, or the coherence ⟨y⟩ a final π/2 pulse would read out
 
-    function reset(){ states=cfg.deltas.map(()=>[0,0,-1]); simTime=0; thinHist.forEach(h=>h.length=0); avgHist.length=0; }
+    function reset(){ states=cfg.deltas.map(start); simTime=0; echoed=false; thinHist.forEach(h=>h.length=0); avgHist.length=0; }
 
     // Re-project everything for a new view without advancing the simulation
     // (used when rotating a static reduced-motion frame).
@@ -475,40 +516,51 @@
       if(chrome){ chrome(); chromeVersion=view.version; }
       if(thinBloch) thinBloch(cfg.CX||130, cfg.CY||138, states.map(st=>proj(st[0],st[1],st[2])));
       if(live) live.render();
+      placeMark();
     }
     if(rotatable && REDUCE && view.onChange) view.onChange(redraw);
 
-    return function update(dt){
+    function update(dt){
       if(chrome && view.version!==chromeVersion){ chrome(); chromeVersion=view.version; }
       let wrapped=false;
       simTime += dt;
       if (simTime > cfg.Tloop){ reset(); wrapped=true; }
       const steps = Math.max(1, Math.ceil(dt/0.004));
-      const h = dt/steps;
+      const h = dt/steps, Om = cfg.free ? 0 : OMEGA;
       for (let s=0;s<steps;s++){
-        states = states.map((st,i)=> rk4(st, cfg.deltas[i], cfg.Gamma, cfg.gammaPerp, h));
+        states = states.map((st,i)=> rk4(st, cfg.deltas[i], cfg.Gamma, cfg.gammaPerp, h, Om));
+        // Hahn echo: an instantaneous π pulse about x at t = T flips y and z, so each member's phase is reversed
+        if (cfg.free && cfg.echo && !echoed && simTime - dt + (s+1)*h >= cfg.echoAt){ states = states.map(st=>[st[0],-st[1],-st[2]]); echoed = true; }
       }
+      placeMark();
       const projPts = states.map(st=>proj(st[0],st[1],st[2]));
       if (thinBloch) thinBloch(cfg.CX||130, cfg.CY||138, projPts);
-      states.forEach((st,i)=>{ thinHist[i].push({t:simTime,z:st[2]}); });
+      const c = comp();
+      states.forEach((st,i)=>{ thinHist[i].push({t:simTime,z:st[c]}); });
       const avg = [0,1,2].map(k=> states.reduce((s,st)=>s+st[k],0)/n);
-      avgHist.push({t:simTime,z:avg[2]});
+      avgHist.push({t:simTime,z:avg[c]});
       const color = cfg.colorMode==='blend' ? blend(cfg.blendFrom(), cfg.blendTo(), Math.min(1,simTime/cfg.Tloop)) : cfg.color();
       if (live) live(avg, color, wrapped);
       drawScope(ctx, cfg.Tloop, thinHist, avgHist, color, cfg.thinColor());
       if (readoutEl){
-        readoutEl.textContent = n>1
+        readoutEl.textContent = cfg.free
+          ? `coherence |⟨σ⊥⟩| = ${Math.hypot(avg[0],avg[1]).toFixed(2)}  (n=${n})${cfg.echo ? (echoed ? ' · after the π pulse' : ' · π pulse at T') : ''}`
+          : n>1
           ? `⟨σ_z⟩ = ${avg[2].toFixed(2)}  (n=${n} ensemble)`
           : `σ_z(t) = ${avg[2].toFixed(2)}`;
       }
-    };
+    }
+    update.reset = ()=>{ reset(); redraw(); };
+    return update;
   }
 
   const configs = [
     { sphereId:'bloch-a', canvasId:'scope-a', readoutId:'read-a', deltas:[0], Gamma:0, gammaPerp:0, Tloop:4.0,
       colorMode:'fixed', color:()=>INK.green, thinColor:()=>INK.green },
     { sphereId:'bloch-b', canvasId:'scope-b', readoutId:'read-b', deltas:[0], Gamma:0.75, gammaPerp:0.375, Tloop:6.0,
-      colorMode:'fixed', color:()=>INK.rust, thinColor:()=>INK.rust },
+      colorMode:'fixed', color:()=>INK.rust, thinColor:()=>INK.rust,
+      // steady state on resonance with γ⊥ = Γ/2: z = −Γ²/(Γ² + 2Ω²), y = Γ(z + 1)/Ω (dz/dt = 0), x = 0
+      marker(){ const G=this.Gamma, z=-G*G/(G*G+2*OMEGA*OMEGA); return [0, G*(z+1)/OMEGA, z]; } },
     { sphereId:'bloch-c', canvasId:'scope-c', readoutId:'read-c', deltas:[-0.4*OMEGA,-0.2*OMEGA,0,0.2*OMEGA,0.4*OMEGA], Gamma:0, gammaPerp:0, Tloop:7.0,
       colorMode:'fixed', color:()=>INK.blue, thinColor:()=>INK.blue },
     { sphereId:'bloch-d', canvasId:'scope-d', readoutId:'read-d', deltas:[-0.4*OMEGA,-0.2*OMEGA,0,0.2*OMEGA,0.4*OMEGA], Gamma:0.75, gammaPerp:0.375, Tloop:6.5,
@@ -518,6 +570,53 @@
   ];
 
   const updaters = configs.map(buildPanel);
+
+  /* ── controls (2026-12-06): every regime above can now be changed, not just watched ── */
+  const STATIC_FRAC=[0.5,0.62,0.55,0.6];
+  function refresh(i){ updaters[i].reset(); updaters[i](REDUCE ? configs[i].Tloop*STATIC_FRAC[i] : 0.016); }
+  const spreadDeltas = sp => [-sp,-sp/2,0,sp/2,sp].map(v=>v*OMEGA);
+  const $ = id => document.getElementById(id);
+  const fmt = v => (+v).toFixed(2);
+
+  // §03 — damping against the drive: where the vector ends up, and whether it still oscillates
+  function hintB(){
+    const r=configs[1].Gamma/OMEGA, z=-r*r/(r*r+2);
+    $('dl-hint-b').innerHTML = r===0 ? 'Γ = 0: no damping, this is §02 again.'
+      : `Steady state σ<sub>z</sub> = ${z.toFixed(2)} (the dashed ring). ` + (r<4
+        ? `Still oscillating, at Ω<sub>Γ</sub> = ${Math.sqrt(1-r*r/16).toFixed(2)} Ω, inside an e<sup>−3Γt/4</sup> envelope.`
+        : `Γ ≥ 4Ω: overdamped. The vector creeps to the steady state without a single oscillation.`) +
+        (r<0.3 ? ' Weak damping leaves it near the centre: the drive keeps the transition saturated.' : r>2 ? ' Strong damping wins: the vector stays close to |g⟩.' : '');
+  }
+  $('dl-g-b').addEventListener('input', e=>{ const r=+e.target.value; configs[1].Gamma=r*OMEGA; configs[1].gammaPerp=r*OMEGA/2; $('dl-g-b-v').textContent=fmt(r); hintB(); refresh(1); });
+
+  // §04 — spread of detunings; driven vs free precession; Hahn echo
+  const echoBtn=$('dl-echo');
+  function hintC(){
+    const c=configs[2], sp=+$('dl-s-c').value;
+    $('head-c').textContent = `Ensemble of 5, detuning spread ±${fmt(sp)}Ω`;
+    $('lbl-scope-c').textContent = c.free ? 'Coherence ⟨y⟩ (what a final π/2 pulse reads out) — 5 members + average' : 'Detector signal — 5 members + live average';
+    $('dl-hint-c').innerHTML = !c.free
+      ? 'Driven: each member flops at its own generalized Rabi frequency √(Ω² + Δ<sub>i</sub>²) about a tilted axis, so the members drift apart and the average loses contrast.'
+      : c.echo
+        ? `Echo on: at T = ${c.echoAt.toFixed(1)} a π pulse mirrors every member's phase (y → −y), so the fast ones now trail the slow ones. They meet again at 2T = ${(2*c.echoAt).toFixed(1)}: the static spread is undone, and the average comes back to full length.`
+        : 'Free precession, no echo: each member turns about z at its own Δ<sub>i</sub>. None of them shrinks, but the average does (that decay is T₂*). Now turn on the echo.';
+  }
+  document.querySelectorAll('[data-dl-mode]').forEach(b=>b.addEventListener('click',()=>{
+    const free=b.dataset.dlMode==='free'; configs[2].free=free;
+    document.querySelectorAll('[data-dl-mode]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
+    echoBtn.disabled=!free; if(!free){ configs[2].echo=false; echoBtn.setAttribute('aria-pressed','false'); }
+    hintC(); refresh(2);
+  }));
+  echoBtn.addEventListener('click',()=>{ configs[2].echo=!configs[2].echo; echoBtn.setAttribute('aria-pressed',String(configs[2].echo)); hintC(); refresh(2); });
+  configs[2].echoAt = 0.4*configs[2].Tloop;
+  $('dl-s-c').addEventListener('input', e=>{ const sp=+e.target.value; configs[2].deltas.splice(0,5,...spreadDeltas(sp)); $('dl-s-c-v').textContent=fmt(sp); hintC(); refresh(2); });
+
+  // §05 — both knobs on the same ensemble
+  $('dl-g-d').addEventListener('input', e=>{ const r=+e.target.value; configs[3].Gamma=r*OMEGA; configs[3].gammaPerp=r*OMEGA/2; $('dl-g-d-v').textContent=fmt(r); refresh(3); });
+  $('dl-s-d').addEventListener('input', e=>{ const sp=+e.target.value; configs[3].deltas.splice(0,5,...spreadDeltas(sp)); $('dl-s-d-v').textContent=fmt(sp); refresh(3); });
+
+  // the sliders start at the values the panels have always used (Γ = 0.75 s⁻¹ = 0.12 Ω, spread ±0.4 Ω)
+  hintB(); hintC();
 
   if (REDUCE){
     const badge=document.getElementById('motion-badge');

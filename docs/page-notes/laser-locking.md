@@ -76,3 +76,4 @@ There are no index cards, so an automatic "5 chapters on this page" chip strip s
 
 ## 2026-11-14: citation check 2 + contrast pass 2
 - Wieman & Hollberg DOI was a different RSI paper → 10.1063/1.1142305.
+- 2026-12-06: PDH phasor explainer gets a mixer-phase slider: ε_φ = Im χ cos φ + Re χ sin φ, the beat panel's LO shifts, the error curve updates, and the readout gives the slope at resonance as a fraction of the best phase. Note: for this ideal cavity both quadratures vanish at resonance, so a wrong phase shrinks or reverses the slope rather than moving the lock point; with Ω ≫ δν it falls as cos φ, and at slow modulation the best φ moves (my audit's first claim, a symmetric absorption-like curve at 90°, was wrong for this model and was not used).

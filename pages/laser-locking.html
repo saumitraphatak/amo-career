@@ -1067,6 +1067,8 @@ Discriminator slope: $K = 8\sqrt{P_{\rm carrier}\cdot P_{\rm sideband}}/\delta\n
             <input type="range" id="pdhxD" min="-4" max="4" step="0.02" value="-1.5">
             <label for="pdhxR">Sideband offset Ω / δν<sub>cav</sub> (log): <b id="pdhxRV">6</b></label>
             <input type="range" id="pdhxR" min="-0.5" max="2.5" step="0.01" value="0.778">
+            <label for="pdhxP">Mixer phase φ (0° = the right quadrature): <b id="pdhxPV">0°</b></label>
+            <input type="range" id="pdhxP" min="-180" max="180" step="1" value="0">
             <button type="button" class="pdhx-btn" id="pdhxMine">Use my cavity's Ω/δν<sub>cav</sub></button>
           </div>
           <div class="pdhx-grid">
@@ -1086,7 +1088,7 @@ Discriminator slope: $K = 8\sqrt{P_{\rm carrier}\cdot P_{\rm sideband}}/\delta\n
           <p class="pdhx-note">
             Model: Black's PDH signal $\epsilon = 2\sqrt{P_cP_s}\,\mathrm{Im}\,\chi$, $\chi = F(\delta)F^*(\delta+\Omega) - F^*(\delta)F(\delta-\Omega)$, for a lossless,
             impedance-matched cavity near one resonance, $F(\delta) = i(\delta/\kappa)/(1 - i\delta/\kappa)$, the same Lorentzian as the two charts above.
-            The photodiode term at Ω is $\propto \mathrm{Re}[\chi]\cos\Omega t + \mathrm{Im}[\chi]\sin\Omega t$ and the mixer keeps the $\sin\Omega t$ part.
+            The photodiode term at Ω is $\propto \mathrm{Re}[\chi]\cos\Omega t + \mathrm{Im}[\chi]\sin\Omega t$; a mixer whose local oscillator is $\sin(\Omega t + \varphi)$ outputs $\epsilon_\varphi \propto \mathrm{Im}\chi\cos\varphi + \mathrm{Re}\chi\sin\varphi$. For this ideal cavity both parts vanish at resonance, so the lock point does not move with φ, but the slope does. When Ω ≫ δν<sub>cav</sub>, Re χ is tiny and the slope falls as cos φ: almost nothing near ±90°, and reversed beyond, where the servo would push the laser away from resonance. When Ω is comparable to or below δν<sub>cav</sub>, the cos Ωt part carries much of the signal and the best φ moves (the readout gives it). In the lab φ is set with a phase shifter or a cable length, by maximizing the slope at resonance.
             When Ω ≫ δν<sub>cav</sub> the sidebands reflect with $F \approx -1$ and $\epsilon \approx -4\sqrt{P_cP_s}\,\mathrm{Im}F(\delta)$, which is linear in δ near resonance
             while the reflected power $|F|^2 \approx (\delta/\kappa)^2$ has no first-order term at all.
             The slider's default Ω is a teaching value chosen so all three features fit on one plot; the button switches to the calculator's own ratio.
@@ -2136,7 +2138,9 @@ updateBeat();
   const chi = (x, w) => { const p = mul(F(x), conj(F(x + w))), q = mul(conj(F(x)), F(x - w)); return [p[0] - q[0], p[1] - q[1]]; };
   window.PDHX = { F, chi };                                                     // for the regression test
   const ink = c => window.AMOInk ? AMOInk.wrap(c.getContext('2d')) : c.getContext('2d');
-  let x = +sD.value, ratio = Math.pow(10, +sR.value), chart = null;
+  const sP = document.getElementById('pdhxP');
+  let x = +sD.value, ratio = Math.pow(10, +sR.value), chart = null, phi = 0;   // phi: mixer (LO) phase in radians
+  const eps = c => c[1] * Math.cos(phi) + c[0] * Math.sin(phi);             // mixer output for LO sin(Ωt + φ)
 
   function drawCircle() {
     const ctx = ink(cvC), W = cvC.width, H = cvC.height, S = 190, ox = W / 2 + S / 2 - 6, oy = H / 2;   // origin (F = 0) sits right of centre
@@ -2176,28 +2180,28 @@ updateBeat();
       for (let i = 0; i <= 240; i++) { const ph = 4 * Math.PI * i / 240, X = L + (R - L) * i / 240, Y = mid - A * fn(ph); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
       ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke(); ctx.setLineDash([]);
     };
-    trace(ph => 0.8 * Math.sin(ph), '#8c8066', [4, 3], 1.2);
+    trace(ph => 0.8 * Math.sin(ph + phi), '#8c8066', [4, 3], 1.2);
     trace(ph => Math.max(-1.3, Math.min(1.3, (c[0] * Math.cos(ph) + c[1] * Math.sin(ph)) / norm)), '#926a03', [], 2.2);
     ctx.font = '10px Inter, sans-serif'; ctx.fillStyle = '#5c503c';
     ctx.fillText('0', 4, mid + 4); ctx.fillText('t →', R - 22, mid + 14); ctx.fillText('mixer output ε (bar; centre line = 0)', L, H - 24);
     // mixer output bar: ε ∝ Im χ, on the same scale as the trace
-    const bx = L, by = H - 18, bw = R - L, e = Math.max(-1, Math.min(1, c[1] / norm));
+    const bx = L, by = H - 18, bw = R - L, e = Math.max(-1, Math.min(1, eps(c) / norm));
     ctx.strokeStyle = '#8c8066'; ctx.lineWidth = 1; ctx.strokeRect(bx, by, bw, 10);
     ctx.fillStyle = e >= 0 ? '#1c805b' : '#e20b0b';
     const cx = bx + bw / 2; ctx.fillRect(Math.min(cx, cx + e * bw / 2), by + 1, Math.abs(e * bw / 2), 8);
     ctx.fillStyle = '#5c503c'; ctx.fillRect(cx - 0.5, by - 2, 1, 14);
   }
 
-  let curveW = null, curve = null, yMax = 1.2;
+  let curveKey = null, curve = null, yMax = 1.2;
   function drawChart(w) {
     if (!window.Chart) return;
     const span = 1.4 * Math.max(w, 4);
-    if (curveW !== w) {                                // rebuild the curve only when Ω changes
-      curveW = w; curve = []; let m = 0;
-      for (let i = 0; i < 3001; i++) { const xi = -span + 2 * span * i / 3000, y = chi(xi, w)[1]; curve.push({ x: xi, y }); m = Math.max(m, Math.abs(y)); }
-      yMax = Math.ceil(m * 11) / 10;
+    if (curveKey !== w + '|' + phi) {                  // rebuild the curve only when Ω or the mixer phase changes
+      curveKey = w + '|' + phi; curve = []; let m = 0;
+      for (let i = 0; i < 3001; i++) { const xi = -span + 2 * span * i / 3000, y = eps(chi(xi, w)); curve.push({ x: xi, y }); m = Math.max(m, Math.abs(y)); }
+      yMax = Math.max(0.2, Math.ceil(m * 11) / 10);
     }
-    const mark = [{ x, y: chi(x, w)[1] }];
+    const mark = [{ x, y: eps(chi(x, w)) }];
     if (chart) {
       chart.data.datasets[0].data = curve; chart.data.datasets[1].data = mark;
       Object.assign(chart.options.scales.x, { min: -span, max: span }); Object.assign(chart.options.scales.y, { min: -yMax, max: yMax });
@@ -2206,7 +2210,7 @@ updateBeat();
     chart = new Chart(document.getElementById('pdhxChart'), {
       type: 'line',
       data: { datasets: [
-        { label: 'PDH error ∝ Im χ', data: curve, borderColor: '#926a03', borderWidth: 1.8, pointRadius: 0 },
+        { label: 'mixer output ε_φ', data: curve, borderColor: '#926a03', borderWidth: 1.8, pointRadius: 0 },
         { label: 'laser now', data: mark, borderColor: '#7a4ff7', backgroundColor: '#7a4ff7', pointRadius: 5, showLine: false },
       ] },
       options: {
@@ -2227,14 +2231,23 @@ updateBeat();
     document.getElementById('pdhxRV').textContent = ratio >= 10 ? ratio.toFixed(0) : ratio.toFixed(1);
     drawCircle(); drawBeat(c); drawChart(w);
     const ph = Math.atan2(f[1], f[0]) * 180 / Math.PI;
+    const e = eps(c), deg = Math.round(phi * 180 / Math.PI);
+    // slope at resonance for this φ against the best possible φ. Convention of this page: positive error below resonance
+    // (push up), i.e. a negative slope. ε'_φ = a cos φ + b sin φ; the steepest negative slope is −√(a² + b²) at φ* = atan2(−b, −a).
+    const h = 1e-4, a = (chi(h, w)[1] - chi(-h, w)[1]) / (2 * h), b = (chi(h, w)[0] - chi(-h, w)[0]) / (2 * h);
+    const best = Math.hypot(a, b), rel = -(a * Math.cos(phi) + b * Math.sin(phi)) / best, phiBest = Math.round(Math.atan2(-b, -a) * 180 / Math.PI);
     const side = Math.abs(x) < 0.01 ? 'on resonance: no signal at Ω, the servo is happy'
-      : x < 0 ? 'laser below resonance: error positive, push up' : 'laser above resonance: error negative, push down';
+      : Math.abs(rel) < 0.15 ? 'almost no slope at this mixer phase: the lock barely works'
+      : `error ${e >= 0 ? 'positive, push up' : 'negative, push down'}: ${(e > 0) === (x < 0) ? 'toward resonance' : 'the wrong way, away from resonance'}`;
+    document.getElementById('pdhxPV').textContent = deg + '°';
     document.getElementById('pdhxOut').innerHTML =
       `reflected power |F|² = ${(f[0] * f[0] + f[1] * f[1]).toFixed(3)} (same at δ = ${(-x).toFixed(2)}κ) · phase arg F = ${Math.abs(x) < 1e-6 ? '—' : ph.toFixed(0) + '°'}<br>` +
-      `RF beat: ${c[0].toFixed(3)} cos Ωt ${c[1] < 0 ? '−' : '+'} ${Math.abs(c[1]).toFixed(3)} sin Ωt → mixer output ε ∝ ${c[1].toFixed(3)} (${side})`;
+      `RF beat: ${c[0].toFixed(3)} cos Ωt ${c[1] < 0 ? '−' : '+'} ${Math.abs(c[1]).toFixed(3)} sin Ωt → mixer output ε ∝ ${e.toFixed(3)} (${side})` +
+      `<br>slope at resonance: ${Math.round(100 * rel)}% of the best mixer phase (φ* = ${phiBest}° for this Ω)${rel < 0 ? ', reversed: the servo would push the laser away from resonance' : ''}`;
   }
   sD.addEventListener('input', () => { x = +sD.value; draw(); });
   sR.addEventListener('input', () => { ratio = Math.pow(10, +sR.value); draw(); });
+  sP.addEventListener('input', () => { phi = +sP.value * Math.PI / 180; draw(); });
   document.getElementById('pdhxMine').addEventListener('click', () => {
     const L = +document.getElementById('pdhL').value * 1e-3, Fin = +document.getElementById('pdhF').value, Om = +document.getElementById('pdhOmega').value * 1e6;
     if (!(L > 0 && Fin > 0 && Om > 0)) return;

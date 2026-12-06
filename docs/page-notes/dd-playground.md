@@ -84,3 +84,4 @@ Sitewide fix in main.js/styles.css (see `docs/overnight-log.md` and CLAUDE.md "C
 
 ## 2026-11-21: standard hero
 - The boxed, page-local hero is gone: standard `.page-hero` (eyebrow pill, h1 with a `.grad-text` word, `.page-hero-desc`) outside the content container, content wrapped in `.page-content > .container`, so the "how to use this page" note now sits below the hero. The hero figure was a Rydberg dipole-dipole sketch; it now shows free decay versus CPMG refocusing with π pulses.
+- 2026-12-06: Ramsey section gets an interactive fringe plot of its boxed formula: δ/2π, T₂* and n (2 = static spread, 1 = dynamic noise) on controls, envelope and T₂* marked, readout of fringes per T₂* and what the envelope shape says about DD.

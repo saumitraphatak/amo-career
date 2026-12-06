@@ -69,3 +69,4 @@ Sitewide fix in main.js/styles.css (see `docs/overnight-log.md` and CLAUDE.md "C
 ## 2026-11-14: citation check 2 + contrast pass 2
 - Stenholm 1986 title is "The semiclassical theory of laser cooling"; Brown et al. 2019 is ⁸⁷Rb gray-molasses tweezer loading (89%), not ³⁹K (title and description fixed).
 - 2026-11-27: fixed a phone-width overflow (525 px at 390 px), same KaTeX MathML cause and fix as decoherence-lab (styles.css v43).
+- 2026-12-06: Polarization-gradient section: intensity and detuning controls set the Sisyphus hill height in the animation and give U₀ for ⁸⁷Rb (two-level light shift ħΩ²/4|Δ|, stated as an estimate) next to the Doppler-theory temperature at the same settings, to show T ∝ I/|Δ| and the breakdown at a few tens of recoil energies. Corrected the mechanism sentence (pumped into the sublevel whose potential is lowest there, not "higher-m_F to lower-m_F"; the energy leaves with the bluer spontaneous photon).

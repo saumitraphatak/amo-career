@@ -823,7 +823,11 @@ In Python: <code>sympy.physics.wigner.wigner_3j(j1, j2, j3, m1, m2, m3)</code></
 
               <div class="field-row">
                 <label for="eom_beta"><span class="tip" data-tip="Modulation depth (peak phase deviation for PM). β = π V_RF / V_π for a resonant EOM">Modulation index <em>β</em></span></label>
-                <input type="number" id="eom_beta" value="1.08" min="0" max="10" step="0.05" oninput="calcEOM()">
+                <input type="number" id="eom_beta" value="1.08" min="0" max="10" step="0.05" oninput="syncEOMSlider();calcEOM()">
+              </div>
+              <div class="field-row">
+                <label for="eom_beta_sl">Slide β</label>
+                <input type="range" id="eom_beta_sl" min="0" max="6" step="0.01" value="1.08" style="width:100%" oninput="document.getElementById('eom_beta').value=this.value;calcEOM()">
               </div>
               <div class="field-row">
                 <label for="eom_type">Modulation type</label>
@@ -841,6 +845,10 @@ In Python: <code>sympy.physics.wigner.wigner_3j(j1, j2, j3, m1, m2, m3)</code></
               <div style="margin-top:.75rem">
                 <canvas id="eom_canvas" width="480" height="140" style="width:100%;border-radius:6px;background:var(--bg-surface);border:1px solid #1e293b;" role="img" aria-label="Eom canvas interactive visualization"></canvas>
                 <div style="font-size:.73rem;color:var(--text-muted);margin-top:.3rem;text-align:center" id="eom_canv_label">Spectrum — carrier + sidebands (height ∝ field amplitude)</div>
+              </div>
+              <div style="margin-top:.75rem">
+                <canvas id="eom_beta_canvas" height="170" style="width:100%;display:block;border-radius:6px;background:var(--bg-surface);border:1px solid var(--border)" role="img" aria-label="Power in the carrier and the first two sidebands as the modulation index increases, with the current value marked"></canvas>
+                <div style="font-size:.73rem;color:var(--text-muted);margin-top:.3rem;text-align:center" id="eom_beta_label">Power in each line as β grows; the dashed line is the β set above</div>
               </div>
             </div>
 
@@ -1805,6 +1813,7 @@ In Python: <code>sympy.physics.wigner.wigner_3j(j1, j2, j3, m1, m2, m3)</code></
           `<span class="result-lbl">Sidebands n=±2…</span>&nbsp;<span class="result-val">0 (pure AM)</span><br>` +
           `<span style="color:var(--text-muted);font-size:.78rem">m = ${beta.toFixed(3)} · fractions of total power, 1 : m²/4 : m²/4${beta > 1 ? ' · m > 1 is over-modulation (envelope crosses zero)' : ''}</span>`;
         drawEOMSpectrum(beta, type);
+        drawEOMBeta(beta, type);
         return;
       }
       for (let n = 0; n <= 5; n++) {
@@ -1822,6 +1831,7 @@ In Python: <code>sympy.physics.wigner.wigner_3j(j1, j2, j3, m1, m2, m3)</code></
       document.getElementById('eom_res').innerHTML = html +
         `<br><span style="color:var(--text-muted);font-size:.78rem">β = ${beta.toFixed(3)} · PDH signal ∝ J₀J₁ = ${(besselJ(0,beta)*besselJ(1,beta)).toFixed(4)} (max at β≈1.08)</span>`;
       drawEOMSpectrum(beta, type);
+      drawEOMBeta(beta, type);
     }
 
     // Pure AM, E0(1 + m cos Ωt): carrier and ±1 sideband field amplitudes, normalised so that
@@ -1883,6 +1893,51 @@ In Python: <code>sympy.physics.wigner.wigner_3j(j1, j2, j3, m1, m2, m3)</code></
         ctx.textAlign = 'right';
         ctx.fillText('PM: odd sidebands 180° out of phase (no net AM)', W - 4, 14);
       }
+    }
+
+    // the Modulators tab is hidden at load, so its canvases were sized blind: redraw them at their real width when it opens
+    document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.tab-btn[data-tab="eom"]')) setTimeout(calcEOM, 30); });
+    // keep the slider on the number box (the box allows β up to 10, the slider shows 0–6)
+    function syncEOMSlider() { const v = +document.getElementById('eom_beta').value, sl = document.getElementById('eom_beta_sl'); if (sl) sl.value = Math.min(6, Math.max(0, v)); }
+
+    // Power in the carrier and first sidebands against β (2026-12-06): where the carrier vanishes (β = 2.405, first zero of J₀),
+    // where the ±1 sidebands peak (β = 1.841, J₁ maximum, 33.9 % each), and the PDH optimum (J₀J₁ largest at β = 1.08).
+    // For AM the axis is the depth m (0–1): carrier 1/(1 + m²/2), each sideband (m²/4)/(1 + m²/2).
+    function drawEOMBeta(beta, type) {
+      const cv = document.getElementById('eom_beta_canvas'); if (!cv) return;
+      const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 480, H = 170;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      const css = (v, fb) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || fb;
+      const mute = css('--text-muted', '#888'), ink = css('--text-primary', '#222');
+      const am = type === 'am', XMAX = am ? 1 : 6;
+      const L = 34, R = 10, T = 10, B = 24, pw = W - L - R, ph = H - T - B;
+      const X = b => L + pw * b / XMAX, Y = p => T + ph * (1 - p);
+      ctx.font = '10px JetBrains Mono, monospace'; ctx.fillStyle = mute; ctx.strokeStyle = mute; ctx.lineWidth = 1;
+      ctx.globalAlpha = .45; [0, .5, 1].forEach(p => { ctx.beginPath(); ctx.moveTo(L, Y(p)); ctx.lineTo(L + pw, Y(p)); ctx.stroke(); }); ctx.globalAlpha = 1;
+      [0, .5, 1].forEach(p => ctx.fillText(p.toFixed(1), 4, Y(p) + 3));
+      for (let b = 0; b <= XMAX + 1e-9; b += am ? .25 : 1) ctx.fillText((am ? 'm=' : 'β=') + (am ? b.toFixed(2) : b), X(b) - 10, H - 8);
+      const lines = am
+        ? [['carrier', '#34d399', m => 1 / (1 + m * m / 2)], ['each ±1', '#c084fc', m => (m * m / 4) / (1 + m * m / 2)]]
+        : [['carrier J₀²', '#34d399', b => besselJ(0, b) ** 2], ['each ±1: J₁²', '#c084fc', b => besselJ(1, b) ** 2], ['each ±2: J₂²', '#38bdf8', b => besselJ(2, b) ** 2]];
+      lines.forEach(([name, col, f], k) => {
+        ctx.beginPath(); for (let i = 0; i <= 300; i++) { const b = XMAX * i / 300, y = Y(f(b)); i ? ctx.lineTo(X(b), y) : ctx.moveTo(X(b), y); }
+        ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = col; ctx.fillText(name, W - 110, T + 12 + 12 * k);
+        const p = f(Math.min(beta, XMAX)); ctx.beginPath(); ctx.arc(X(Math.min(beta, XMAX)), Y(p), 3.5, 0, 2 * Math.PI); ctx.fill();
+      });
+      if (!am) {
+        ctx.fillStyle = mute; ctx.strokeStyle = mute; ctx.lineWidth = 1; ctx.font = '9px Inter, sans-serif';
+        [[1.08, 'PDH best'], [1.841, '±1 peak'], [2.405, 'carrier = 0']].forEach(([b, t], k) => {
+          ctx.globalAlpha = .55; ctx.beginPath(); ctx.moveTo(X(b), T); ctx.lineTo(X(b), T + ph); ctx.stroke(); ctx.globalAlpha = 1;
+          ctx.fillText(t, X(b) + 3, T + ph - 4 - 11 * k);
+        });
+      }
+      ctx.setLineDash([4, 3]); ctx.strokeStyle = ink; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(X(Math.min(beta, XMAX)), T); ctx.lineTo(X(Math.min(beta, XMAX)), T + ph); ctx.stroke(); ctx.setLineDash([]);
+      const lbl = document.getElementById('eom_beta_label');
+      if (lbl) lbl.textContent = am ? 'Pure AM: only the ±1 sidebands, growing as m²/4; the carrier never vanishes. Dashed line: the depth set above.'
+        : 'Power in each line as β grows. The carrier empties at β = 2.405, the ±1 sidebands peak at β = 1.84 (33.9 % each), and a PDH error signal is steepest at β ≈ 1.08. Dashed line: the β set above.';
     }
 
     function calcAOM2() {

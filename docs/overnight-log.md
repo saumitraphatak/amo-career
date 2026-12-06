@@ -406,3 +406,6 @@ Newest entries at the bottom. Each overnight run appends one entry covering: dat
 
 ## 2026-12-06: Polarimetry: retardance slider on the Poincaré sphere (reader suggestion)
 - "Dial retardance δ" view: θ fixes the axis and the circle; δ moves the state round it (arc, full circle, λ/4 · λ/2 · 3λ/4 marks, centre and spokes, angular radius in the readout). "Turn the plate θ" keeps the old curve. Text reframed accordingly. Tests OK 49; smoke, control sweep and three screenshots (light, dark, 390 px) clean.
+
+## 2026-12-06: Clarifying controls (audit of all interactive sections)
+- Audit of 123 interactive sections on 41 pages for explanations whose key parameter could not be changed. Built: Decoherence Lab knobs (Γ/Ω, detuning spread, free precession + echo) and two text fixes; Ramsey fringe plot (dd-playground); Sisyphus hill-height controls (laser-cooling) with a mechanism wording fix; EOM power-vs-β plot (lab-calculators); PDH mixer-phase slider (laser-locking). Tests OK 50; smoke, control sweep, screenshots at 1280 and 390 px clean.

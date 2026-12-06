@@ -174,6 +174,10 @@
       display: flex; flex-wrap: wrap; gap: 1.25rem;
       margin-bottom: 1rem; align-items: flex-end;
     }
+    .rm-seg { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .rm-seg button { font: 600 .74rem/1 var(--font-sans, inherit); padding: .35rem .7rem; border-radius: 999px; border: 1px solid var(--border-med); background: transparent; color: var(--text-secondary); cursor: pointer; }
+    .rm-seg button[aria-pressed="true"] { border-color: var(--ink-blue, #2c4a63); color: var(--text-primary); background: color-mix(in srgb, var(--ink-blue, #2c4a63) 16%, transparent); }
+    .rm-read { font-size: .8rem; color: var(--text-secondary); margin: .55rem 0 0; line-height: 1.55; }
     .ctrl-group { display: flex; flex-direction: column; gap: .35rem; min-width: 200px; flex: 1; }
     .ctrl-group label { font-size: .8rem; color: var(--text-muted); font-weight: 500; }
     .ctrl-group input[type=range] {
@@ -511,6 +515,31 @@
             $$P(|0\rangle) = \frac{1}{2}\left[1 + \cos(\delta T)\,e^{-(T/T_2^*)^n}\right]$$
             $n=2$: Gaussian broadening (static disorder), sharp fringe contrast loss at $T \sim T_2^*$.<br>
             $n=1$: Lorentzian (Markovian dynamic noise), exponential decay envelope.
+          </div>
+
+          <div class="chart-box rm-box" style="margin-top:.8rem">
+            <h4>Try it: Ramsey fringes <span class="badge">interactive</span></h4>
+            <div class="controls-row">
+              <div class="ctrl-group">
+                <label for="rmDelta">Detuning δ/2π</label>
+                <input type="range" id="rmDelta" min="0" max="1000" step="10" value="300">
+                <span class="ctrl-val" id="rmDeltaVal">300 Hz</span>
+              </div>
+              <div class="ctrl-group">
+                <label for="rmT2">Dephasing time T₂*</label>
+                <input type="range" id="rmT2" min="0.5" max="20" step="0.5" value="6">
+                <span class="ctrl-val" id="rmT2Val">6.0 ms</span>
+              </div>
+              <div class="ctrl-group">
+                <span style="font-size:.8rem;color:var(--text-muted);font-weight:500">Envelope shape n</span>
+                <div class="rm-seg" role="group" aria-label="Envelope shape">
+                  <button type="button" data-rm-n="2" aria-pressed="true">n = 2 · static spread</button>
+                  <button type="button" data-rm-n="1" aria-pressed="false">n = 1 · dynamic noise</button>
+                </div>
+              </div>
+            </div>
+            <canvas id="rmCanvas" height="220" style="width:100%;display:block" role="img" aria-label="Ramsey signal P(|0⟩) against the free-precession time T, with its decay envelope and the time T₂* marked"></canvas>
+            <p class="rm-read" id="rmRead" aria-live="polite"></p>
           </div>
 
           <h4 style="margin-top:1rem;">Reading the Ramsey Signal</h4>
@@ -1321,6 +1350,53 @@
      JS: Nav + KaTeX + Charts + Physics engine
 ════════════════════════════════════════════════════════ -->
 <script src="../js/main.js?v=60"></script>
+<script>
+/* Ramsey fringes (2026-12-06): P(|0⟩) = ½[1 + cos(δT)·exp(−(T/T₂*)ⁿ)], the formula boxed above, with every symbol on a control.
+   Fixed time axis 0–20 ms so changing T₂* visibly moves where the fringes die. */
+(function(){
+  const cv=document.getElementById('rmCanvas'); if(!cv) return;
+  const dS=document.getElementById('rmDelta'), tS=document.getElementById('rmT2'), read=document.getElementById('rmRead');
+  let n=2; const TMAX=20;          // ms
+  function css(v,fb){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim()||fb; }
+  function draw(){
+    const dpr=window.devicePixelRatio||1, W=cv.clientWidth||600, H=220;
+    if(cv.width!==Math.round(W*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
+    const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+    const ink=css('--text-primary','#222'), mute=css('--text-muted','#888'), blue=css('--ink-blue','#2c4a63'), rust=css('--ink-rust','#a13c1c');
+    const L=40,R=12,T=10,B=30, pw=W-L-R, ph=H-T-B, X=t=>L+pw*t/TMAX, Y=p=>T+ph*(1-p);
+    const df=+dS.value, t2=+tS.value, env=t=>Math.exp(-Math.pow(t/t2,n));
+    ctx.font='11px Inter, sans-serif'; ctx.fillStyle=mute; ctx.strokeStyle=mute; ctx.lineWidth=1; ctx.globalAlpha=.5;
+    [0,.5,1].forEach(p=>{ ctx.beginPath(); ctx.moveTo(L,Y(p)); ctx.lineTo(L+pw,Y(p)); ctx.stroke(); ctx.fillText(p.toFixed(1),8,Y(p)+4); });
+    for(let t=0;t<=TMAX;t+=5){ ctx.fillText(t+' ms',X(t)-12,H-10); }
+    ctx.globalAlpha=1; ctx.fillText('P(|0⟩)',8,T+2);
+    // envelope ½(1 ± e^{−(T/T₂*)^n})
+    ctx.setLineDash([5,4]); ctx.strokeStyle=rust; ctx.lineWidth=1.4;
+    [1,-1].forEach(sg=>{ ctx.beginPath(); for(let i=0;i<=300;i++){ const t=TMAX*i/300, y=Y(.5*(1+sg*env(t))); i?ctx.lineTo(X(t),y):ctx.moveTo(X(t),y); } ctx.stroke(); });
+    ctx.setLineDash([]);
+    // T = T₂*: contrast down to 1/e for either shape
+    ctx.strokeStyle=mute; ctx.globalAlpha=.7; ctx.beginPath(); ctx.moveTo(X(t2),T); ctx.lineTo(X(t2),T+ph); ctx.stroke(); ctx.globalAlpha=1;
+    ctx.fillStyle=mute; ctx.fillText('T₂*', X(t2)+4, T+12);
+    // the fringes (δ in Hz, T in ms: phase = 2π·δ·T/1000)
+    ctx.strokeStyle=blue; ctx.lineWidth=2; ctx.beginPath();
+    const N=Math.max(600, Math.round(df*TMAX/1000*40));
+    for(let i=0;i<=N;i++){ const t=TMAX*i/N, p=.5*(1+Math.cos(2*Math.PI*df*t/1000)*env(t)); i?ctx.lineTo(X(t),Y(p)):ctx.moveTo(X(t),Y(p)); }
+    ctx.stroke();
+    const fr=df*t2/1000;
+    read.innerHTML = (df===0
+      ? 'δ = 0: no fringes, only the envelope. That is why experiments detune on purpose: the fringes give δ (and so the qubit frequency), the envelope gives T₂*, and you can read both off one scan. '
+      : `Fringe period 1/δ = ${(1000/df).toFixed(2)} ms, so about ${fr<1?fr.toFixed(1):Math.round(fr)} fringe${Math.round(fr)===1?'':'s'} fit inside T₂*. `) +
+      (n===2 ? 'Gaussian envelope (static spread, such as a field gradient across the array): flat at first, then the contrast collapses near T₂*. Static dephasing is what a spin echo removes, so DD helps a lot here.'
+             : 'Exponential envelope (fast, Markovian noise): the contrast starts dropping immediately, linearly at small T. An echo cannot undo noise that changes faster than the pulses, so DD helps less.');
+  }
+  dS.addEventListener('input',()=>{ document.getElementById('rmDeltaVal').textContent=dS.value+' Hz'; draw(); });
+  tS.addEventListener('input',()=>{ document.getElementById('rmT2Val').textContent=(+tS.value).toFixed(1)+' ms'; draw(); });
+  document.querySelectorAll('[data-rm-n]').forEach(b=>b.addEventListener('click',()=>{ n=+b.dataset.rmN; document.querySelectorAll('[data-rm-n]').forEach(o=>o.setAttribute('aria-pressed',String(o===b))); draw(); }));
+  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  window.addEventListener('resize',draw);
+  draw();
+})();
+</script>
+
 <script src="../js/orbit3d.js?v=2"></script>
 <script src="../js/motion.js?v=2"></script>
 <script>

@@ -1391,6 +1391,46 @@ def test_waveplate_retardance_view() -> None:
             assert abs(sum(a * b for a, b in zip(ax, o)) - k0) < 1e-9 and abs(sum(x * x for x in o) - 1) < 1e-9
 
 
+def test_clarifying_controls_2026_12_06() -> None:
+    """Audit follow-up (2026-12-06): the parameters each explanation turns on are now controls, and the
+    Decoherence Lab no longer says a driven, damped Bloch vector settles on the pole."""
+    dl = read("pages/decoherence-lab.html")
+    assert "settling on the pole" not in dl and "spirals inward and down" not in dl and "relax toward $|g\\rangle$" not in dl
+    for needle in ('id="dl-g-b"', 'id="dl-s-c"', 'id="dl-echo"', 'data-dl-mode="free"', 'id="dl-g-d"', 'id="dl-s-d"',
+                   "z=-G*G/(G*G+2*OMEGA*OMEGA)", "states.map(st=>[st[0],-st[1],-st[2]])"):
+        assert needle in dl, needle
+    # steady state of the optical Bloch equations on resonance with γ⊥ = Γ/2 equals the page's Torrey formula at t → ∞
+    for r in (0.12, 1.0, 4.5):
+        G, O = r, 1.0
+        assert abs((-G * G / (G * G + 2 * O * O)) - (-1 + O * O / (O * O + G * G / 2))) < 1e-12
+    # Hahn echo in free precession: members start at +y, precess at Δ_i, a π pulse about x at T flips (y, z); they refocus at 2T
+    T, ds = 2.8, [-0.8, -0.4, 0.0, 0.4, 0.8]
+    def free(v, d, t):
+        x, y, z = v; c, sn = math.cos(d * t), math.sin(d * t)
+        return (x * c + y * sn, -x * sn + y * c, z)
+    pts = [free(free((0, 1, 0), d, T)[:1] + (-free((0, 1, 0), d, T)[1], -free((0, 1, 0), d, T)[2]), d, T) for d in ds]
+    assert all(abs(p[0]) < 1e-12 and abs(p[1] + 1) < 1e-12 for p in pts)
+    dd = read("pages/dd-playground.html")
+    assert 'id="rmCanvas"' in dd and "Math.exp(-Math.pow(t/t2,n))" in dd and "Math.cos(2*Math.PI*df*t/1000)" in dd
+    lc = read("pages/laser-cooling.html")
+    assert "pumped into the other sublevel, whose potential is at its lowest" in lc and "higher-$m_F$ state" not in lc
+    hbar, kB, h = 1.054_571_817e-34, 1.380_649e-23, 6.626_070_15e-34
+    gamma = 2 * math.pi * 6.0666e6                                   # ⁸⁷Rb D2 (Steck)
+    assert abs(hbar * gamma / kB * 1e6 - 291.1) < 0.2 and "const HG_KB = 291.1;" in lc
+    k, m = 2 * math.pi / 780.241e-9, 86.909 * 1.660_539_066_60e-27
+    assert abs((hbar * k) ** 2 / (2 * m) / kB * 1e6 - 0.181) < 0.002 and "const ER_KB = 0.181;" in lc
+    lab = read("pages/lab-calculators.html")
+    assert 'id="eom_beta_canvas"' in lab and 'id="eom_beta_sl"' in lab
+    def J(n, x):
+        return sum((-1) ** k_ * (x / 2) ** (2 * k_ + n) / (math.factorial(k_) * math.factorial(k_ + n)) for k_ in range(40))
+    assert abs(J(0, 2.405)) < 2e-4                                     # carrier null
+    assert abs(J(1, 1.841) ** 2 - 0.339) < 1e-3                        # ±1 sideband peak, 33.9 %
+    best = max((J(0, b / 1000) * J(1, b / 1000), b / 1000) for b in range(500, 1600))[1]
+    assert abs(best - 1.08) < 0.005                                    # PDH optimum
+    ll = read("pages/laser-locking.html")
+    assert 'id="pdhxP"' in ll and "c[1] * Math.cos(phi) + c[0] * Math.sin(phi)" in ll
+
+
 def main() -> None:
     tests = [
         test_recoil_convention_values,
@@ -1442,6 +1482,7 @@ def main() -> None:
         test_hosting_and_theme_tokens_2026_11_27,
         test_usage_log,
         test_waveplate_retardance_view,
+        test_clarifying_controls_2026_12_06,
     ]
     for test in tests:
         test()

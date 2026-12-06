@@ -272,7 +272,13 @@
       [data-theme="dark"] .rc-meta { color: #22d3ee; }
       [data-theme="dark"] .rc-tag { color: #22d3ee; }
     }
-  </style>
+      .sy-ctl { max-width: 640px; margin: .8rem auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .5rem 1.2rem; }
+    .sy-row label { display: flex; justify-content: space-between; font-size: .8rem; color: var(--text-secondary); }
+    .sy-row label b { font-family: var(--font-mono); color: var(--text-primary); }
+    .sy-row input { width: 100%; }
+    .sy-read { grid-column: 1 / -1; margin: .2rem 0 0; font-size: .84rem; line-height: 1.6; color: var(--text-secondary); }
+    .sy-note { grid-column: 1 / -1; margin: 0; font-size: .74rem; color: var(--text-muted); }
+</style>
 </head>
 <body>
 <div id="nav-root"></div>
@@ -816,7 +822,7 @@
           <div>
             <div class="theory-box">
               <h4>The Sisyphus Mechanism</h4>
-              <p>In the lin $\perp$ lin geometry, two counter-propagating beams create a polarization gradient (the intensity stays uniform). The light shift of the $m_F$ sublevels varies sinusoidally in space, and the optical pumping rate between sublevels also varies. An atom in the higher-$m_F$ state climbing a potential hill is pumped by optical pumping to the lower-$m_F$ state at the hill top, like Sisyphus rolling a boulder up forever. Each pump cycle dissipates kinetic energy equal to the light shift $U_0$.</p>
+              <p>In the lin $\perp$ lin geometry, two counter-propagating beams create a polarization gradient (the intensity stays uniform). The light shift of the $m_F$ sublevels varies sinusoidally in space, and the optical pumping rate between sublevels also varies. An atom climbing a hill in one sublevel is, near the hilltop, optically pumped into the other sublevel, whose potential is at its lowest right there, so it starts climbing again, like Sisyphus rolling a boulder up forever. Each pump cycle removes about $U_0$ of energy, carried off by the spontaneously emitted photon, which is bluer than the absorbed one.</p>
             </div>
             <div class="theory-box">
               <h4>Lin ⊥ Lin vs σ⁺–σ⁻</h4>
@@ -849,8 +855,14 @@
         <!-- DIAGRAM: Sisyphus animation -->
         <figure class="level-diagram" style="margin-top:1rem;">
           <canvas id="sisyphusCanvas" width="440" height="190" style="width:100%;max-width:440px;display:block;margin:0 auto;border-radius:8px;" role="img" aria-label="Sisyphus Canvas interactive visualization"></canvas>
-          <figcaption>Sisyphus cooling animation. The blue and orange curves show the sinusoidal light-shift potentials for the two spin states (↑ and ↓), which are π out of phase. The atom (cyan dot) climbs a potential hill, then is optically pumped (green arrow) to the bottom of the other spin state's potential. Energy equal to the light shift U₀ is dissipated at each pump event.</figcaption>
+          <figcaption>Sisyphus cooling animation (schematic: hill height scales with the controls below). The blue and orange curves show the sinusoidal light-shift potentials for the two spin states (↑ and ↓), which are π out of phase. The atom (cyan dot) climbs a potential hill, then is optically pumped (green arrow) to the bottom of the other spin state's potential. Energy equal to the light shift U₀ is dissipated at each pump event.</figcaption>
         </figure>
+        <div class="sy-ctl" aria-label="How the light sets the hill height">
+          <div class="sy-row"><label for="syS"><span>Intensity I/I<sub>sat</sub></span> <b id="sySv">1.00</b></label><input type="range" id="syS" min="-1.3" max="0.7" step="0.01" value="0"></div>
+          <div class="sy-row"><label for="syD"><span>Red detuning |Δ|/Γ</span> <b id="syDv">5.0</b></label><input type="range" id="syD" min="2" max="15" step="0.5" value="5"></div>
+          <p class="sy-read" id="syRead" aria-live="polite"></p>
+          <p class="sy-note">⁸⁷Rb D2 numbers from the two-level light shift ħΩ²/4|Δ| with s = 2Ω²/Γ² (real sublevel shifts carry Clebsch–Gordan factors of order one). The PG temperature is of order U₀, the scaling above, not an exact prediction.</p>
+        </div>
 
         <hr class="section-divider">
       </section>
@@ -2081,7 +2093,7 @@ if (typeof renderMathInElement === 'undefined') {
   const ctx = window.AMOInk ? AMOInk.wrap(canvas.getContext('2d')) : canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
 
-  const AMP   = 52;
+  let AMP   = 52;                       // hill height on screen; set by the intensity/detuning controls
   const baseY = H - 28;
   const k     = (2*Math.PI) / (W * 0.40);
   const xOffset = 25;
@@ -2217,6 +2229,26 @@ if (typeof renderMathInElement === 'undefined') {
   }
   // Pause control, offscreen stop, reduced-motion still frame (js/motion.js); theme toggle repaints
   const tickS = window.AMOInk ? AMOInk.track(drawSisyphus) : drawSisyphus;
+  // Hill height from the controls (2026-12-06): U₀ ∝ I/|Δ|, so lower intensity or larger detuning means smaller hills and a colder cloud.
+  (function(){
+    const sS=document.getElementById('syS'), dS=document.getElementById('syD'), out=document.getElementById('syRead'); if(!sS) return;
+    const HG_KB = 291.1;            // ħΓ/k_B for ⁸⁷Rb D2 in µK (twice the 145.6 µK Doppler limit)
+    const ER_KB = 0.181;            // ⁸⁷Rb recoil energy ħ²k²/2m over k_B, µK
+    const U = (s,d)=> HG_KB*s/(8*d);                       // two-level light shift ħΩ²/4|Δ|, s = 2Ω²/Γ²
+    const TD = (s,d)=> (HG_KB/4)*(1+s+4*d*d)/(2*d);        // 1D Doppler theory at the same settings
+    const U0 = U(1,5);
+    function set(){
+      const s=Math.pow(10,+sS.value), d=+dS.value, u=U(s,d);
+      document.getElementById('sySv').textContent=s.toFixed(2); document.getElementById('syDv').textContent=d.toFixed(1);
+      AMP = Math.max(6, Math.min(110, 52*u/U0));
+      out.innerHTML = `Hill height U₀/k<sub>B</sub> ≈ <b>${u<1?u.toFixed(2):u.toFixed(1)} µK</b> (${Math.round(u/ER_KB)} recoil energies); the PG temperature is of this order, usually a fraction of it. `+
+        `Doppler theory alone, at this detuning and intensity, gives ${Math.round(TD(s,d))} µK. `+
+        (u/ER_KB<30 ? 'On this rough two-level estimate the hills are down to a few tens of recoil energies, the scale at which they stop slowing the atom reliably: in practice the temperature stops falling and then rises again (the breakdown mentioned above), so the intensity cannot be turned down forever.'
+                    : 'Turn the intensity down and the hills, and the temperature, shrink with it: T ∝ I/|Δ|. That is the opposite of Doppler cooling, whose limit hardly depends on intensity once I ≪ I<sub>sat</sub>.');
+      tickS(performance.now());
+    }
+    sS.addEventListener('input',set); dS.addEventListener('input',set); set();
+  })();
   if (window.AMOMotion) AMOMotion.loop(canvas, tickS);
   else requestAnimationFrame(function f(ts) { tickS(ts); requestAnimationFrame(f); });
 })();
