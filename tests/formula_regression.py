@@ -1361,6 +1361,36 @@ def test_usage_log() -> None:
     assert "GA4_BASELINE_2026" not in js and "extraDl" not in js
 
 
+def test_waveplate_retardance_view() -> None:
+    """Polarimetry, waveplates on the Poincaré sphere (2026-12-06, a reader's suggestion): fix θ and slide δ. The page's
+    retarder must be a rotation by δ about the equatorial axis at 2θ, so the output stays at a fixed angle from the
+    axis, and the hint's worked example (H in, θ = 45°: RCP at λ/4, V at λ/2, LCP at 3λ/4) must hold."""
+    page = read("pages/polarimetry.html")
+    for needle in ('id="pwDelta"', 'data-pw-mode="delta"', 'data-pw-mode="theta"', 'data-pw-d="0.75"',
+                   "return [ (c * c + s * s * cd) * s1 + c * s * (1 - cd) * s2 - s * sd * s3,",
+                   "RCP at δ = 90° (λ/4), V at δ = 180° (λ/2) and LCP at δ = 270°"):
+        assert needle in page, needle
+    def retard(S, th, d):
+        c, s, cd, sd = math.cos(2 * th), math.sin(2 * th), math.cos(d), math.sin(d)
+        s1, s2, s3 = S
+        return ((c * c + s * s * cd) * s1 + c * s * (1 - cd) * s2 - s * sd * s3,
+                c * s * (1 - cd) * s1 + (s * s + c * c * cd) * s2 + c * sd * s3,
+                s * sd * s1 - c * sd * s2 + cd * s3)
+    r = math.radians
+    close = lambda a, b: all(abs(x - y) < 1e-9 for x, y in zip(a, b))
+    assert close(retard((1, 0, 0), r(45), r(90)), (0, 0, 1))
+    assert close(retard((1, 0, 0), r(45), r(180)), (-1, 0, 0))
+    assert close(retard((1, 0, 0), r(45), r(270)), (0, 0, -1))
+    out = retard((1, 0, 0), r(22.5), r(90))
+    assert 0.01 < abs(out[2]) < 0.99                       # θ = 22.5°, λ/4: elliptical
+    for th in (0.1, 0.7, 1.3):                              # fixed θ: the state stays on one circle about the axis
+        ax = (math.cos(2 * th), math.sin(2 * th), 0)
+        k0 = ax[0] * 0.3 + ax[1] * 0.4 + 0 * math.sqrt(0.75)
+        for d in (0.5, 2.0, 4.0):
+            o = retard((0.3, 0.4, math.sqrt(0.75)), th, d)
+            assert abs(sum(a * b for a, b in zip(ax, o)) - k0) < 1e-9 and abs(sum(x * x for x in o) - 1) < 1e-9
+
+
 def main() -> None:
     tests = [
         test_recoil_convention_values,
@@ -1411,6 +1441,7 @@ def main() -> None:
         test_showcase_links_resolve,
         test_hosting_and_theme_tokens_2026_11_27,
         test_usage_log,
+        test_waveplate_retardance_view,
     ]
     for test in tests:
         test()

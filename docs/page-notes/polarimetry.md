@@ -76,3 +76,4 @@ Stokes chapter gained "Waveplates move points on the sphere" (`#pwCanvas`, orbit
 
 ## 2026-11-14: citation check 2 + contrast pass 2
 - Collett (SPIE Field Guide) and Goldstein (CRC) DOIs restored, Crossref-verified.
+- 2026-12-06: "Waveplates move points on the sphere" now has a retardance slider and a second view, after a reader's suggestion: fix the plate angle θ (which fixes the rotation axis and the circle the state can move on) and slide δ from 0 to 360°; the travelled arc, the full circle, λ/4 · λ/2 · 3λ/4 marks, and the circle's centre and spokes are drawn, and the readout gives the circle's angular radius. The old view (fix δ, turn θ) is the other mode. The text now presents λ/4 and λ/2 as a quarter and a half turn that happen to land on a pole or back on the equator. Default: H in, θ = 45°, δ sweeping. Checked: H, 45°: RCP at 90°, V at 180°, LCP at 270°; 22.5°, λ/4: elliptical (`test_waveplate_retardance_view`).

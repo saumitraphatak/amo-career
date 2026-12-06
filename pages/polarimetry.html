@@ -194,6 +194,8 @@
     .pw-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .pw-lbl { font-size: 12px; color: var(--pol-text2); min-width: 70px; }
     .pw-out { font-family: var(--font-mono); font-size: 12px; color: var(--pol-text2); line-height: 1.7; }
+    .pw-note { color: var(--pol-text3, var(--pol-text2)); font-weight: 400; }
+    .pw-side input[type=range] { width: 100%; }
     .pol-pbtn { padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border-med); background: var(--bg-card); color: var(--text-secondary); font-size: 12px; cursor: pointer; transition: all 0.18s; font-family: var(--font-sans); }
     .pol-pbtn:hover { border-color: var(--c-pol); color: var(--c-pol); background: var(--c-pol-dim); }
     .pol-pbtn.active { border-color: var(--c-pol); color: var(--c-pol); background: var(--c-pol-dim); }
@@ -557,18 +559,24 @@
           <span class="amo-eyebrow">Interactive</span>
           <div class="pol-h2">Waveplates move points on the sphere</div>
           <p class="pol-p">The geometric picture behind every method on this page: a waveplate with retardance δ and fast axis at
-            angle θ <strong>rotates the Stokes vector by δ about an axis in the equator at longitude 2θ</strong>. A half-wave plate
-            (δ = π) reflects linear states across that axis; a quarter-wave plate (δ = π/2) turns linear light at 45° to its axis
-            into circular light at a pole. Turn the plate and the output traces a curve: a double loop around the equator for a
-            HWP, a figure-eight through both poles for a QWP. That curve is exactly the I(θ) signal a rotating-waveplate polarimeter reads out.</p>
+            angle θ <strong>rotates the Stokes vector by δ about an axis in the equator at longitude 2θ</strong>. There are two
+            ways to read that, and the figure shows both.</p>
+          <p class="pol-p"><strong>Dial the retardance.</strong> Fix the plate's angle θ: that fixes the axis, and with it the
+            circle the state can move on (every point at the same angle from the axis). The retardance δ then only says how far
+            round that circle the state goes. Seen this way a quarter-wave plate is a quarter turn and a half-wave plate a half
+            turn, nothing more. With the axis at 45° to a linear input, the circle runs through both poles, so the quarter turn
+            happens to land on circular light; a half turn of a linear state happens to come back to the equator, which is why a
+            λ/2 plate maps linear to linear.</p>
+          <p class="pol-p"><strong>Turn the plate.</strong> Fix δ and rotate θ instead: the axis swings round the equator and the
+            output traces a curve, a double loop around the equator for a HWP and a figure-eight through both poles for a QWP.
+            That curve is exactly the I(θ) signal a rotating-waveplate polarimeter reads out.</p>
           <div class="pw-wrap">
-            <div class="pw-fig"><canvas id="pwCanvas" width="320" height="320" aria-label="Poincaré sphere with the path traced by the output polarization as the waveplate's fast axis turns from 0 to 180 degrees; the current output and the rotation axis are marked. The Stokes values are listed beside the figure."></canvas></div>
+            <div class="pw-fig"><canvas id="pwCanvas" width="320" height="320" aria-label="Poincaré sphere showing the rotation axis set by the waveplate angle, the circle the polarization moves on as the retardance changes (or the curve it traces as the plate turns), and the input and output states. The Stokes values are listed beside the figure."></canvas></div>
             <div class="pw-side">
-              <div class="pw-row"><span class="pw-lbl">Waveplate</span>
-                <span class="pol-presets" style="margin:0">
-                  <button type="button" class="pol-pbtn active" data-pw-d="0.25">λ/4</button>
-                  <button type="button" class="pol-pbtn" data-pw-d="0.5">λ/2</button>
-                  <button type="button" class="pol-pbtn" data-pw-d="0.125">λ/8</button>
+              <div class="pw-row"><span class="pw-lbl">Sweep</span>
+                <span class="pol-presets" style="margin:0" role="group" aria-label="What changes">
+                  <button type="button" class="pol-pbtn active" data-pw-mode="delta" aria-pressed="true">Dial retardance δ</button>
+                  <button type="button" class="pol-pbtn" data-pw-mode="theta" aria-pressed="false">Turn the plate θ</button>
                 </span></div>
               <div class="pw-row"><span class="pw-lbl">Input</span>
                 <span class="pol-presets" style="margin:0">
@@ -576,11 +584,23 @@
                   <button type="button" class="pol-pbtn" data-pw-in="D">+45°</button>
                   <button type="button" class="pol-pbtn" data-pw-in="R">RCP</button>
                 </span></div>
-              <label class="pw-lbl" for="pwTheta">Fast axis θ: <b id="pwThetaV">0°</b></label>
-              <input type="range" id="pwTheta" min="0" max="180" value="0" step="1">
+              <label class="pw-lbl" for="pwTheta">Fast axis θ: <b id="pwThetaV">45°</b> <span class="pw-note">(axis at 2θ on the equator)</span></label>
+              <input type="range" id="pwTheta" min="0" max="180" value="45" step="1">
+              <label class="pw-lbl" for="pwDelta">Retardance δ: <b id="pwDeltaV">90°</b></label>
+              <input type="range" id="pwDelta" min="0" max="360" value="90" step="1">
+              <div class="pw-row"><span class="pw-lbl">Plates</span>
+                <span class="pol-presets" style="margin:0">
+                  <button type="button" class="pol-pbtn" data-pw-d="0.125">λ/8</button>
+                  <button type="button" class="pol-pbtn active" data-pw-d="0.25">λ/4</button>
+                  <button type="button" class="pol-pbtn" data-pw-d="0.5">λ/2</button>
+                  <button type="button" class="pol-pbtn" data-pw-d="0.75">3λ/4</button>
+                  <button type="button" class="pol-pbtn" data-pw-d="1">λ</button>
+                </span></div>
               <div class="pw-out" id="pwOut" aria-live="off"></div>
-              <p class="pol-p" style="font-size:11.5px;margin-top:6px">Mueller matrix of a linear retarder (this page's convention, RCP = +S₃);
-                the path is drawn for θ from 0° to 180°. Watch the sweep or drag the slider (the pause button stops the sweep); drag the sphere to turn it.</p>
+              <p class="pol-p" style="font-size:11.5px;margin-top:6px" id="pwHint">Mueller matrix of a linear retarder (this page's convention, RCP = +S₃).
+                Try it: input H, θ = 45°, then slide δ from 0° to 360°. The state walks a great circle through both poles, reaching
+                RCP at δ = 90° (λ/4), V at δ = 180° (λ/2) and LCP at δ = 270°. Now set θ = 22.5°: the circle shrinks, and λ/4 gives elliptical light.
+                The sweep animates whichever quantity is selected (the pause button stops it); drag the sphere to turn it.</p>
             </div>
           </div>
 
@@ -970,15 +990,19 @@
 <script src="../js/orbit3d.js?v=2"></script>
 <script src="../js/canvas-ink.js?v=2"></script>
 <script>
-/* Waveplate trajectories on the Poincaré sphere (Stokes-parameters chapter).
+/* Waveplates on the Poincaré sphere (Stokes-parameters chapter).
    Linear retarder, fast axis θ, retardance δ; c = cos2θ, s = sin2θ (same sign convention as the
-   QWP Mueller matrix in the Reference chapter, whose last row is (0, sin2θ, −cos2θ, 0)). */
+   QWP Mueller matrix in the Reference chapter, whose last row is (0, sin2θ, −cos2θ, 0)).
+   The retarder is a rotation by δ about the equatorial axis a = (cos2θ, sin2θ, 0), so with θ fixed the output moves on
+   the circle of points at a fixed angle from a (centre (a·S)a, radius √(1−(a·S)²)), δ = 2π being one full turn.
+   Two views: "delta" fixes θ and slides δ along that circle (suggested by a reader, Dec 2026); "theta" fixes δ and
+   turns the plate, tracing the curve a rotating-waveplate polarimeter reads out. */
 (function () {
   const cv = document.getElementById('pwCanvas'); if (!cv) return;
   const ctx = window.AMOInk ? AMOInk.wrap(cv.getContext('2d')) : cv.getContext('2d');
-  const N = cv.width, CX = N / 2, CY = N / 2 + 4, R = N * 0.36;
+  const N = cv.width, CX = N / 2, CY = N / 2 + 4, R = N * 0.36, TAU = 2 * Math.PI, D = Math.PI / 180;
   const IN = { H: [1, 0, 0], D: [0, 1, 0], R: [0, 0, 1] };
-  let delta = Math.PI / 2, inp = IN.H, theta = 0, playing = false;
+  let mode = 'delta', delta = Math.PI / 2, inp = IN.H, theta = Math.PI / 4;
   let view = { az: -0.55, el: 0.42 };
   if (window.AMO3D && AMO3D.orbit) view = AMO3D.orbit(cv, { az: -0.55, el: 0.42, label: 'Poincaré sphere', onChange: () => draw() });
   function retard(S, th, d) {
@@ -993,61 +1017,93 @@
     const q = window.AMO3D && AMO3D.project ? AMO3D.project(view, x, y, z) : [x, z, y];
     return [CX + R * q[0], CY - R * q[1], q[2]];
   }
-  function ring(f, col, a1, a0) {
+  // a curve given as f(u), u ∈ [0, 1]; the far side of the sphere drawn faint
+  function curve(f, n, col, w, aFront, aBack) {
     for (const front of [false, true]) {
       ctx.beginPath(); let pen = false;
-      for (let i = 0; i <= 120; i++) { const q = P(...f(2 * Math.PI * i / 120)); if ((q[2] >= 0) === front) { pen ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); pen = true; } else pen = false; }
-      ctx.globalAlpha = front ? a1 : a0; ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.stroke();
+      for (let i = 0; i <= n; i++) {
+        const v = f(i / n), q = P(...v), vis = q[2] >= -1e-9 || Math.hypot(...v) < 0.999;
+        if (vis === front) { pen ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); pen = true; } else pen = false;
+      }
+      ctx.globalAlpha = front ? aFront : aBack; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke();
     }
     ctx.globalAlpha = 1;
   }
+  const dot = (v, r, fill, stroke) => { const q = P(...v); ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); } return q; };
+  const fmtD = d => { const deg = Math.round(d / D), k = { 0: '0', 45: 'λ/8', 90: 'λ/4', 180: 'λ/2', 270: '3λ/4', 360: 'λ' }[deg]; return deg + '°' + (k && deg ? ` (${k})` : ''); };
   function draw() {
     ctx.clearRect(0, 0, N, N);
-    ctx.beginPath(); ctx.arc(CX, CY, R, 0, 2 * Math.PI); ctx.strokeStyle = '#1e3a5f'; ctx.lineWidth = 1.4; ctx.stroke();
-    ring(t => [Math.cos(t), Math.sin(t), 0], '#1e3a5f', 0.8, 0.25);
-    ring(t => [Math.cos(t), 0, Math.sin(t)], '#1e3a5f', 0.45, 0.15);
+    ctx.beginPath(); ctx.arc(CX, CY, R, 0, TAU); ctx.strokeStyle = '#1e3a5f'; ctx.lineWidth = 1.4; ctx.stroke();
+    curve(u => [Math.cos(TAU * u), Math.sin(TAU * u), 0], 120, '#1e3a5f', 1, 0.8, 0.25);
+    curve(u => [Math.cos(TAU * u), 0, Math.sin(TAU * u)], 120, '#1e3a5f', 1, 0.45, 0.15);
     ctx.font = '11px Inter, sans-serif'; ctx.fillStyle = '#5c503c';
     [[1.18, 0, 0, 'H (+S₁)'], [-1.2, 0, 0, 'V'], [0, 1.2, 0, '+45°'], [0, -1.2, 0, '−45°'], [0, 0, 1.15, 'RCP'], [0, 0, -1.18, 'LCP']]
       .forEach(([x, y, z, t]) => { const q = P(x, y, z); ctx.fillText(t, q[0] - 12, q[1] + 4); });
-    // full path for θ ∈ [0°, 180°]
-    for (const front of [false, true]) {
-      ctx.beginPath(); let pen = false;
-      for (let i = 0; i <= 360; i++) {
-        const q = P(...retard(inp, Math.PI * i / 360, delta));
-        if ((q[2] >= 0) === front) { pen ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); pen = true; } else pen = false;
-      }
-      ctx.globalAlpha = front ? 0.95 : 0.3; ctx.strokeStyle = '#7a4ff7'; ctx.lineWidth = 2; ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-    // rotation axis at longitude 2θ in the equator, and the input / output states
+    // rotation axis at longitude 2θ in the equator
     const ax = [Math.cos(2 * theta), Math.sin(2 * theta), 0], a1 = P(...ax), a0 = P(-ax[0], -ax[1], 0);
     ctx.setLineDash([4, 3]); ctx.strokeStyle = '#926a03'; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(a0[0], a0[1]); ctx.lineTo(a1[0], a1[1]); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = '#926a03'; ctx.fillText('axis 2θ', a1[0] + 5, a1[1] - 5);
-    const pi = P(...inp); ctx.beginPath(); ctx.arc(pi[0], pi[1], 4.5, 0, 2 * Math.PI); ctx.strokeStyle = '#1c805b'; ctx.lineWidth = 2; ctx.stroke();
-    const out = retard(inp, theta, delta), po = P(...out);
+    // label halfway out along the axis, so it never sits on the ±45° / H / V labels at the rim
+    const am = P(0.62 * ax[0], 0.62 * ax[1], 0);
+    ctx.fillStyle = '#926a03'; ctx.fillText('axis 2θ', am[0] + 4, am[1] + 13);
+    const out = retard(inp, theta, delta);
+    if (mode === 'delta') {
+      // the whole circle for one full turn (δ = 0 → 2π), the part already travelled, and λ/4 · λ/2 · 3λ/4 marks
+      curve(u => retard(inp, theta, TAU * u), 180, '#7a4ff7', 1.2, 0.45, 0.18);
+      if (delta > 0.004) curve(u => retard(inp, theta, delta * u), Math.max(8, Math.round(delta / D)), '#7a4ff7', 2.6, 0.95, 0.35);
+      ctx.font = '10px Inter, sans-serif';
+      [[0.25, 'λ/4'], [0.5, 'λ/2'], [0.75, '3λ/4']].forEach(([f, t]) => {
+        const v = retard(inp, theta, TAU * f), q = P(...v);
+        if (Math.hypot(v[0] - inp[0], v[1] - inp[1], v[2] - inp[2]) < 0.05) return;   // state on the axis: circle is a point
+        ctx.globalAlpha = q[2] >= 0 ? 1 : 0.45; ctx.beginPath(); ctx.arc(q[0], q[1], 2.6, 0, TAU); ctx.fillStyle = '#7a4ff7'; ctx.fill();
+        ctx.fillText(t, q[0] + 5, q[1] - 4); ctx.globalAlpha = 1;
+      });
+      // centre of the circle on the axis, and the spoke to the current output: the angle swept is δ
+      const k = ax[0] * inp[0] + ax[1] * inp[1], cen = [k * ax[0], k * ax[1], 0];
+      if (Math.sqrt(Math.max(0, 1 - k * k)) > 0.05) {
+        const pc = P(...cen), pq = P(...out), pi0 = P(...inp);
+        ctx.strokeStyle = '#926a03'; ctx.lineWidth = 1; ctx.globalAlpha = 0.7;
+        ctx.beginPath(); ctx.moveTo(pc[0], pc[1]); ctx.lineTo(pi0[0], pi0[1]); ctx.moveTo(pc[0], pc[1]); ctx.lineTo(pq[0], pq[1]); ctx.stroke();
+        ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(pc[0], pc[1], 2.5, 0, TAU); ctx.fillStyle = '#926a03'; ctx.fill();
+      }
+    } else {
+      curve(u => retard(inp, Math.PI * u, delta), 360, '#7a4ff7', 2, 0.95, 0.3);
+    }
+    dot(inp, 4.5, null, '#1c805b');
+    const po = P(...out);
     ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(po[0], po[1]); ctx.strokeStyle = '#7a4ff7'; ctx.lineWidth = 2.5; ctx.stroke();
-    ctx.beginPath(); ctx.arc(po[0], po[1], 6, 0, 2 * Math.PI); ctx.fillStyle = '#7a4ff7'; ctx.fill();
-    const chi = 0.5 * Math.asin(Math.max(-1, Math.min(1, out[2]))) * 180 / Math.PI;
-    const psi = ((0.5 * Math.atan2(out[1], out[0]) * 180 / Math.PI) + 180) % 180;
+    dot(out, 6, '#7a4ff7');
+    const chi = 0.5 * Math.asin(Math.max(-1, Math.min(1, out[2]))) / D;
+    const psi = ((0.5 * Math.atan2(out[1], out[0]) / D) + 180) % 180;
+    const k = Math.cos(2 * theta) * inp[0] + Math.sin(2 * theta) * inp[1];
+    const circ = mode === 'delta'
+      ? (Math.abs(k) > 0.999 ? 'the input lies on the axis, so no retardance moves it' : `circle of angular radius ${(Math.acos(Math.max(-1, Math.min(1, k))) / D).toFixed(1)}° about the axis${Math.abs(k) < 1e-3 ? ' (a great circle)' : ''}`)
+      : '';
     document.getElementById('pwOut').innerHTML =
       `output S₁ = ${out[0].toFixed(3)}, S₂ = ${out[1].toFixed(3)}, S₃ = ${out[2].toFixed(3)}<br>` +
       `orientation ψ = ${psi.toFixed(1)}°, ellipticity χ = ${chi.toFixed(1)}° (${Math.abs(chi) < 0.5 ? 'linear' : Math.abs(chi) > 44.5 ? (chi > 0 ? 'right circular' : 'left circular') : 'elliptical'})<br>` +
+      (circ ? circ + '<br>' : '') +
       `<span style="color:var(--pol-green)">○ input</span> · <span style="color:var(--pol-purple)">● output</span> · <span style="color:var(--pol-yellow)">rotation axis</span>`;
-    document.getElementById('pwThetaV').textContent = Math.round(theta * 180 / Math.PI) + '°';
+    document.getElementById('pwThetaV').textContent = (Math.round(theta / D * 10) / 10) + '°';
+    document.getElementById('pwDeltaV').textContent = fmtD(delta);
+    document.querySelectorAll('[data-pw-d]').forEach(o => o.classList.toggle('active', Math.abs(TAU * +o.dataset.pwD - delta) < 0.5 * D));
   }
-  const slider = document.getElementById('pwTheta');
-  slider.addEventListener('input', () => { theta = +slider.value * Math.PI / 180; draw(); });
-  document.querySelectorAll('[data-pw-d]').forEach(b => b.addEventListener('click', () => {
-    delta = 2 * Math.PI * +b.dataset.pwD; document.querySelectorAll('[data-pw-d]').forEach(o => o.classList.toggle('active', o === b)); draw(); }));
+  const thS = document.getElementById('pwTheta'), deS = document.getElementById('pwDelta');
+  thS.addEventListener('input', () => { theta = +thS.value * D; draw(); });
+  deS.addEventListener('input', () => { delta = +deS.value * D; draw(); });
+  document.querySelectorAll('[data-pw-d]').forEach(b => b.addEventListener('click', () => { delta = TAU * +b.dataset.pwD; deS.value = Math.round(delta / D); draw(); }));
   document.querySelectorAll('[data-pw-in]').forEach(b => b.addEventListener('click', () => {
     inp = IN[b.dataset.pwIn]; document.querySelectorAll('[data-pw-in]').forEach(o => o.classList.toggle('active', o === b)); draw(); }));
-  // slow automatic sweep of θ (pause button from motion.js); dragging the slider takes over until play resumes
+  document.querySelectorAll('[data-pw-mode]').forEach(b => b.addEventListener('click', () => {
+    mode = b.dataset.pwMode;
+    document.querySelectorAll('[data-pw-mode]').forEach(o => { o.classList.toggle('active', o === b); o.setAttribute('aria-pressed', String(o === b)); });
+    draw(); }));
+  // slow automatic sweep of the selected quantity (pause button from motion.js); the sliders follow it
   let last = null;
   function frame(t) {
     const dt = last === null ? 0 : Math.min(100, t - last); last = t;
-    theta = (theta + dt * Math.PI / 9000) % Math.PI;      // 180° in 9 s
-    slider.value = Math.round(theta * 180 / Math.PI);
+    if (mode === 'delta') { delta = (delta + dt * TAU / 9000) % TAU; deS.value = Math.round(delta / D); }     // one turn in 9 s
+    else { theta = (theta + dt * Math.PI / 9000) % Math.PI; thS.value = Math.round(theta / D); }             // 180° in 9 s
     draw();
   }
   if (window.AMOMotion) AMOMotion.loop(cv, window.AMOInk ? AMOInk.track(frame) : frame, { anchors: [{ el: document.getElementById('pwOut'), where: 'afterend' }] });

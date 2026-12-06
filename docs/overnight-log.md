@@ -403,3 +403,6 @@ Newest entries at the bottom. Each overnight run appends one entry covering: dat
 
 ## 2026-11-28: Home "reach" snapshot (review of Gemini's version)
 - Kept Gemini's layout; corrected what it claims. GA4 exports (Reports snapshot, Events, 1 Jan – 27 Nov 2026) cover a property shared with the personal site and include cloud crawler traffic, so only toolkit page views (11,003), most-used tools, reader cities (853+) and arrival channels are shown; users, downloads and outbound clicks wait for per-hostname exports. Removed "Verified", the "AMO research hubs" and "Lab Teams" labels, and the addition of each visitor's local counts to the site-wide download total. main.js v60.
+
+## 2026-12-06: Polarimetry: retardance slider on the Poincaré sphere (reader suggestion)
+- "Dial retardance δ" view: θ fixes the axis and the circle; δ moves the state round it (arc, full circle, λ/4 · λ/2 · 3λ/4 marks, centre and spokes, angular radius in the readout). "Turn the plate θ" keeps the old curve. Text reframed accordingly. Tests OK 49; smoke, control sweep and three screenshots (light, dark, 390 px) clean.
