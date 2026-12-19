@@ -409,3 +409,6 @@ Newest entries at the bottom. Each overnight run appends one entry covering: dat
 
 ## 2026-12-06: Clarifying controls (audit of all interactive sections)
 - Audit of 123 interactive sections on 41 pages for explanations whose key parameter could not be changed. Built: Decoherence Lab knobs (Γ/Ω, detuning spread, free precession + echo) and two text fixes; Ramsey fringe plot (dd-playground); Sisyphus hill-height controls (laser-cooling) with a mechanism wording fix; EOM power-vs-β plot (lab-calculators); PDH mixer-phase slider (laser-locking). Tests OK 50; smoke, control sweep, screenshots at 1280 and 390 px clean.
+
+## 2026-12-19: Four new pages, correction links, monthly digest task
+- Mid-circuit Measurement & Erasure (crosstalk estimator, five MCM schemes with sources, erasure conversion, exact repetition-code calculator); Learning Map (book prerequisites as a clickable graph, reading paths by page or role); Skills to Roles (7 roles, 21 skills, self-check, overlap grid); Research Digest (first issue, 8 papers, all opened on arXiv/APS) with `docs/arxiv-digest-runbook.md` and a monthly scheduled task. "Suggest a fix" on every section heading and on selected text, through a new GitHub issue form. main.js v61, styles.css v44, search-sections.js v3 (existing pages' sections unchanged). Tests OK (51; test_book needs book/img, present on the Mac).

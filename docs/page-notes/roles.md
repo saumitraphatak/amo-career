@@ -1,0 +1,4 @@
+# roles (Skills to Roles)
+
+- Purpose: seven kinds of AMO / quantum-hardware work (experimental PhD student, postdoc or scientist, quantum engineer for neutral-atom hardware, laser and optics engineer, control/FPGA/RF engineer, error-correction and benchmarking scientist, networking and photonic interfaces), each with the skills it leans on and the pages that teach them; a self-check (ticks kept in localStorage `amo-roles-have`) ranks the roles by coverage; a skills × roles grid shows overlap.
+- 2026-12-19: new (Claude). Data in `js/roles-data.js` (shared with the learning map). Descriptions are qualitative by design: no salaries, head counts or hiring statistics, because none could be sourced and kept current; "usual way in" lines are hedged ("often", "usually"). Saumitra should read the role descriptions once, since they rest on his field experience rather than a source.

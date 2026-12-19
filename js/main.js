@@ -540,6 +540,13 @@ function renderNav({ active = '', root = '' } = {}) {
         <a class="nav-mobile-link" href="${root}pages/follow-one-atom.html"><span>⚛️</span> Follow one atom</a>
         <a class="nav-mobile-link" href="${root}pages/apparatus.html"><span>🧭</span> The apparatus map (3D)</a>
         <a class="nav-mobile-link" href="${root}pages/records.html"><span>🏆</span> Records board</a>
+        <a class="nav-mobile-link" href="${root}pages/learning-map.html"><span>🗺️</span> Learning map</a>
+        <a class="nav-mobile-link" href="${root}pages/roles.html"><span>💼</span> Skills to roles</a>
+        <a class="nav-mobile-link" href="${root}pages/arxiv-digest.html"><span>📰</span> Research digest</a>
+        <a class="nav-mobile-link" href="${root}pages/mid-circuit.html"><span>🔍</span> Mid-circuit measurement &amp; erasure</a>
+        <a class="nav-mobile-link" href="${root}pages/slm-hologram.html"><span>🌀</span> SLM Hologram Generator</a>
+        <a class="nav-mobile-link" href="${root}pages/optical-bench.html"><span>🔬</span> 2D Optical Bench</a>
+        <a class="nav-mobile-link" href="${root}pages/debug-my-lab.html"><span>🛠️</span> Debug My Lab</a>
         <a class="nav-mobile-link" href="${root}home.html#intent-paths"><span>🧭</span> I am trying to...</a>
         <a class="nav-mobile-link" href="${root}home.html#paths"><span>🧩</span> Guided Paths (home)</a>
       </div>
@@ -797,7 +804,14 @@ const SEARCH_KEYWORDS = {
   'follow-one-atom': 'follow one atom journey story rubidium oven to qubit powers of ten temperature speed de broglie cooling stages overview introduction',
   'apparatus': 'apparatus map 3d exploded machine experiment parts chamber coils objective aod slm camera lasers where does each page fit',
   'records': 'records board leaderboard best fidelity largest array qubit count coherence logical qubits state of the field peer reviewed preprint company',
+  'learning-map': 'learning map prerequisites what to read first reading path order dependencies chapter graph roadmap curriculum where to start',
+  'roles': 'skills to roles careers jobs quantum engineer research scientist postdoc phd student optics engineer fpga rf control systems error correction networking self check what do i need to learn',
+  'arxiv-digest': 'research digest arxiv monthly new papers preprints latest results news neutral atom tweezer rydberg transport readout cavity journal',
+  'mid-circuit': 'mid-circuit measurement midcircuit readout erasure conversion erasures crosstalk spectator shelving readout zone dual species cavity readout feedforward repetition code logical error',
   'teach': 'teach course syllabus lectures semester 14 weeks problem sets homework exercises instructors solutions final projects curriculum',
+  'slm-hologram': 'slm spatial light modulator hologram holographic tweezer array weighted gerchberg saxton wgs gs fft phase mask retrieval uniformity kagome honeycomb diffraction efficiency zeroth order',
+  'optical-bench': 'optical bench gaussian beam path abcd matrix ray transfer waist rayleigh range lens telescope beam expander aom rise time iris aperture clipping pbs waveplate schematic svg export',
+  'debug-my-lab': 'debug my lab troubleshoot fault tree mot vanished tweezer loading drop pdh lock dropping vacuum lifetime imaging fidelity rydberg contrast shift log diagnostics',
 };
 
 function getSearchEntries(root = '') {
@@ -844,7 +858,7 @@ function getSearchEntries(root = '') {
     keywords: SEARCH_KEYWORDS['book'].toLowerCase(),
   });
 
-  [['follow-one-atom', 'Follow One Atom', '⚛️', '#a13c1c'], ['apparatus', 'The Apparatus Map', '🧭', '#2c4a63'], ['records', 'Records Board', '🏆', '#7a5a12']].forEach(([key, title, icon, color]) => {
+  [['follow-one-atom', 'Follow One Atom', '⚛️', '#a13c1c'], ['apparatus', 'The Apparatus Map', '🧭', '#2c4a63'], ['records', 'Records Board', '🏆', '#7a5a12'], ['learning-map', 'Learning Map', '🗺️', '#3d3f8f'], ['roles', 'Skills to Roles', '💼', '#7a3b6b'], ['arxiv-digest', 'Research Digest', '📰', '#2c4a63'], ['mid-circuit', 'Mid-circuit Measurement & Erasure', '🔍', '#0f6b5f'], ['slm-hologram', 'SLM Hologram Generator', '🌀', '#2c4a63'], ['optical-bench', '2D Optical Bench', '🔬', '#3f5d3f'], ['debug-my-lab', 'Debug My Lab', '🛠️', '#a13c1c']].forEach(([key, title, icon, color]) => {
     byHref.set(key + ':overview', { key, title, icon, href: `${root}pages/${key}.html`, color, keywords: SEARCH_KEYWORDS[key].toLowerCase() });
   });
 
@@ -951,7 +965,7 @@ function initGlobalSearch(root = '') {
     if (window.AMO_SECTION_INDEX || sectionsLoading) return;
     sectionsLoading = true;
     const s = document.createElement('script');
-    s.src = `${root}js/search-sections.js?v=2`;
+    s.src = `${root}js/search-sections.js?v=3`;
     s.onload = () => { if (!modal.hidden) render(input.value); };
     document.head.appendChild(s);
   }
@@ -1426,15 +1440,26 @@ function initCiteThisPage() {
    REPORT AN ERROR — visible trust signal that this content
    is maintained and correctable, not a one-shot static dump.
    ───────────────────────────────────────────────────── */
+/* GitHub issue links. The repo has an issue form (.github/ISSUE_TEMPLATE/correction.yml) whose field ids
+   (page, section, quote) are filled from the query string; before that form is on GitHub the same link opens a
+   plain issue with the title, so it never breaks. */
+const AMO_ISSUES = 'https://github.com/saumitraphatak/amo-career/issues/new';
+function correctionUrl({ section = '', quote = '' } = {}) {
+  const { url, title } = getPageMeta();
+  const page = url + (section && section.slug ? '#' + section.slug : '');
+  const q = new URLSearchParams({ template: 'correction.yml', title: `[Correction] ${title}${section && section.text ? ' · ' + section.text : ''}`, page });
+  if (section && section.text) q.set('section', section.text);
+  if (quote) q.set('quote', quote.length > 600 ? quote.slice(0, 597) + '…' : quote);
+  return `${AMO_ISSUES}?${q.toString()}`;
+}
+
 function initErrorReportWidget() {
   if (!document.querySelector('.page-wrap')) return;
   const container = getPageContainer();
   if (!container || document.querySelector('.feedback-panel')) return;
 
   const { url, title } = getPageMeta();
-  const issueTitle = encodeURIComponent(`[${title}] `);
-  const issueBody = encodeURIComponent(`Page: ${url}\n\nWhat's wrong or unclear?\n`);
-  const issueUrl = `https://github.com/saumitraphatak/amo-career/issues/new?title=${issueTitle}&body=${issueBody}`;
+  const issueUrl = correctionUrl();
   const mailSubject = encodeURIComponent(`AMO Toolkit — issue on "${title}"`);
   const mailBody = encodeURIComponent(`Page: ${url}\n\nWhat's wrong or unclear?\n`);
   const mailUrl = `mailto:saumitraphatak@gmail.com?subject=${mailSubject}&body=${mailBody}`;
@@ -1448,13 +1473,63 @@ function initErrorReportWidget() {
         <h2>Report an error or suggest an improvement</h2>
       </div>
     </div>
-    <p style="margin-bottom:var(--sp-4)">This site is maintained by one person and cross-checked with a physics regression test suite — but if a formula, number, or explanation here is wrong, unclear, or out of date, flagging it directly is the fastest way to get it fixed.</p>
+    <p style="margin-bottom:var(--sp-4)">This site is maintained by one person and cross-checked with a physics regression test suite — but if a formula, number, or explanation here is wrong, unclear, or out of date, flagging it directly is the fastest way to get it fixed. To point at one spot, use <b>Suggest a fix</b> next to any section heading, or select a sentence and press the button that appears: the report opens with the page, section and quoted text already filled in.</p>
     <div class="notebook-actions">
       <a class="mini-action" href="${issueUrl}" target="_blank" rel="noopener">Open a GitHub issue</a>
       <a class="mini-action" href="${mailUrl}">Email the author</a>
     </div>
   `;
   container.appendChild(panel);
+}
+
+/* "Suggest a fix" on every section heading, and on any text the reader selects (2026-12-19). The links carry
+   data-book="skip" (the book extractor drops them) and AMOSections ignores .fix-link when it reads heading text,
+   so section ids and the search index do not change. */
+function initCorrectionLinks() {
+  const main = document.getElementById('main-content');
+  if (!main || !document.querySelector('.page-wrap') || !window.AMOSections) return;
+  const SKIP = 'nav, footer, .see-also, .cite-panel, .feedback-panel, .page-hero, .page-playbook-panel, [aria-hidden="true"]';
+  const heads = [];
+  main.querySelectorAll('h2').forEach(h => {
+    if (h.closest(SKIP) || h.querySelector('.fix-link')) return;
+    const text = AMOSections.textOf(h);
+    if (text.length < 3 || /^(sources|references|further reading|see also)$/i.test(text)) return;
+    const a = document.createElement('a');
+    a.className = 'fix-link';
+    a.dataset.book = 'skip';
+    a.target = '_blank'; a.rel = 'noopener';
+    a.setAttribute('aria-label', `Suggest a fix for the section "${text}"`);
+    a.textContent = 'Suggest a fix';
+    a.href = correctionUrl({ section: { text, slug: h.id || AMOSections.slugOf(text) } });
+    h.appendChild(a);
+    heads.push({ h, text });
+  });
+  // selected text: a small floating button near the selection
+  const btn = document.createElement('a');
+  btn.className = 'fix-sel'; btn.dataset.book = 'skip'; btn.hidden = true;
+  btn.target = '_blank'; btn.rel = 'noopener'; btn.textContent = '✎ Suggest a fix';
+  document.body.appendChild(btn);
+  const sectionFor = node => {
+    let best = null;
+    heads.forEach(x => { if (x.h.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) best = x; });
+    return best ? { text: best.text, slug: best.h.id || AMOSections.slugOf(best.text) } : null;
+  };
+  const update = () => {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) { btn.hidden = true; return; }
+    const r = sel.getRangeAt(0), node = r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement;
+    const text = sel.toString().replace(/\s+/g, ' ').trim();
+    if (!node || !main.contains(node) || node.closest(SKIP + ', input, textarea, select, .fix-sel') || text.length < 3) { btn.hidden = true; return; }
+    const rect = r.getBoundingClientRect();
+    btn.href = correctionUrl({ section: sectionFor(r.startContainer), quote: text });
+    btn.hidden = false;
+    const bw = btn.offsetWidth || 130;
+    btn.style.left = Math.max(8, Math.min(window.innerWidth - bw - 8, rect.right - bw)) + 'px';
+    btn.style.top = (rect.bottom + window.scrollY + 8) + 'px';
+  };
+  let t = 0;
+  document.addEventListener('selectionchange', () => { clearTimeout(t); t = setTimeout(update, 180); });
+  btn.addEventListener('click', () => { setTimeout(() => { btn.hidden = true; }, 0); });
 }
 
 function initPaperToolBridge() {
@@ -1897,6 +1972,9 @@ const PAGE_PLAYBOOKS = {
   'quantinuum-vs-ionq': ['Compare trapped-ion companies', 'Use side-by-side evidence for Quantinuum and IonQ across architecture, fidelity, logical qubits, and roadmaps.', 'Separate peer-reviewed, full-system numbers from preprint, component-level, or company-roadmap claims.'],
   'google-vs-ibm': ['Compare superconducting-qubit companies', 'Use side-by-side evidence for Google and IBM across architecture, fidelity, advantage claims, and fault-tolerance roadmaps.', 'Both companies\' headline advantage/utility claims were later challenged by classical-simulation papers; read both sides.'],
   'psiquantum-vs-xanadu': ['Compare photonic quantum computing companies', 'Use side-by-side evidence for PsiQuantum and Xanadu across architecture, component fidelity, demonstrated systems, and business.', 'PsiQuantum\'s public results are component-level; Xanadu has run and published full, peer-reviewed systems.'],
+  'slm-hologram': ['Compute a phase-only SLM hologram for optical tweezers', 'Place target traps on a 2D Fourier grid, run Weighted Gerchberg–Saxton (WGS) phase retrieval live, inspect trap uniformity and zeroth-order leakage, and export an 8-bit phase PNG.', 'Offset arrays from the optical axis to separate traps from the undiffracted zeroth-order spot, and use WGS weights to flatten trap-to-trap intensity variation.'],
+  'optical-bench': ['Propagate a Gaussian beam through an optical bench', 'Assemble lenses, AOMs, irises, waveplates, and objectives along a 2D bench, inspect live ABCD waist profiles and clipping loss, and export a clean white-background SVG schematic.', 'Check beam waist inside AOM crystals for rise-time vs diffraction-efficiency trade-offs and keep clear apertures at least 1.5× the 1/e² beam radius.'],
+  'debug-my-lab': ['Diagnose a broken AMO experiment systematically', 'Pick a lab failure symptom, step through an interactive SVG fault tree with physical sanity checks, and export a copy-ready Markdown shift log.', 'Check the fastest reversible failure modes first (laser lock, shutters, fiber power) before touching alignment or vacuum hardware.'],
 };
 
 const RELATED_TOOLS = {
@@ -1935,6 +2013,9 @@ const RELATED_TOOLS = {
   'quantinuum-vs-ionq': ['qc-landscape', 'rb87-vs-yb171', 'fidelity-budget'],
   'google-vs-ibm': ['qc-landscape', 'quantinuum-vs-ionq', 'fidelity-budget'],
   'psiquantum-vs-xanadu': ['qc-landscape', 'google-vs-ibm', 'quantinuum-vs-ionq'],
+  'slm-hologram': ['tweezer-designer', 'zernike', 'virtual-lab'],
+  'optical-bench': ['laser-planner', 'tweezer-designer', 'lab-calculators'],
+  'debug-my-lab': ['lab-techniques', 'laser-locking', 'mot-designer', 'tweezer-designer'],
 };
 
 
@@ -2451,7 +2532,7 @@ const AMOSections = (() => {
   const GENERIC = /^(sources|references|further reading|see also)$/i;
   const textOf = el => {
     const c = el.cloneNode(true);
-    c.querySelectorAll('.katex, svg, .accent, .accordion-chevron, script, style, .tip-bubble').forEach(n => n.remove());
+    c.querySelectorAll('.katex, svg, .accent, .accordion-chevron, script, style, .tip-bubble, .fix-link').forEach(n => n.remove());
     return c.textContent.replace(/\$[^$]*\$/g, ' ').replace(/\s+/g, ' ').trim()
       .replace(/^[^\p{L}\p{N}(]+/u, '').replace(/^(?:§\s*)?\d{1,2}[.:)]?\s+(?=\S)/, '').trim();
   };
@@ -2522,7 +2603,7 @@ const AMOSections = (() => {
     else window.addEventListener('load', () => setTimeout(fromHash, 0), { once: true });
     window.addEventListener('hashchange', fromHash);
   }
-  return { init, collect, go, slugOf };
+  return { init, collect, go, slugOf, textOf };
 })();
 window.AMOSections = AMOSections;
 
@@ -2539,7 +2620,7 @@ function initLiveFigures() {
   const H = 'h2, h3, h4, h5';
   const titleOf = h => {
     const c = h.cloneNode(true);
-    c.querySelectorAll('.katex, svg, .accent, script, style').forEach(n => n.remove());
+    c.querySelectorAll('.katex, svg, .accent, script, style, .fix-link').forEach(n => n.remove());
     return c.textContent.replace(/\$[^$]*\$/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(?:§\s*)?\d{1,2}[.:)]?\s+(?=\S)/, '');
   };
   const figs = [], used = new Set();
@@ -2626,6 +2707,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initQuantumQuiz();
   initLiveFigures();
   updateHeroStats();
+  initCorrectionLinks();   // last: it appends links inside h2s, after everything that reads heading text
 });
 
 // home.html's hero stats used to be hand-typed numbers that silently went

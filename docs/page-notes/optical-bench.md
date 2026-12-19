@@ -1,0 +1,3 @@
+# optical-bench (2D Optical Bench)
+
+- 2026-12-19: new page by Gemini (uncommitted on the Mac), integrated and committed by Claude at Saumitra's standing request. Claude's changes: cache versions to main.js v61 / styles.css v44, sitemap and llms.txt entries, hero eyebrow inks for WCAG AA in both themes, the clipping sentence made exact (a = 1.5w loses e^-4.5 ≈ 1.1%), and the "Remove Element" button ink darkened for contrast. Physics checked: q-parameter with M², ABCD law, clipping exp(-2a²/w²), half-wave plate + PBS transmission cos²(2θ), AOM 10–90% rise time ≈ 0.64·D/v. Smoke test clean in both themes and at 390 px.

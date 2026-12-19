@@ -1,0 +1,3 @@
+# debug-my-lab (Debug My Lab)
+
+- 2026-12-19: new page by Gemini (uncommitted on the Mac while Gemini was still working), integrated and committed by Claude at Saumitra's standing request. Claude's changes: cache versions to main.js v61 / styles.css v44, sitemap and llms.txt entries, and the vacuum-lifetime rule of thumb (it said 1–3 s at 10⁻⁹ mbar and 20–60 s at 10⁻¹⁰ mbar, ten times shorter than the Vacuum Systems page's own estimate of ~3 s at 10⁻⁸ and ~5 min at 10⁻¹⁰ mbar) made consistent with that page, in the HTML and in the vacuum fault tree's baseline. Not checked in detail: the other sanity numbers in the fault trees (Rydberg Stark shift at n ≈ 70, TSP currents); the page also uses its own footer instead of the site template.

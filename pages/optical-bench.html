@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QY3G6MDXBD"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-QY3G6MDXBD');
+</script>
+  <meta charset="UTF-8">
+  <script>(function(){try{if(localStorage.getItem("amo-theme")!=="light")document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();</script>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#02080f">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2D Optical Bench &amp; Gaussian Beam-Path Builder — AMO Toolkit</title>
+  <meta name="description" content="Interactive 2D optical bench with live ABCD matrix Gaussian beam propagation, aperture clipping and AOM rise-time checks, and 1-click publication-ready white-background wavelength-coded SVG schematic export.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="2D Optical Bench &amp; Gaussian Beam-Path Builder — AMO Toolkit">
+  <meta property="og:description" content="Build 4f telescopes, AOM relays, and SLM-to-objective beam paths with live ABCD Gaussian propagation and clean 2D SVG schematic export.">
+  <meta property="og:site_name" content="AMO Toolkit">
+  <meta property="og:image" content="https://amotoolkit.com/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="2D Optical Bench &amp; Gaussian Beam-Path Builder">
+  <meta name="twitter:description" content="Live ABCD Gaussian beam-path builder with clean white-background SVG schematic export.">
+  <meta name="twitter:image" content="https://amotoolkit.com/assets/og-image.png">
+  <link rel="stylesheet" href="../css/styles.css?v=44">
+  <link rel="expect" href="#amo-nav-ready" blocking="render">
+  <link rel="stylesheet" href="../vendor/katex/0.16.11/katex.min.css">
+  <style>
+    .page-wrap { --page-color:#1d4ed8; --page-bg:rgba(29, 78, 216, 0.08); --page-border:rgba(29, 78, 216, 0.24); }
+    .section-block { margin-bottom: var(--sp-10); }
+    .section-title .accent { color: var(--page-color); }
+
+    .bench-toolbar {
+      display: flex; flex-wrap: wrap; gap: .45rem; align-items: center;
+      margin-bottom: var(--sp-4);
+    }
+    .bench-btn {
+      border: 1px solid var(--border-med); background: var(--bg-card); color: var(--text-primary);
+      border-radius: 999px; padding: .38rem .85rem; font-size: .78rem; font-weight: 600;
+      cursor: pointer; transition: border-color .15s, background .15s, color .15s;
+    }
+    .bench-btn:hover { border-color: var(--page-color); color: var(--page-color); }
+    .bench-btn.is-active, .bench-btn.primary {
+      background: var(--page-color); border-color: var(--page-color); color: #ffffff;
+    }
+    .bench-btn.danger { border-color: rgba(220,38,38,0.4); color: #b91c1c; }
+    .bench-btn.danger:hover { background: rgba(220,38,38,0.1); }
+
+    .bench-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-lg);
+      padding: var(--sp-4); box-shadow: 0 12px 32px rgba(0,0,0,.14);
+      margin-bottom: var(--sp-5);
+    }
+    .bench-card-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem;
+      margin-bottom: var(--sp-3);
+    }
+    .bench-card-title {
+      font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+      color: var(--page-color);
+    }
+
+    #bench-cvs {
+      display: block; width: 100%; height: 340px; max-height: none !important;
+      border-radius: var(--r); border: 1px solid var(--border); cursor: pointer;
+    }
+
+    .bench-global-bar {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem;
+      margin-top: var(--sp-4);
+    }
+    @media (max-width: 720px) { .bench-global-bar { grid-template-columns: 1fr 1fr; } }
+
+    .ctrl-field label {
+      display: block; font-size: .71rem; color: var(--text-muted); margin-bottom: 3px;
+      text-transform: uppercase; letter-spacing: .04em;
+    }
+    .ctrl-field input {
+      width: 100%; background: var(--bg-surface); border: 1px solid var(--border-med);
+      border-radius: var(--r); color: var(--text-primary); padding: 6px 8px;
+      font-size: .82rem; font-family: var(--font-mono);
+    }
+
+    .bench-grid {
+      display: grid; grid-template-columns: 1fr 1.15fr; gap: var(--sp-5);
+      margin-bottom: var(--sp-5);
+    }
+    @media (max-width: 820px) { .bench-grid { grid-template-columns: 1fr; } }
+
+    .elem-list { display: flex; flex-direction: column; gap: .45rem; }
+    .elem-row {
+      display: flex; justify-content: space-between; align-items: center; width: 100%;
+      padding: .55rem .8rem; border-radius: var(--r); border: 1px solid var(--border);
+      background: rgba(255,255,255,0.02); color: var(--text-primary); cursor: pointer;
+      text-align: left; font-size: .82rem;
+    }
+    .elem-row:hover { border-color: var(--page-color); }
+    .elem-row.is-selected {
+      border-color: var(--page-color); background: var(--page-bg);
+    }
+    .elem-row-name { font-weight: 600; }
+    .elem-row-meta { font-family: var(--font-mono); font-size: .73rem; color: var(--text-muted); }
+
+    .insp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+    @media (max-width: 520px) { .insp-grid { grid-template-columns: 1fr; } }
+
+    .out-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
+    @media (max-width: 720px) { .out-grid { grid-template-columns: 1fr 1fr; } }
+    .out-card {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 10px 12px;
+    }
+    .out-lbl { font-size: .68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+    .out-val { font-size: 1.08rem; font-weight: 700; color: var(--page-color); font-family: var(--font-mono); margin-top: 2px; }
+    .out-sub { font-size: .7rem; color: var(--text-muted); margin-top: 2px; }
+
+    .badge { display:inline-flex; align-items:center; gap:6px; border-radius:var(--r); padding:7px 11px; font-size:.79rem; margin-top:var(--sp-3); width: 100%; }
+    .badge-warn { background:rgba(248,113,113,0.1); border:1px solid rgba(226,11,11,0.3); color:#e20b0b; }
+    .badge-ok   { background:rgba(74,222,128,0.1);  border:1px solid rgba(24,129,62,0.3);  color:#167639; }
+
+    .topic-card {
+      border: 1px solid var(--page-border); border-radius: var(--r-lg);
+      background: color-mix(in srgb, var(--bg-card) 68%, transparent);
+      padding: var(--sp-4); margin-top: var(--sp-4);
+    }
+    .topic-card h3 { margin: 0 0 .5rem; font-size: .92rem; color: var(--page-color); }
+    .topic-card ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .6rem; }
+    .topic-card li { font-size: .86rem; color: var(--text-secondary); line-height: 1.65; }
+    .topic-card strong { color: var(--text-primary); }
+
+    @media screen {
+      [data-theme="dark"] .page-wrap { --page-color: #60a5fa; --page-bg: rgba(96, 165, 250, 0.09); --page-border: rgba(96, 165, 250, 0.25); }
+      [data-theme="dark"] .bench-btn.is-active, [data-theme="dark"] .bench-btn.primary { color: #0f172a; }
+      [data-theme="dark"] .bench-btn.danger { color: #f87171; }
+      [data-theme="dark"] .badge-warn { color: #f87171; }
+      [data-theme="dark"] .badge-ok { color: #4ade80; }
+    }
+    /* eyebrow ink that passes WCAG AA in both themes (2026-12-19) */
+    [data-theme="dark"] .page-hero .page-hero-eyebrow { color: #bfdbfe !important; }
+  </style>
+</head>
+<body>
+<div id="nav-root"></div>
+
+<main class="page-wrap" id="main-content">
+  <div class="page-hero" style="--page-color:#1d4ed8;--page-bg:rgba(29,78,216,0.08);--page-border:rgba(29,78,216,0.22);">
+    <div class="container page-hero-2col">
+      <div class="page-hero-text">
+        <div class="page-hero-eyebrow" style="background:rgba(29,78,216,0.1);border-color:rgba(29,78,216,0.28);color:var(--page-color);">
+          🔬 Optical Design · Live ABCD Gaussian Engine
+        </div>
+        <h1>2D Optical Bench &amp; <span class="grad-text" style="--ga:#60a5fa;--gb:#a78bfa;">Beam-Path</span> Builder</h1>
+        <p class="page-hero-desc">
+          Assemble lenses, curved mirrors, AOMs, irises, PBS cubes, and high-NA objectives along an optical axis.
+          Propagate the complex Gaussian $q$-parameter live, catch aperture clipping or slow AOM rise times, and export a
+          <strong>clean white-background, wavelength-color-coded 2D schematic (SVG/PNG)</strong> in one click.
+        </p>
+        <div class="tool-card-tags">
+          <span class="chip">ABCD matrices</span>
+          <span class="chip">Gaussian $w(z)$</span>
+          <span class="chip">AOM rise time</span>
+          <span class="chip">Clipping check</span>
+          <span class="chip">Clean 2D SVG export</span>
+        </div>
+      </div>
+      <div class="page-hero-anim" aria-hidden="true">
+        <svg viewBox="0 0 300 165" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <rect width="300" height="165" rx="14" fill="color-mix(in srgb, var(--bg-surface) 65%, transparent)"/>
+          <line x1="24" y1="82" x2="276" y2="82" stroke="currentColor" opacity=".25" stroke-dasharray="4 3"/>
+          <path d="M 32 70 L 96 70 Q 150 82 204 56 L 268 56 L 268 108 L 204 108 Q 150 82 96 94 L 32 94 Z" fill="#3b82f6" fill-opacity=".22" stroke="#60a5fa" stroke-width="1.6"/>
+          <path d="M 96 42 Q 104 82 96 122 Q 88 82 96 42 Z" fill="rgba(96,165,250,0.2)" stroke="#93c5fd" stroke-width="1.6"/>
+          <path d="M 204 34 Q 212 82 204 130 Q 196 82 204 34 Z" fill="rgba(96,165,250,0.2)" stroke="#93c5fd" stroke-width="1.6"/>
+          <circle cx="150" cy="82" r="3.5" fill="#60a5fa"/>
+          <text x="96" y="30" text-anchor="middle" fill="var(--text-muted)" font-family="JetBrains Mono,monospace" font-size="9">f₁</text>
+          <text x="204" y="24" text-anchor="middle" fill="var(--text-muted)" font-family="JetBrains Mono,monospace" font-size="9">f₂</text>
+          <text x="150" y="148" text-anchor="middle" fill="var(--text-muted)" font-family="JetBrains Mono,monospace" font-size="9">q(z) = (Aq₀ + B) / (Cq₀ + D)</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-content">
+    <div class="container">
+
+      <!-- 01 Interactive Optical Bench -->
+      <section class="section-block" id="optical-bench-lab">
+        <span class="amo-eyebrow">Interactive ABCD Workbench</span>
+        <h2 class="section-title"><span class="accent">01</span> Build &amp; Propagate Your Beam Path</h2>
+        <p class="section-desc">
+          Pick an AMO lab preset or add elements below. Click any optic on the bench to edit its focal length, position, or clear aperture — then export a clean white-background 2D SVG schematic for your lab notebook or paper.
+        </p>
+
+        <div class="bench-toolbar" role="toolbar" aria-label="Optical bench presets and export buttons">
+          <button type="button" class="bench-btn is-active" data-bench-preset="slm4f">SLM 4f Tweezer Path</button>
+          <button type="button" class="bench-btn" data-bench-preset="telescope3x">3× Beam Expander</button>
+          <button type="button" class="bench-btn" data-bench-preset="aomRelay">AOM Relay</button>
+          <button type="button" class="bench-btn" data-bench-preset="cavityMatch">Sr Cavity Mode Match</button>
+          <span style="flex:1"></span>
+          <button type="button" class="bench-btn primary" id="bench-export-svg">Export Clean 2D Schematic (SVG)</button>
+          <button type="button" class="bench-btn" id="bench-export-png">Export White-BG PNG (2×)</button>
+        </div>
+
+        <div class="bench-card">
+          <div class="bench-card-head">
+            <span class="bench-card-title">Live 2D Optical Bench · 1/e² Gaussian Beam Envelope</span>
+            <div style="display:flex;flex-wrap:wrap;gap:.35rem">
+              <button type="button" class="bench-btn" data-add-optic="lens">+ Thin Lens</button>
+              <button type="button" class="bench-btn" data-add-optic="mirror">+ Curved Mirror</button>
+              <button type="button" class="bench-btn" data-add-optic="aom">+ AOM</button>
+              <button type="button" class="bench-btn" data-add-optic="iris">+ Iris</button>
+              <button type="button" class="bench-btn" data-add-optic="pbs">+ λ/2 &amp; PBS</button>
+              <button type="button" class="bench-btn" data-add-optic="objective">+ Objective</button>
+            </div>
+          </div>
+
+          <canvas id="bench-cvs" data-export-ready="true" aria-label="Interactive 2D optical bench showing wavelength-color-coded Gaussian beam envelope and optical elements"></canvas>
+
+          <div class="bench-global-bar">
+            <div class="ctrl-field">
+              <label for="bench-wl">Wavelength λ (nm)</label>
+              <input type="number" id="bench-wl" value="852" min="200" max="2000" step="1">
+            </div>
+            <div class="ctrl-field">
+              <label for="bench-w0">Collimator Waist w₀ (mm)</label>
+              <input type="number" id="bench-w0" value="2.0" min="0.05" max="20" step="0.05">
+            </div>
+            <div class="ctrl-field">
+              <label for="bench-m2">Beam Quality M²</label>
+              <input type="number" id="bench-m2" value="1.05" min="1.0" max="5.0" step="0.05">
+            </div>
+            <div class="ctrl-field">
+              <label for="bench-len">Bench Length (mm)</label>
+              <input type="number" id="bench-len" value="1260" min="100" max="4000" step="20">
+            </div>
+          </div>
+        </div>
+
+        <div class="bench-grid">
+          <div class="bench-card" style="margin-bottom:0">
+            <div class="bench-card-head">
+              <span class="bench-card-title">Optical Elements (Ordered by z)</span>
+            </div>
+            <div class="elem-list" id="bench-elem-list"></div>
+          </div>
+
+          <div class="bench-card" style="margin-bottom:0">
+            <div class="bench-card-head">
+              <span class="bench-card-title">Selected Element Inspector</span>
+            </div>
+            <div id="bench-inspector"></div>
+          </div>
+        </div>
+
+        <div class="bench-card" style="margin-top:var(--sp-5)">
+          <div class="bench-card-head">
+            <span class="bench-card-title">Beam Diagnostics &amp; Optical Budget</span>
+          </div>
+          <div class="out-grid">
+            <div class="out-card">
+              <div class="out-lbl">Tightest Focus w₀,min</div>
+              <div class="out-val" id="b-minw">—</div>
+              <div class="out-sub" id="b-minw-z">—</div>
+            </div>
+            <div class="out-card">
+              <div class="out-lbl">Output Beam Radius w_end</div>
+              <div class="out-val" id="b-endw">—</div>
+              <div class="out-sub">At end of bench</div>
+            </div>
+            <div class="out-card">
+              <div class="out-lbl">Effective NA_eff</div>
+              <div class="out-val" id="b-na">—</div>
+              <div class="out-sub">M²λ / (π w₀,min)</div>
+            </div>
+            <div class="out-card">
+              <div class="out-lbl">Total Clipping Loss</div>
+              <div class="out-val" id="b-clip">—</div>
+              <div class="out-sub">Σ exp(−2a²/w²)</div>
+            </div>
+            <div class="out-card">
+              <div class="out-lbl">Net Power Transmission</div>
+              <div class="out-val" id="b-pwr">—</div>
+              <div class="out-sub">Clipping × PBS cos²(2θ)</div>
+            </div>
+            <div class="out-card">
+              <div class="out-lbl">AOM 10–90% Rise Time</div>
+              <div class="out-val" id="b-aom">—</div>
+              <div class="out-sub">τ ≈ 0.65 · (2w) / v_s</div>
+            </div>
+          </div>
+          <div id="bench-status" class="badge badge-ok">—</div>
+        </div>
+      </section>
+
+      <!-- 02 ABCD Physics -->
+      <section class="section-block" id="abcd-physics">
+        <h2 class="section-title"><span class="accent">02</span> ABCD Matrix Gaussian Optics</h2>
+        <p class="section-desc">
+          A paraxial Gaussian beam is completely specified at any plane $z$ by its complex beam parameter $q(z)$, which combines the wavefront radius of curvature $R(z)$ and the $1/e^2$ intensity radius $w(z)$:
+        </p>
+        <div class="formula-box" style="background:var(--page-bg);border-color:var(--page-border)">
+          $$\frac{1}{q(z)} = \frac{1}{R(z)} - i\,\frac{M^2 \lambda}{\pi w(z)^2}, \qquad q_{\text{out}} = \frac{A q_{\text{in}} + B}{C q_{\text{in}} + D}$$
+        </div>
+        <p class="section-desc" style="margin-top:var(--sp-4)">
+          Free-space propagation by distance $d$ uses $\bigl(\begin{smallmatrix}1 & d\\0 & 1\end{smallmatrix}\bigr)$ and a thin lens or objective of focal length $f$ uses $\bigl(\begin{smallmatrix}1 & 0\\-1/f & 1\end{smallmatrix}\bigr)$. A circular aperture of clear radius $a = D/2$ clips a fraction $L_{\text{clip}} = \exp(-2a^2/w^2)$ of a Gaussian beam's power — keeping $a \ge 1.5 w$ (the $3w$ rule) holds the clipping loss to about 1.1% ($e^{-4.5}$) and suppresses diffraction rings. For an acousto-optic modulator (AOM) with acoustic velocity $v_s$, the $10\%\text{–}90\%$ optical switching rise time scales linearly with the beam diameter $2w$ inside the crystal: $\tau_{\text{rise}} \approx 0.65\,(2w)/v_s$.
+        </p>
+
+        <div class="topic-card">
+          <h3>Primary References</h3>
+          <ul>
+            <li><strong>Kogelnik &amp; Li (1966)</strong> — "Laser Beams and Resonators." <em>Applied Optics</em> <strong>5</strong>, 1550–1567. Canonical formulation of the complex $q$-parameter and ABCD law.</li>
+            <li><strong>Siegman (1986)</strong> — <em>Lasers</em>, University Science Books. Chapters 16–20 cover Gaussian beam propagation, $4f$ relays, cavity mode-matching, and aperture diffraction.</li>
+            <li><strong>Saleh &amp; Teich (2019)</strong> — <em>Fundamentals of Photonics</em> (3rd ed.). Chapter 3 (Beam Optics) and Chapter 20 (Acousto-Optics, AOM rise time and Bragg diffraction).</li>
+          </ul>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<section class="see-also">
+  <div class="container">
+    <p class="see-also-title">See Also</p>
+    <div class="see-also-grid">
+      <a class="see-also-card" href="slm-hologram.html">
+        <span class="see-also-icon">🌀</span>
+        <div>
+          <div class="see-also-name">SLM Holographic Tweezer Generator</div>
+          <div class="see-also-desc">Compute WGS phase masks for the SLM at the input of your 4f relay</div>
+        </div>
+      </a>
+      <a class="see-also-card" href="tweezer-designer.html">
+        <span class="see-also-icon">🔦</span>
+        <div>
+          <div class="see-also-name">Tweezer Array Design Lab</div>
+          <div class="see-also-desc">Turn your objective waist into trap depth, ω_r, and scattering rate</div>
+        </div>
+      </a>
+      <a class="see-also-card" href="laser-planner.html">
+        <span class="see-also-icon">🔴</span>
+        <div>
+          <div class="see-also-name">Laser System Planner</div>
+          <div class="see-also-desc">Plan atomic wavelengths, power budgets, and AOM frequency offsets</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <p style="color:var(--text-muted);font-size:.82rem;text-align:center">
+      2D Optical Bench &amp; Gaussian Beam-Path Builder &middot; AMO Toolkit &middot; Saumitra Phatak &middot; Purdue University
+    </p>
+  </div>
+</footer>
+
+<script src="../vendor/katex/0.16.11/katex.min.js" defer></script>
+<script src="../vendor/katex/0.16.11/contrib/auto-render.min.js" defer></script>
+<script src="../js/main.js?v=61"></script>
+<script>
+  renderNav({ active: 'optical-bench', root: '../' });
+</script>
+<script src="../js/pages/optical-bench.js?v=1"></script>
+<div id="amo-nav-ready" hidden></div>
+</body>
+</html>

@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QY3G6MDXBD"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-QY3G6MDXBD');
+</script>
+  <meta charset="UTF-8">
+  <script>(function(){try{if(localStorage.getItem("amo-theme")!=="light")document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();</script>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#02080f">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mid-circuit Measurement &amp; Erasure — AMO Toolkit</title>
+  <meta name="description" content="Why measuring one atom in a tweezer array can spoil its neighbours, the five ways experiments measure mid-circuit (readout zones, shelving, light-shift hiding, a second species, cavities), and why errors that announce themselves (erasures) are so much cheaper to correct, with two calculators and the papers behind them.">
+  <meta name="author" content="Saumitra Phatak">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="canonical" href="https://amotoolkit.com/pages/mid-circuit.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Mid-circuit Measurement &amp; Erasure">
+  <meta property="og:description" content="Measuring some atoms without disturbing the rest, and turning errors into erasures: the physics, the experiments and two calculators.">
+  <meta property="og:url" content="https://amotoolkit.com/pages/mid-circuit.html">
+  <meta property="og:site_name" content="AMO Toolkit">
+  <meta property="og:image" content="https://amotoolkit.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AMO Toolkit — interactive tools for atomic, molecular, and optical physics">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mid-circuit Measurement &amp; Erasure">
+  <meta name="twitter:description" content="Measuring some atoms without disturbing the rest, and why erasures are cheap to correct.">
+  <meta name="twitter:image" content="https://amotoolkit.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Mid-circuit Measurement and Erasure Conversion","description":"Mid-circuit measurement in neutral-atom arrays and erasure conversion, with a crosstalk estimator and an exact repetition-code calculator.","url":"https://amotoolkit.com/pages/mid-circuit.html","dateModified":"2026-12-19","author":{"@type":"Person","name":"Saumitra Phatak","url":"https://www.curious96.com"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://amotoolkit.com/home.html"},{"@type":"ListItem","position":2,"name":"Quantum Computing","item":"https://amotoolkit.com/home.html#tools"},{"@type":"ListItem","position":3,"name":"Mid-circuit Measurement & Erasure","item":"https://amotoolkit.com/pages/mid-circuit.html"}]}</script>
+  <link rel="stylesheet" href="../css/styles.css?v=44">
+  <!-- hold first paint until the nav is rendered (smooth page-to-page transitions) -->
+  <link rel="expect" href="#amo-nav-ready" blocking="render">
+  <link rel="stylesheet" href="../vendor/katex/0.16.11/katex.min.css">
+
+  <style>
+    /* ── Mid-circuit measurement & erasure ── */
+    :root { --d3: #2c4a63; --d7: #a13c1c; --d9: #7a5a12; --mc: #0f6b5f; --mc-soft: rgba(15,107,95,.07); --mc-line: rgba(15,107,95,.24); --mc-warn: #a13c1c; --mc-ok: #047857; --mc-ref: #7a5a12; }
+    [data-theme="dark"] { --d3: #8fbde0; --d7: #f0916b; --d9: #fbbf24; --mc: #5eead4; --mc-soft: rgba(94,234,212,.07); --mc-line: rgba(94,234,212,.24); --mc-warn: #f0916b; --mc-ok: #34d399; --mc-ref: #fbbf24; }
+    .page-hero .page-hero-eyebrow { color: #0b5148 !important; } [data-theme="dark"] .page-hero .page-hero-eyebrow { color: #99f6e4 !important; }
+    .mc-sec { margin: 0 0 3rem; }
+    .mc-sec > p, .mc-lead { color: var(--text-secondary); line-height: 1.7; max-width: 80ch; margin: 0 0 .9rem; }
+    .mc-lab { background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid var(--mc); border-radius: 16px; padding: 1.1rem 1.2rem 1rem; margin: 1.2rem 0; }
+    .mc-lab h3 { margin: 0 0 .3rem; font-size: 1.08rem; }
+    .mc-lab > p { color: var(--text-secondary); font-size: .9rem; line-height: 1.6; margin: 0 0 .8rem; max-width: 78ch; }
+    .mc-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 1.2rem; align-items: start; }
+    .mc-ctl { display: grid; gap: .75rem; }
+    .mc-row label { display: flex; justify-content: space-between; gap: .6rem; font-size: .84rem; color: var(--text-primary); margin-bottom: .2rem; }
+    .mc-row label output { font-family: var(--font-mono); color: var(--mc); white-space: nowrap; }
+    .mc-row input[type=range] { width: 100%; accent-color: var(--mc); }
+    .mc-hint { font-size: .76rem; color: var(--text-muted); line-height: 1.45; margin-top: .15rem; }
+    .mc-seg { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .mc-seg button { font: inherit; font-size: .78rem; cursor: pointer; border-radius: 999px; padding: .22rem .65rem; color: var(--text-primary); background: transparent; border: 1px solid var(--border-med); }
+    .mc-seg button[aria-pressed="true"] { border-color: var(--mc); background: var(--mc-soft); color: var(--mc); }
+    .mc-svg { width: 100%; height: auto; display: block; max-height: none !important; }
+    .mc-svg .ax { stroke: var(--text-muted); stroke-width: 1; }
+    .mc-svg .gr { stroke: var(--border-med); stroke-width: 1; }
+    .mc-svg text { fill: var(--text-muted); font: 11px var(--font-mono); }
+    .mc-svg .lbl { fill: var(--text-secondary); font: 11.5px Inter, sans-serif; }
+    .mc-read { margin-top: .8rem; font-size: .88rem; line-height: 1.65; color: var(--text-secondary); background: var(--mc-soft); border: 1px solid var(--mc-line); border-radius: 12px; padding: .7rem .9rem; }
+    .mc-read b { color: var(--text-primary); }
+    .mc-read .big { font-family: var(--font-mono); font-size: 1.25rem; color: var(--mc); font-weight: 600; }
+    .mc-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .9rem; margin: 1rem 0; }
+    .mc-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .4rem; }
+    .mc-card h3 { font-size: 1rem; margin: 0; }
+    .mc-card p { margin: 0; font-size: .88rem; color: var(--text-secondary); line-height: 1.55; }
+    .mc-card .mc-k { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--mc); }
+    .mc-card .mc-src { font-size: .8rem; color: var(--text-muted); margin-top: auto; padding-top: .3rem; line-height: 1.5; }
+    .mc-card .mc-src a { color: var(--text-secondary); }
+    .mc-st { font-family: var(--font-mono); font-size: .64rem; border: 1px solid currentColor; border-radius: 6px; padding: .05rem .35rem; margin-left: .25rem; white-space: nowrap; }
+    .mc-st.peer { color: var(--mc-ok); } .mc-st.pre { color: var(--mc-ref); }
+    .mc-levels { width: 100%; max-width: 520px; height: auto; display: block; margin: .4rem auto 0; max-height: none !important; }
+    .mc-levels text { font: 12px Inter, sans-serif; fill: var(--text-secondary); }
+    .mc-levels .lv { stroke: var(--text-primary); stroke-width: 2.4; }
+    .mc-levels .ar { stroke-width: 2; fill: none; }
+    .mc-note { font-size: .84rem; color: var(--text-muted); line-height: 1.6; max-width: 80ch; }
+    .mc-refs { font-size: .86rem; line-height: 1.7; color: var(--text-secondary); padding-left: 1.2rem; }
+    .mc-refs li { margin: .25rem 0; }
+    .mc-refs a { color: var(--text-secondary); }
+    @media (max-width: 860px) { .mc-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div id="nav-root"></div>
+
+<main class="page-wrap" id="main-content">
+  <div class="page-hero" style="--page-color:#0f6b5f;--page-bg:rgba(15,107,95,0.06);--page-border:rgba(15,107,95,0.2);">
+    <div class="container">
+      <div class="page-hero-text">
+        <div class="page-hero-eyebrow" style="background:rgba(15,107,95,0.08);border-color:rgba(15,107,95,0.24);">🔍 Quantum computing · going further</div>
+        <h1>Mid-circuit <span class="grad-text" style="--ga:#5eead4;--gb:#0f6b5f;">Measurement</span> &amp; Erasure</h1>
+        <p class="page-hero-desc">
+          Error correction needs two things that are hard in an atom array: reading out some atoms while the rest keep computing, and
+          knowing <em>where</em> an error happened. This page explains why the first is hard (one atom's fluorescence can be absorbed by
+          its neighbours), the five ways experiments get around it, and why an error that announces itself, an <strong>erasure</strong>,
+          costs half as much code distance as a hidden one. Two calculators let you check the numbers.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-content">
+    <div class="container">
+
+      <section class="mc-sec" id="crosstalk">
+        <h2 class="section-title"><span class="accent">01</span> Why measuring one atom can spoil its neighbours</h2>
+        <p>
+          To read out a neutral-atom qubit you make it fluoresce: it scatters hundreds to thousands of photons, and a camera catches a few
+          percent of them. The rest fly off in all directions. A neighbour of the same species a few micrometres away has the same resonance,
+          so it can absorb one of those photons, and a single absorption is enough to scramble its quantum state. The imaging beam itself can
+          also hit the neighbours if it is not tightly focused. That is why the usual end-of-circuit readout, where every atom is imaged at
+          once, cannot simply be done in the middle of a computation.
+        </p>
+        <p>
+          A rough upper estimate treats the measured atom as an isotropic source and the neighbour as a two-level absorber with its full
+          resonant cross-section, reduced by a Lorentzian if the neighbour is detuned:
+        </p>
+        <div class="formula-box">
+$$\sigma(\Delta) = \frac{3\lambda^2}{2\pi}\,\frac{1}{1 + 4\Delta^2/\Gamma^2}, \qquad \bar n = N\,\frac{\sigma(\Delta)}{4\pi r^2}, \qquad P(\ge 1\ \text{absorbed}) = 1 - e^{-\bar n}, \qquad N = \frac{n_{\rm det}}{\eta}$$
+        </div>
+        <p class="mc-note">
+          $N$ is the number of photons the measured atom scatters, $n_{\rm det}$ the number you need on the camera to decide its state, and
+          $\eta$ the overall detection efficiency (collection solid angle times optics transmission times camera quantum efficiency; an
+          NA 0.5 objective collects about 6.7% of an isotropic emitter before any losses). The estimate ignores the dipole emission pattern
+          (a factor of order one), polarization and multi-level structure (which lower $\sigma$), and direct light from the imaging beam
+          (often the bigger problem). It is not valid when $r$ approaches the wavelength.
+        </p>
+
+        <div class="mc-lab" id="mc-xt">
+          <h3>Try it: crosstalk from one readout</h3>
+          <p>Set the photon budget and the spacing, then move the spectator off resonance. The presets show what the shelving and second-species strategies in section 02 buy.</p>
+          <div class="mc-grid">
+            <div class="mc-ctl">
+              <div class="mc-row">
+                <label for="xtDet"><span>Photons needed on the camera, $n_{\rm det}$</span> <output id="xtDetO">20</output></label>
+                <input type="range" id="xtDet" min="3" max="200" step="1" value="20">
+              </div>
+              <div class="mc-row">
+                <label for="xtEta"><span>Overall detection efficiency, $\eta$</span> <output id="xtEtaO">3.0%</output></label>
+                <input type="range" id="xtEta" min="0.5" max="20" step="0.1" value="3">
+              </div>
+              <div class="mc-row">
+                <label for="xtR"><span>Spacing to the spectator, $r$</span> <output id="xtRO">5.0 µm</output></label>
+                <input type="range" id="xtR" min="0" max="2" step="0.01" value="0.69897">
+                <div class="mc-hint">Logarithmic, 1 to 100 µm.</div>
+              </div>
+              <div class="mc-row">
+                <label for="xtLam"><span>Readout wavelength, $\lambda$</span> <output id="xtLamO">780 nm</output></label>
+                <input type="range" id="xtLam" min="350" max="1100" step="1" value="780">
+                <div class="mc-seg" role="group" aria-label="Readout transition presets">
+                  <button type="button" data-lam="780" aria-pressed="true">Rb 780</button>
+                  <button type="button" data-lam="852" aria-pressed="false">Cs 852</button>
+                  <button type="button" data-lam="399" aria-pressed="false">Yb 399</button>
+                  <button type="button" data-lam="556" aria-pressed="false">Yb 556</button>
+                </div>
+              </div>
+              <div class="mc-row">
+                <label for="xtD"><span>Spectator detuning, $|\Delta|/\Gamma$</span> <output id="xtDO">0</output></label>
+                <input type="range" id="xtD" min="-1" max="7" step="any" value="-1">
+                <div class="mc-seg" role="group" aria-label="Spectator presets">
+                  <button type="button" data-dg="-1" aria-pressed="true">Same species, resonant</button>
+                  <button type="button" data-dg="3.0518" aria-pressed="false">Shelved in the other hyperfine level (Rb, 6.83 GHz)</button>
+                  <button type="button" data-dg="6.729" aria-pressed="false">Other species (Rb spectator, Cs 852 nm light)</button>
+                </div>
+                <div class="mc-hint">Logarithmic; the far left is exactly resonant. The hyperfine preset is 6834.7 MHz / 6.0666 MHz ≈ 1127 linewidths; the second-species preset is the 32.5 THz gap between the Rb and Cs D2 lines in Rb linewidths, about 5×10⁶.</div>
+              </div>
+            </div>
+            <div>
+              <svg class="mc-svg" id="xtPlot" viewBox="0 0 520 300" role="img" aria-label="Probability that the spectator absorbs at least one photon, against spacing."></svg>
+              <div class="mc-read" id="xtRead" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mc-sec" id="approaches">
+        <h2 class="section-title"><span class="accent">02</span> Five ways to measure mid-circuit</h2>
+        <p>
+          Every working scheme does one of two things: it keeps the spectators away from the scattered light, or it makes the spectators
+          blind to it. These are the approaches demonstrated in neutral-atom arrays so far, with the paper that showed each one.
+        </p>
+        <div class="mc-cards">
+          <div class="mc-card">
+            <span class="mc-k">Move it away</span>
+            <h3>A separate readout zone</h3>
+            <p>Shuttle the atoms to be measured to a zone far from the rest, image them there, and bring the answer back as feedforward. Simple physics, but the moves take time and every move risks losing an atom.</p>
+            <p>Harvard/MIT/QuEra used storage, entangling and readout zones in a 280-qubit logical processor; a Ramsey fringe showed the computation qubits kept their coherence while others were imaged (about 500 µs imaging, readout fidelity ≈ 99.8%).</p>
+            <div class="mc-src">Bluvstein et al., <a href="https://doi.org/10.1038/s41586-023-06927-3" target="_blank" rel="noopener">Nature 626, 58 (2024)</a><span class="mc-st peer">peer-reviewed</span></div>
+          </div>
+          <div class="mc-card">
+            <span class="mc-k">Make them blind</span>
+            <h3>Shelve the data qubits</h3>
+            <p>Move the data qubits into states the readout light does not touch, measure the ancilla, then bring them back. In an alkali this means hyperfine or Zeeman levels far from the cycling transition; in ¹⁷¹Yb, the metastable ³P₀ "clock" level.</p>
+            <p>Wisconsin (Cs) measured an ancilla with 94.9(8)% and 95.3(1.1)% fidelity for |0⟩ and |1⟩ while the shelved data qubits kept a SPAM-corrected process fidelity of 97.0(5)%. JILA did the same in a 48-site ¹⁷¹Yb array using the optical-metastable-ground ("omg") levels.</p>
+            <div class="mc-src">Graham et al., Phys. Rev. X 13 (2023), <a href="https://arxiv.org/abs/2303.10051" target="_blank" rel="noopener">arXiv:2303.10051</a><span class="mc-st peer">peer-reviewed</span> · Lis et al., <a href="https://doi.org/10.1103/PhysRevX.13.041035" target="_blank" rel="noopener">Phys. Rev. X 13, 041035 (2023)</a><span class="mc-st peer">peer-reviewed</span></div>
+          </div>
+          <div class="mc-card">
+            <span class="mc-k">Make them blind</span>
+            <h3>Hide them with light shifts</h3>
+            <p>Image on a narrow transition and shine site-selective light-shift beams on the qubits that must not be read, tuning them out of resonance. The ancillas stay in the trap, so they can be reset and reused.</p>
+            <p>Atom Computing (¹⁷¹Yb) showed state- and site-selective readout with percent-level loss of contrast on hidden qubits, then conditional refilling of lost ancillas; a 2025 follow-up repeated measure-reset-reuse cycles inside logical circuits and replaced lost atoms from a reservoir.</p>
+            <div class="mc-src">Norcia et al., <a href="https://doi.org/10.1103/PhysRevX.13.041034" target="_blank" rel="noopener">Phys. Rev. X 13, 041034 (2023)</a><span class="mc-st peer">peer-reviewed</span> · Muniz et al., <a href="https://doi.org/10.1103/v7ny-fg31" target="_blank" rel="noopener">Phys. Rev. X 15, 041040 (2025)</a><span class="mc-st peer">peer-reviewed</span></div>
+          </div>
+          <div class="mc-card">
+            <span class="mc-k">Use a different colour</span>
+            <h3>A second atomic species</h3>
+            <p>Make the ancillas a different element, so their readout light is terahertz away from the data atoms' resonance. Crosstalk all but disappears; the cost is a second set of lasers and, for gates, inter-species interactions.</p>
+            <p>Chicago interleaved about 60 Cs "spectator" qubits with Rb data qubits, read the spectators mid-circuit to estimate correlated phase noise, and corrected the data qubits by feedforward in the same run.</p>
+            <div class="mc-src">Singh et al., <a href="https://doi.org/10.1126/science.ade5337" target="_blank" rel="noopener">Science 380, 1265 (2023)</a><span class="mc-st peer">peer-reviewed</span></div>
+          </div>
+          <div class="mc-card">
+            <span class="mc-k">Collect better</span>
+            <h3>Read out through a cavity</h3>
+            <p>An optical cavity collects the measured atom's light far more efficiently (see the <a href="cavity-qed.html">Cavity QED Lab</a>), so far fewer photons need to be scattered and the measurement is fast. Data qubits are tuned out of the cavity resonance.</p>
+            <p>Berkeley first read one ⁸⁷Rb atom in a cavity with no observable decoherence of a second atom tens of micrometres away; in 2026 the same group cut the measure-and-feedforward cycle below 100 µs with sub-percent infidelity, and measuring four qubits lowered a fifth's coherence by less than 2%.</p>
+            <div class="mc-src">Deist et al., <a href="https://doi.org/10.1103/PhysRevLett.129.203602" target="_blank" rel="noopener">PRL 129, 203602 (2022)</a><span class="mc-st peer">peer-reviewed</span> · Lee et al., <a href="https://doi.org/10.1103/q8k6-mj9z" target="_blank" rel="noopener">PRL 137, 203601 (2026)</a><span class="mc-st peer">peer-reviewed</span></div>
+          </div>
+        </div>
+        <p class="mc-note">
+          Mid-circuit readout is only half the job: the result has to reach the control system and change what happens next within the
+          qubits' coherence time. The <a href="control-systems.html">Experiment Control Systems</a> page covers that timing budget, and the
+          <a href="atom-processor.html">Zoned Atom Processor</a> shows zones and moves in a running circuit.
+        </p>
+      </section>
+
+      <section class="mc-sec" id="erasure">
+        <h2 class="section-title"><span class="accent">03</span> Erasures: errors that announce themselves</h2>
+        <p>
+          A code of distance $d$ can always correct up to $\lfloor (d-1)/2 \rfloor$ errors whose location is unknown, but up to $d-1$ errors
+          whose location is known. A located error is called an <strong>erasure</strong>. The trick of erasure conversion is to choose a qubit
+          encoding in which the most likely failures take the atom <em>out</em> of the qubit levels into a state that can be detected
+          without touching the qubits that are still fine. In metastable ¹⁷¹Yb the qubit lives in ³P₀; decay during a Rydberg gate mostly
+          ends in the ground state ¹S₀, and a fast image on a ¹S₀ transition finds those atoms while the ³P₀ qubits stay dark.
+        </p>
+        <svg class="mc-levels" viewBox="0 0 520 230" role="img" aria-label="Level diagram: the qubit in the metastable 3P0 nuclear-spin levels, a Rydberg level above, and the ground state 1S0 below; decay from the Rydberg level to 1S0 is detected by imaging on a 1S0 transition, which leaves 3P0 atoms dark.">
+          <line class="lv" x1="200" y1="36" x2="330" y2="36"/><text x="340" y="40">Rydberg |r⟩</text>
+          <line class="lv" x1="170" y1="120" x2="225" y2="120"/><line class="lv" x1="245" y1="120" x2="300" y2="120"/>
+          <text x="310" y="124">³P₀  |0⟩, |1⟩  (qubit, nuclear spin)</text>
+          <line class="lv" x1="200" y1="200" x2="300" y2="200"/><text x="310" y="204">¹S₀  (outside the qubit)</text>
+          <path class="ar" d="M272 116 L272 42" style="stroke:var(--mc)"/><path d="M267 50 L272 40 L277 50" style="fill:none;stroke:var(--mc);stroke-width:2"/>
+          <text x="140" y="80" style="fill:var(--mc)">gate drive</text>
+          <path class="ar" d="M222 40 C 150 90, 150 150, 222 196" style="stroke:var(--mc-warn);stroke-dasharray:5 4"/>
+          <text x="40" y="150" style="fill:var(--mc-warn)">decay during the gate</text>
+          <path class="ar" d="M250 200 C 230 222, 290 222, 270 200" style="stroke:var(--mc-ok)"/>
+          <text x="40" y="226" style="fill:var(--mc-ok)">fast image on a ¹S₀ line finds it: erasure flag</text>
+        </svg>
+        <div class="mc-cards">
+          <div class="mc-card">
+            <span class="mc-k">Proposal</span>
+            <h3>98% of errors as erasures</h3>
+            <p>Wu, Kolkowitz, Puri and Thompson estimated that about 98% of the dominant errors in metastable ¹⁷¹Yb could be converted to erasures, raising the simulated surface-code threshold from 0.937% to 4.15%.</p>
+            <div class="mc-src">Wu et al., <a href="https://doi.org/10.1038/s41467-022-32094-6" target="_blank" rel="noopener">Nat. Commun. 13, 4657 (2022)</a><span class="mc-st peer">peer-reviewed</span></div>
+          </div>
+          <div class="mc-card">
+            <span class="mc-k">First demonstrations</span>
+            <h3>Erasures caught mid-circuit</h3>
+            <p>Princeton (¹⁷¹Yb, ³P₀ qubit) detected 56(4)% of single-qubit gate errors and about 33% of two-qubit gate errors as erasures, with an error below 10⁻⁵ induced on the qubits left in ³P₀ during detection. Caltech (⁸⁸Sr) used 24 µs fast imaging to excise erasure events and reached a Bell-state fidelity of at least 0.9971.</p>
+            <div class="mc-src">Ma et al., <a href="https://doi.org/10.1038/s41586-023-06438-1" target="_blank" rel="noopener">Nature 622, 279 (2023)</a><span class="mc-st peer">peer-reviewed</span> · Scholl et al., <a href="https://doi.org/10.1038/s41586-023-06516-4" target="_blank" rel="noopener">Nature 622, 273 (2023)</a><span class="mc-st peer">peer-reviewed</span></div>
+          </div>
+          <div class="mc-card">
+            <span class="mc-k">At the readout</span>
+            <h3>Unsure readouts as erasures</h3>
+            <p>A 2026 preprint on ¹⁷¹Yb readout gives each site a confidence score and flags low-confidence outcomes as measurement erasures instead of guessing; it reports 99.83% fidelity at a 10 ms exposure against 99.82% at 20 ms for plain photon-count thresholding.</p>
+            <div class="mc-src">Bae et al., <a href="https://arxiv.org/abs/2611.30421" target="_blank" rel="noopener">arXiv:2611.30421 (2026)</a><span class="mc-st pre">preprint</span></div>
+          </div>
+        </div>
+        <p class="mc-note">
+          The Yb171 side of this story, including the 2025–2026 end-to-end demonstration from physical gates to logical teleportation, is in
+          <a href="rb87-vs-yb171.html#erasure">Rb vs Yb, section 09</a>, which also has a "throw errors at a code" game.
+        </p>
+      </section>
+
+      <section class="mc-sec" id="code">
+        <h2 class="section-title"><span class="accent">04</span> How much an erasure flag is worth</h2>
+        <p>
+          The smallest code that shows the effect exactly is the repetition code: $d$ copies of a bit, decoded by majority vote. With erasure
+          flags, the decoder simply leaves the flagged copies out of the vote. Let each copy fail independently with probability $p$, and let a
+          fraction $R$ of those failures be flagged. Counting every pattern of $e$ flagged and $t$ hidden failures gives the logical error
+          rate exactly:
+        </p>
+        <div class="formula-box">
+$$P_L = \sum_{e,t} \frac{d!}{e!\,t!\,(d-e-t)!}\,(Rp)^e\,\big((1-R)p\big)^t\,(1-p)^{d-e-t}\; f(e,t), \qquad f = \begin{cases} 1 & 2t > d-e \\ \tfrac12 & 2t = d-e \\ 0 & \text{otherwise} \end{cases}$$
+        </div>
+        <p class="mc-note">
+          With no flags ($R=0$) the code fails once $(d+1)/2$ copies fail, so $P_L \propto p^{(d+1)/2}$. With every failure flagged ($R=1$)
+          it fails only when all $d$ copies are lost, $P_L = p^d/2$. In between, the dangerous patterns still need $(d-1)/2$ hidden failures,
+          each with probability $(1-R)p$, so a high erasure fraction shrinks the coefficient even though the exponent stays $(d+1)/2$.
+          A repetition code protects against one type of error only; real codes such as the surface code need both bit- and phase-flip
+          protection, and their thresholds (the 0.937% → 4.15% above) come from full circuit simulations, not from this formula.
+        </p>
+
+        <div class="mc-lab" id="mc-rep">
+          <h3>Try it: repetition code with and without erasure flags</h3>
+          <p>Solid curves use your erasure fraction; dashed curves are the same distances with no flags. The readout finds the unflagged distance that would match your choice.</p>
+          <div class="mc-grid">
+            <div class="mc-ctl">
+              <div class="mc-row">
+                <label for="rpP"><span>Physical error per copy, $p$</span> <output id="rpPO">1.0%</output></label>
+                <input type="range" id="rpP" min="-3" max="-0.523" step="0.01" value="-2">
+                <div class="mc-hint">Logarithmic, 0.1% to 30%.</div>
+              </div>
+              <div class="mc-row">
+                <label for="rpR"><span>Erasure fraction, $R$</span> <output id="rpRO">98%</output></label>
+                <input type="range" id="rpR" min="0" max="100" step="1" value="98">
+                <div class="mc-seg" role="group" aria-label="Erasure fraction presets">
+                  <button type="button" data-r="0" aria-pressed="false">0%</button>
+                  <button type="button" data-r="33" aria-pressed="false">33% (two-qubit gates, Ma 2023)</button>
+                  <button type="button" data-r="98" aria-pressed="true">98% (Wu 2022 estimate)</button>
+                  <button type="button" data-r="100" aria-pressed="false">100%</button>
+                </div>
+              </div>
+              <div class="mc-row">
+                <label>Distance for the readout</label>
+                <div class="mc-seg" role="group" aria-label="Code distance">
+                  <button type="button" data-d="3" aria-pressed="false">d = 3</button>
+                  <button type="button" data-d="5" aria-pressed="true">d = 5</button>
+                  <button type="button" data-d="7" aria-pressed="false">d = 7</button>
+                  <button type="button" data-d="9" aria-pressed="false">d = 9</button>
+                </div>
+              </div>
+            </div>
+            <div>
+              <svg class="mc-svg" id="rpPlot" viewBox="0 0 520 320" role="img" aria-label="Logical error rate against physical error rate for distances 3 to 9, with and without erasure flags."></svg>
+              <div class="mc-read" id="rpRead" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mc-sec" id="sources">
+        <h2 class="section-title"><span class="accent">05</span> Sources</h2>
+        <ol class="mc-refs">
+          <li>Y. Wu, S. Kolkowitz, S. Puri, J. D. Thompson, Erasure conversion for fault-tolerant quantum computing in alkaline earth Rydberg atom arrays, <a href="https://doi.org/10.1038/s41467-022-32094-6" target="_blank" rel="noopener">Nat. Commun. 13, 4657 (2022)</a>.</li>
+          <li>E. Deist et al., Mid-circuit cavity measurement in a neutral atom array, <a href="https://doi.org/10.1103/PhysRevLett.129.203602" target="_blank" rel="noopener">Phys. Rev. Lett. 129, 203602 (2022)</a>.</li>
+          <li>S. Ma et al., High-fidelity gates and mid-circuit erasure conversion in an atomic qubit, <a href="https://doi.org/10.1038/s41586-023-06438-1" target="_blank" rel="noopener">Nature 622, 279 (2023)</a>.</li>
+          <li>P. Scholl et al., Erasure conversion in a high-fidelity Rydberg quantum simulator, <a href="https://doi.org/10.1038/s41586-023-06516-4" target="_blank" rel="noopener">Nature 622, 273 (2023)</a>.</li>
+          <li>K. Singh et al., Mid-circuit correction of correlated phase errors using an array of spectator qubits, <a href="https://doi.org/10.1126/science.ade5337" target="_blank" rel="noopener">Science 380, 1265 (2023)</a>.</li>
+          <li>T. M. Graham et al., Midcircuit measurements on a single-species neutral alkali atom quantum processor, Phys. Rev. X 13 (2023), <a href="https://arxiv.org/abs/2303.10051" target="_blank" rel="noopener">arXiv:2303.10051</a>.</li>
+          <li>M. A. Norcia et al., Midcircuit qubit measurement and rearrangement in a ¹⁷¹Yb atomic array, <a href="https://doi.org/10.1103/PhysRevX.13.041034" target="_blank" rel="noopener">Phys. Rev. X 13, 041034 (2023)</a>.</li>
+          <li>J. W. Lis et al., Midcircuit operations using the omg architecture in neutral atom arrays, <a href="https://doi.org/10.1103/PhysRevX.13.041035" target="_blank" rel="noopener">Phys. Rev. X 13, 041035 (2023)</a>.</li>
+          <li>D. Bluvstein et al., Logical quantum processor based on reconfigurable atom arrays, <a href="https://doi.org/10.1038/s41586-023-06927-3" target="_blank" rel="noopener">Nature 626, 58 (2024)</a>.</li>
+          <li>J. A. Muniz et al., Repeated ancilla reuse for logical computation on a neutral atom quantum computer, <a href="https://doi.org/10.1103/v7ny-fg31" target="_blank" rel="noopener">Phys. Rev. X 15, 041040 (2025)</a>.</li>
+          <li>T.-C. Lee et al., Rapid cavity-based midcircuit measurement and feedforward in a neutral atom array, <a href="https://doi.org/10.1103/q8k6-mj9z" target="_blank" rel="noopener">Phys. Rev. Lett. 137, 203601 (2026)</a>.</li>
+          <li>J. Bae et al., Confidence-aware discriminative readout of neutral-atom arrays, <a href="https://arxiv.org/abs/2611.30421" target="_blank" rel="noopener">arXiv:2611.30421 (2026)</a>, preprint.</li>
+        </ol>
+        <p class="mc-note">Numbers are quoted as the authors report them (abstracts and main text), checked on 19 December 2026. New results in this area appear in the monthly <a href="arxiv-digest.html">Research Digest</a>.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<section class="see-also">
+  <div class="container">
+    <p class="see-also-title">See Also</p>
+    <div class="see-also-grid">
+      <a class="see-also-card" href="rb87-vs-yb171.html"><span class="see-also-icon">⚖️</span><div><div class="see-also-name">Rb vs Yb Qubit Comparison</div><div class="see-also-desc">Erasure conversion in Yb171, in depth</div></div></a>
+      <a class="see-also-card" href="atom-processor.html"><span class="see-also-icon">🎛️</span><div><div class="see-also-name">Zoned Atom Processor</div><div class="see-also-desc">Zones and moves in a running circuit</div></div></a>
+      <a class="see-also-card" href="imaging-calculator.html"><span class="see-also-icon">📷</span><div><div class="see-also-name">Single-atom Imaging</div><div class="see-also-desc">Photons, SNR and readout fidelity</div></div></a>
+    </div>
+  </div>
+</section>
+<footer class="footer">
+  <div class="container">
+    <p style="color:var(--text-muted);font-size:.82rem;text-align:center">
+      Mid-circuit Measurement &amp; Erasure &middot; AMO Toolkit &middot; Saumitra Phatak &middot; Purdue University
+    </p>
+  </div>
+</footer>
+
+<script src="../vendor/katex/0.16.11/katex.min.js" defer></script>
+<script src="../vendor/katex/0.16.11/contrib/auto-render.min.js" defer></script>
+<script src="../js/main.js?v=61"></script>
+<script>
+  renderNav({ active: 'mid-circuit', root: '../' });
+</script>
+<div id="amo-nav-ready" hidden></div>
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ── tiny log-axis SVG plotter (theme colours come from CSS variables) ── */
+  function el(tag, attrs, parent) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function fmtPow(v) {
+    var e = Math.round(Math.log10(v));
+    if (e >= -2 && e <= 2) return String(Math.pow(10, e)).replace(/^0\./, '0.');
+    return '10' + String(e).split('').map(function (c) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)] || (c === '-' ? '⁻' : c); }).join('');
+  }
+  function axes(svg, box, xr, yr, xlab, ylab, xlog, ylog) {
+    svg.innerHTML = '';
+    var X = function (v) { var a = xlog ? Math.log10(v) : v, lo = xlog ? Math.log10(xr[0]) : xr[0], hi = xlog ? Math.log10(xr[1]) : xr[1]; return box.l + (a - lo) / (hi - lo) * (box.r - box.l); };
+    var Y = function (v) { var a = ylog ? Math.log10(v) : v, lo = ylog ? Math.log10(yr[0]) : yr[0], hi = ylog ? Math.log10(yr[1]) : yr[1]; return box.b - (a - lo) / (hi - lo) * (box.b - box.t); };
+    var k, v;
+    if (ylog) { var nd = Math.floor(Math.log10(yr[1])) - Math.ceil(Math.log10(yr[0])), every = nd > 10 ? 4 : 1; for (k = Math.ceil(Math.log10(yr[0])); k <= Math.floor(Math.log10(yr[1])); k++) { v = Math.pow(10, k); el('line', { x1: box.l, x2: box.r, y1: Y(v), y2: Y(v), class: 'gr', style: k % every ? 'opacity:.35' : '' }, svg); if (k % every === 0) el('text', { x: box.l - 6, y: Y(v) + 4, 'text-anchor': 'end' }, svg).textContent = fmtPow(v); } }
+    else { [0, .25, .5, .75, 1].forEach(function (f) { v = yr[0] + f * (yr[1] - yr[0]); el('line', { x1: box.l, x2: box.r, y1: Y(v), y2: Y(v), class: 'gr' }, svg); el('text', { x: box.l - 6, y: Y(v) + 4, 'text-anchor': 'end' }, svg).textContent = Math.round(v * 100) + '%'; }); }
+    for (k = Math.ceil(Math.log10(xr[0]) - 1e-9); k <= Math.floor(Math.log10(xr[1]) + 1e-9); k++) { v = Math.pow(10, k); el('line', { x1: X(v), x2: X(v), y1: box.t, y2: box.b, class: 'gr' }, svg); el('text', { x: X(v), y: box.b + 15, 'text-anchor': 'middle' }, svg).textContent = xlab.fmt(v); }
+    el('line', { x1: box.l, x2: box.r, y1: box.b, y2: box.b, class: 'ax' }, svg);
+    el('line', { x1: box.l, x2: box.l, y1: box.t, y2: box.b, class: 'ax' }, svg);
+    el('text', { x: (box.l + box.r) / 2, y: box.b + 32, 'text-anchor': 'middle', class: 'lbl' }, svg).textContent = xlab.text;
+    el('text', { x: 14, y: (box.t + box.b) / 2, 'text-anchor': 'middle', class: 'lbl', transform: 'rotate(-90 14 ' + (box.t + box.b) / 2 + ')' }, svg).textContent = ylab;
+    return { X: X, Y: Y };
+  }
+  function path(svg, pts, style) { if (pts.length < 2) return; el('path', { d: 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L'), fill: 'none', style: style }, svg); }
+  function seg(group, attr, val) { group.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute(attr) === String(val))); }); }
+
+  /* ── 01 crosstalk estimator ── */
+  var XT = {};
+  XT.sigma = function (lamNm, dg) { var l = lamNm * 1e-9; return 3 * l * l / (2 * Math.PI) / (1 + 4 * dg * dg); };
+  XT.nbar = function (N, lamNm, dg, rUm) { var r = rUm * 1e-6; return N * XT.sigma(lamNm, dg) / (4 * Math.PI * r * r); };
+  window.AMOMidCircuit = { crosstalk: XT };
+  function dgOf(v) { return v <= -0.999 ? 0 : Math.pow(10, v); }
+  function sci(x, n) { var e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e); if (m >= 9.95) { m /= 10; e += 1; } return e === 0 ? m.toFixed(n === undefined ? 1 : n) : m.toFixed(n === undefined ? 1 : n) + ' × 10' + String(e).split('').map(function (c) { return c === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]; }).join(''); }
+  function fmtP(p) { if (p >= 0.995) return '≈ 100%'; if (p >= 0.01) return (p * 100).toFixed(p < 0.1 ? 1 : 0) + '%'; if (p >= 1e-4) return (p * 100).toFixed(3) + '%'; return sci(p); }
+  function fmtN(x) { return x >= 1e4 ? sci(x) : x >= 100 ? Math.round(x).toLocaleString('en-US') : x.toFixed(x < 10 ? 1 : 0); }
+  function xtDraw() {
+    var nd = +$('xtDet').value, eta = +$('xtEta').value / 100, r = Math.pow(10, +$('xtR').value), lam = +$('xtLam').value, dg = dgOf(+$('xtD').value);
+    var N = nd / eta, nb = XT.nbar(N, lam, dg, r), P = 1 - Math.exp(-nb);
+    $('xtDetO').textContent = nd; $('xtEtaO').textContent = (eta * 100).toFixed(1) + '%'; $('xtRO').textContent = (r < 10 ? r.toFixed(1) : Math.round(r)) + ' µm';
+    $('xtLamO').textContent = lam + ' nm'; $('xtDO').textContent = dg === 0 ? '0 (resonant)' : (dg < 100 ? dg.toFixed(1) : sci(dg));
+    seg(document.querySelector('[aria-label="Readout transition presets"]'), 'data-lam', lam);
+    seg(document.querySelector('[aria-label="Spectator presets"]'), 'data-dg', $('xtD').value);
+    var svg = $('xtPlot'), box = { l: 56, r: 488, t: 14, b: 252 };
+    var A = axes(svg, box, [1, 100], [0, 1], { text: 'spacing r (µm)', fmt: function (v) { return v + ' µm'; } }, 'P(≥ 1 photon absorbed)', true, false);
+    var pts = [];
+    for (var i = 0; i <= 160; i++) { var rr = Math.pow(10, i / 80); pts.push([A.X(rr), A.Y(1 - Math.exp(-XT.nbar(N, lam, dg, rr)))]); }
+    path(svg, pts, 'stroke:var(--mc);stroke-width:2.4');
+    el('line', { x1: A.X(r), x2: A.X(r), y1: box.t, y2: box.b, style: 'stroke:var(--mc-warn);stroke-dasharray:4 3' }, svg);
+    el('circle', { cx: A.X(r), cy: A.Y(P), r: 5, style: 'fill:var(--mc-warn)' }, svg);
+    var r1 = Math.sqrt(N * XT.sigma(lam, dg) / (4 * Math.PI * -Math.log(0.99))) * 1e6;
+    $('xtRead').innerHTML = 'The measured atom scatters about <b>' + fmtN(N) + ' photons</b>; the spectator absorbs <b>' + (nb < 1e-3 ? sci(nb) : nb.toFixed(nb < 0.1 ? 3 : 2)) + '</b> of them on average, so the chance it absorbs at least one is <span class="big">' + fmtP(P) + '</span>.<br>' +
+      (r1 < 1 ? 'Even a spectator 1 µm away would stay below 1%. ' : 'To keep that below 1% with this budget the spectator would have to be <b>' + (r1 > 1e4 ? 'more than a centimetre' : (r1 > 1000 ? (r1 / 1000).toFixed(1) + ' mm' : (r1 < 10 ? r1.toFixed(1) : Math.round(r1)) + ' µm')) + '</b> away. ') +
+      (dg === 0 ? 'At typical tweezer spacings of a few micrometres that is hopeless, which is why same-species readout needs one of the strategies below.' : (dg < 1e4 ? 'Shelving buys a factor of 4Δ²/Γ² ≈ ' + sci(4 * dg * dg) + ' in cross-section, as long as no repump light brings the shelved atom back into the cycle.' : 'A different species is effectively invisible to the light; the price is a second laser system and inter-species gates.'));
+  }
+  ['xtDet', 'xtEta', 'xtR', 'xtLam', 'xtD'].forEach(function (id) { $(id).addEventListener('input', xtDraw); });
+  document.querySelectorAll('[data-lam]').forEach(function (b) { b.addEventListener('click', function () { $('xtLam').value = b.getAttribute('data-lam'); xtDraw(); }); });
+  document.querySelectorAll('[data-dg]').forEach(function (b) { b.addEventListener('click', function () { $('xtD').value = b.getAttribute('data-dg'); xtDraw(); }); });
+
+  /* ── 04 repetition code, exact ── */
+  var FACT = [1]; for (var f = 1; f <= 64; f++) FACT[f] = FACT[f - 1] * f;
+  function pL(d, p, R) {
+    var pe = R * p, pp = (1 - R) * p, q = 1 - p, s = 0;
+    for (var e = 0; e <= d; e++) for (var t = 0; t <= d - e; t++) {
+      var m = d - e, w = 2 * t > m ? 1 : (2 * t === m ? 0.5 : 0);
+      if (!w) continue;
+      s += FACT[d] / (FACT[e] * FACT[t] * FACT[d - e - t]) * Math.pow(pe, e) * Math.pow(pp, t) * Math.pow(q, d - e - t) * w;
+    }
+    return s;
+  }
+  window.AMOMidCircuit.repetition = pL;
+  var D = 5, DCOL = { 3: 'var(--d3)', 5: 'var(--mc)', 7: 'var(--d7)', 9: 'var(--d9)' };
+  function rpDraw() {
+    var p = Math.pow(10, +$('rpP').value), R = +$('rpR').value / 100;
+    $('rpPO').textContent = (p * 100 < 1 ? (p * 100).toFixed(2) : (p * 100).toFixed(1)) + '%'; $('rpRO').textContent = Math.round(R * 100) + '%';
+    seg(document.querySelector('[aria-label="Erasure fraction presets"]'), 'data-r', Math.round(R * 100));
+    seg(document.querySelector('[aria-label="Code distance"]'), 'data-d', D);
+    var svg = $('rpPlot'), box = { l: 60, r: 492, t: 14, b: 270 };
+    var A = axes(svg, box, [1e-3, 0.3], [1e-20, 1], { text: 'physical error per copy, p', fmt: function (v) { return v >= 0.01 ? Math.round(v * 100) + '%' : (v * 100) + '%'; } }, 'logical error rate P_L', true, true);
+    [3, 5, 7, 9].forEach(function (d) {
+      var a = [], b = [];
+      for (var i = 0; i <= 120; i++) {
+        var pp = Math.pow(10, -3 + i / 120 * (Math.log10(0.3) + 3));
+        var y1 = Math.max(pL(d, pp, R), 1e-20), y0 = Math.max(pL(d, pp, 0), 1e-20);
+        a.push([A.X(pp), A.Y(y1)]); b.push([A.X(pp), A.Y(y0)]);
+      }
+      var w = d === D ? 3 : 1.6, op = d === D ? 1 : 0.55;
+      if (R > 0) path(svg, b, 'stroke:' + DCOL[d] + ';stroke-width:' + w + ';stroke-dasharray:5 4;opacity:' + op);
+      path(svg, a, 'stroke:' + DCOL[d] + ';stroke-width:' + w + ';opacity:' + op);
+      var lx = box.l + 12 + [3, 5, 7, 9].indexOf(d) * 52;
+      el('line', { x1: lx, x2: lx + 16, y1: box.t + 12, y2: box.t + 12, style: 'stroke:' + DCOL[d] + ';stroke-width:' + w }, svg);
+      el('text', { x: lx + 20, y: box.t + 16, class: 'lbl', style: 'fill:' + DCOL[d] + (d === D ? ';font-weight:600' : '') }, svg).textContent = 'd=' + d;
+    });
+    el('line', { x1: A.X(p), x2: A.X(p), y1: box.t, y2: box.b, style: 'stroke:var(--mc-warn);stroke-dasharray:4 3' }, svg);
+    var cur = pL(D, p, R), none = pL(D, p, 0);
+    el('circle', { cx: A.X(p), cy: A.Y(Math.max(cur, 1e-20)), r: 5, style: 'fill:var(--mc-warn)' }, svg);
+    var match = null; for (var dd = 1; dd <= 41; dd += 2) { if (pL(dd, p, 0) <= cur) { match = dd; break; } }
+    var gain = none / cur;
+    $('rpRead').innerHTML = 'At <b>p = ' + $('rpPO').textContent + '</b>, a distance-' + D + ' repetition code fails with probability <span class="big">' + (cur < 1e-3 ? sci(cur) : cur.toPrecision(2)) + '</span> with ' + Math.round(R * 100) + '% of failures flagged, against ' + (none < 1e-3 ? sci(none) : none.toPrecision(2)) + ' with none' + (R > 0 ? ' (' + (gain >= 1000 ? sci(gain) : gain >= 10 ? Math.round(gain) : gain.toFixed(1)) + ' times better)' : '') + '.<br>' +
+      (R === 0 ? 'Move the erasure fraction up to see the flags at work.' : (match === null ? 'Without flags you would need a distance above 41 to do as well.' : 'Without flags you would need <b>d = ' + match + '</b> to do as well' + (match > D ? ', ' + (match - D) + ' more copies.' : '.'))) +
+      (p > 0.1 ? ' At this error rate the copies are so bad that every code struggles.' : '');
+  }
+  $('rpP').addEventListener('input', rpDraw); $('rpR').addEventListener('input', rpDraw);
+  document.querySelectorAll('[data-r]').forEach(function (b) { b.addEventListener('click', function () { $('rpR').value = b.getAttribute('data-r'); rpDraw(); }); });
+  document.querySelectorAll('[data-d]').forEach(function (b) { b.addEventListener('click', function () { D = +b.getAttribute('data-d'); rpDraw(); }); });
+
+  xtDraw(); rpDraw();
+  window.addEventListener('amo:print', function () { xtDraw(); rpDraw(); });
+})();
+</script>
+</body>
+</html>

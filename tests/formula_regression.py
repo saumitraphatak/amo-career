@@ -1431,6 +1431,89 @@ def test_clarifying_controls_2026_12_06() -> None:
     assert 'id="pdhxP"' in ll and "c[1] * Math.cos(phi) + c[0] * Math.sin(phi)" in ll
 
 
+def test_new_pages_2026_12_19() -> None:
+    """Mid-circuit Measurement & Erasure, the Learning Map, Skills to Roles and the Research Digest (2026-12-19), and the
+    "Suggest a fix" correction links: the calculators' quoted numbers, the map's edges against the book's prerequisites,
+    every page key in the role and digest data, and the wiring into home, Start Here, the mobile menu, search and the sitemap."""
+    import re, json, math, importlib.util
+    # ── mid-circuit: crosstalk default and repetition-code readout
+    mc = read("pages/mid-circuit.html")
+    sig = 3 * (780e-9) ** 2 / (2 * math.pi)
+    N = 20 / 0.03
+    nb = N * sig / (4 * math.pi * (5e-6) ** 2)
+    assert abs(nb - 0.616) < 0.002 and abs((1 - math.exp(-nb)) - 0.46) < 0.005
+    assert abs(math.sqrt(N * sig / (4 * math.pi * -math.log(0.99))) * 1e6 - 39.2) < 0.2
+    assert 'value="0.69897"' in mc and 'id="xtDet" min="3" max="200" step="1" value="20"' in mc and 'id="xtEta" min="0.5" max="20" step="0.1" value="3"' in mc
+    assert abs(10 ** 3.0518 - 6834.7 / 6.0666) < 1 and abs(10 ** 6.729 / ((299792458 / 780.241e-9 - 299792458 / 852.347e-9) / 6.0666e6) - 1) < 0.02
+    def pl(d, p, R):
+        s, f = 0.0, math.factorial
+        for e in range(d + 1):
+            for t in range(d - e + 1):
+                m = d - e
+                w = 1 if 2 * t > m else (0.5 if 2 * t == m else 0)
+                if w:
+                    s += f(d) / (f(e) * f(t) * f(d - e - t)) * (R * p) ** e * ((1 - R) * p) ** t * (1 - p) ** (d - e - t) * w
+        return s
+    assert abs(pl(5, 0.01, 0.98) / 7.9e-9 - 1) < 0.01 and abs(pl(5, 0.01, 0) / 9.9e-6 - 1) < 0.01
+    assert min(d for d in range(1, 42, 2) if pl(d, 0.01, 0) <= pl(5, 0.01, 0.98)) == 11
+    assert abs(pl(7, 0.02, 1.0) - 0.02 ** 7 / 2) < 1e-20 and abs(pl(3, 0.01, 0) - (3 * 0.01 ** 2 * 0.99 + 0.01 ** 3)) < 1e-12
+    assert "f = begin{cases}" not in mc and "2t > d-e" in mc and "if (!w) continue;" in mc
+    for doi in ("10.1038/s41586-023-06927-3", "10.1103/PhysRevX.13.041035", "10.1103/PhysRevX.13.041034", "10.1103/v7ny-fg31",
+                "10.1126/science.ade5337", "10.1103/PhysRevLett.129.203602", "10.1103/q8k6-mj9z", "10.1038/s41586-023-06438-1",
+                "10.1038/s41586-023-06516-4", "10.1038/s41467-022-32094-6", "2303.10051", "2611.30421"):
+        assert doi in mc, doi
+    for q in ("56(4)%", "about 33%", "0.9971", "94.9(8)%", "97.0(5)%", "below 100 µs", "less than 2%", "0.937% to 4.15%"):
+        assert q in mc, q
+    # ── learning map: CHAPTERS block is exactly what the script generates from the book metadata
+    spec = importlib.util.spec_from_file_location("lmc", str(ROOT / "scripts" / "learning-map-chapters.py"))
+    lmc = importlib.util.module_from_spec(spec); spec.loader.exec_module(lmc)
+    lm = read("pages/learning-map.html")
+    assert lmc.block() in lm, "learning-map CHAPTERS is stale: run python3 scripts/learning-map-chapters.py"
+    for key in re.findall(r"key: '([a-z0-9-]+)', tool:", lm) + sum((re.findall(r"'([a-z0-9-]+)'", p) for p in re.findall(r"pre: \[([^\]]*)\] \}", lm)), []):
+        assert (ROOT / "pages" / f"{key}.html").exists(), key
+    # ── roles: every skill a role names exists, every page key exists
+    rd = read("js/roles-data.js")
+    skills = set(re.findall(r"^    ([a-z]+): +\{ name:", rd, re.M))
+    assert len(skills) >= 20
+    for k in set(re.findall(r"pages: \[([^\]]*)\]", rd)):
+        for key in re.findall(r"'([a-z0-9-]+)'", k):
+            assert (ROOT / "pages" / f"{key}.html").exists(), key
+    roles = re.findall(r"skills: \[([^\]]*)\] \}", rd)
+    assert len(roles) == 7
+    for r in roles:
+        for sk in re.findall(r"'([a-z]+)'", r):
+            assert sk in skills, sk
+    assert not re.search(r"\$\s?\d|salary|salaries are|per year", rd.replace("no salaries", ""), re.I)
+    # ── digest: each paper has a status, a source and existing page keys
+    dg = read("pages/arxiv-digest.html")
+    papers = re.findall(r"\{ id: '([0-9.]*)', doi: '([^']*)', st: '(\w+)'.*?pages: \[([^\]]*)\] \}", dg, re.S)
+    assert len(papers) >= 5
+    for aid, doi, st, pages in papers:
+        assert st in ("pre", "peer") and (aid or doi), (aid, doi)
+        assert (st == "peer") == bool(doi), (aid, st)
+        if aid:
+            assert re.fullmatch(r"\d{4}\.\d{4,5}", aid), aid
+        for key in re.findall(r"'([a-z0-9-]+)'", pages):
+            assert (ROOT / "pages" / f"{key}.html").exists(), key
+    assert "checked: '" in dg and (ROOT / "docs" / "arxiv-digest-runbook.md").exists()
+    # ── wiring
+    js, home, sh, sm = read("js/main.js"), read("home.html"), read("pages/start-here.html"), read("sitemap.xml")
+    for key in ("learning-map", "roles", "arxiv-digest", "mid-circuit"):
+        assert f'href="pages/{key}.html"' in home or key == "mid-circuit", key
+        assert f'href="{key}.html"' in sh and f"pages/{key}.html\"><span>" in js and f"'{key}':" in js, key
+        assert f"https://amotoolkit.com/pages/{key}.html" in sm and f"https://amotoolkit.com/pages/{key}.html" in read("llms.txt"), key
+        assert (ROOT / "docs" / "page-notes" / f"{key}.md").exists(), key
+    # ── correction links
+    assert "function initCorrectionLinks()" in js and "initCorrectionLinks();   // last" in js and ".tip-bubble, .fix-link').forEach" in js and "script, style, .fix-link').forEach" in js and "template: 'correction.yml'" in js
+    assert ".tip-bubble, .fix-link').forEach(n => n.remove());" in js and "return { init, collect, go, slugOf, textOf };" in js
+    assert "a.dataset.book = 'skip';" in js and "[data-book=\"skip\"]" in read("book/_build/extract.js")
+    tpl = read(".github/ISSUE_TEMPLATE/correction.yml")
+    for fid in ("page", "section", "quote", "problem"):
+        assert f"id: {fid}" in tpl, fid
+    css = read("css/styles.css")
+    assert ".fix-link {" in css and ".fix-sel {" in css and "@media print { .fix-link, .fix-sel { display: none !important; } }" in css
+
+
 def main() -> None:
     tests = [
         test_recoil_convention_values,
@@ -1483,6 +1566,7 @@ def main() -> None:
         test_usage_log,
         test_waveplate_retardance_view,
         test_clarifying_controls_2026_12_06,
+        test_new_pages_2026_12_19,
     ]
     for test in tests:
         test()

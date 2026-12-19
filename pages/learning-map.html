@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QY3G6MDXBD"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-QY3G6MDXBD');
+</script>
+  <meta charset="UTF-8">
+  <script>(function(){try{if(localStorage.getItem("amo-theme")!=="light")document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();</script>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#02080f">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learning Map — AMO Toolkit</title>
+  <meta name="description" content="Every chapter of AMO Toolkit and what it builds on, as one clickable map. Pick a page or a role and get the shortest reading path to it, in order.">
+  <meta name="author" content="Saumitra Phatak">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="canonical" href="https://amotoolkit.com/pages/learning-map.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Learning Map">
+  <meta property="og:description" content="Every chapter and what it builds on. Pick a page or a role and get the reading path to it.">
+  <meta property="og:url" content="https://amotoolkit.com/pages/learning-map.html">
+  <meta property="og:site_name" content="AMO Toolkit">
+  <meta property="og:image" content="https://amotoolkit.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AMO Toolkit — interactive tools for atomic, molecular, and optical physics">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Learning Map">
+  <meta name="twitter:description" content="Every chapter and what it builds on, with reading paths to any page or role.">
+  <meta name="twitter:image" content="https://amotoolkit.com/assets/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Learning Map","description":"A prerequisite map of every AMO Toolkit chapter with reading paths to any page or role.","url":"https://amotoolkit.com/pages/learning-map.html","dateModified":"2026-12-19","author":{"@type":"Person","name":"Saumitra Phatak","url":"https://www.curious96.com"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://amotoolkit.com/home.html"},{"@type":"ListItem","position":2,"name":"Start Here","item":"https://amotoolkit.com/pages/start-here.html"},{"@type":"ListItem","position":3,"name":"Learning Map","item":"https://amotoolkit.com/pages/learning-map.html"}]}</script>
+  <link rel="stylesheet" href="../css/styles.css?v=44">
+  <!-- hold first paint until the nav is rendered (smooth page-to-page transitions) -->
+  <link rel="expect" href="#amo-nav-ready" blocking="render">
+
+  <style>
+    /* ── Learning map ── */
+    :root { --lm: #3d3f8f; --lm-soft: rgba(61,63,143,.07); --lm-line: rgba(61,63,143,.24);
+            --ln-build: #a13c1c; --ln-trap: #2c4a63; --ln-qc: #0f6b5f; --ln-career: #7a5a12; --lm-edge: rgba(60,50,30,.22); }
+    [data-theme="dark"] { --lm: #a5b4fc; --lm-soft: rgba(165,180,252,.07); --lm-line: rgba(165,180,252,.24);
+            --ln-build: #f0916b; --ln-trap: #8fbde0; --ln-qc: #5eead4; --ln-career: #fbbf24; --lm-edge: rgba(226,232,240,.16); }
+    .page-hero .page-hero-eyebrow { color: #2e3070 !important; } [data-theme="dark"] .page-hero .page-hero-eyebrow { color: #c7d2fe !important; }
+    .lm-bar { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; padding: .8rem 1rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; margin: 0 0 1rem; }
+    .lm-bar label, .lm-bar .lm-fl { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+    .lm-bar select { font: inherit; font-size: .9rem; padding: .3rem .5rem; border-radius: 8px; border: 1px solid var(--border-med); background: var(--bg-surface); color: var(--text-primary); max-width: 100%; }
+    .lm-roles { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .lm-roles button, .lm-clear { font: inherit; font-size: .8rem; cursor: pointer; border-radius: 999px; padding: .22rem .65rem; color: var(--text-primary); background: transparent; border: 1px solid var(--border-med); }
+    .lm-roles button[aria-pressed="true"] { border-color: var(--lm); background: var(--lm-soft); color: var(--lm); }
+    .lm-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .lm-mapwrap { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: .6rem; overflow-x: auto; }
+    #lmSvg { display: block; width: 100%; min-width: 900px; height: auto; max-height: none !important; }
+    #lmSvg .lane-h { font: 600 12px Inter, sans-serif; }
+    #lmSvg .lane-bg { opacity: .05; }
+    #lmSvg .edge { fill: none; stroke: var(--lm-edge); stroke-width: 1.2; transition: opacity .2s; }
+    #lmSvg .edge.on { stroke: var(--lm); stroke-width: 2.2; opacity: 1; }
+    #lmSvg .node { cursor: pointer; transition: opacity .2s; }
+    #lmSvg .node rect { fill: var(--bg-surface); stroke-width: 1.6; }
+    #lmSvg .node text { font: 11.5px Inter, sans-serif; fill: var(--text-primary); pointer-events: none; }
+    #lmSvg .node .ch { font: 9.5px var(--font-mono); fill: var(--text-muted); }
+    #lmSvg .node.extra rect { stroke-dasharray: 4 3; }
+    #lmSvg .node:hover rect, #lmSvg .node:focus rect { stroke-width: 3; }
+    #lmSvg .node:focus { outline: none; }
+    #lmSvg .node:focus-visible rect { stroke: var(--lm); stroke-width: 3.5; }
+    #lmSvg.sel .node { opacity: .28; } #lmSvg.sel .edge { opacity: .25; }
+    #lmSvg.sel .node.on, #lmSvg.sel .node.tgt { opacity: 1; }
+    #lmSvg.sel .node.next { opacity: .7; }
+    #lmSvg .node.tgt rect { stroke-width: 3.4; }
+    #lmSvg .node.tgt text:not(.ch) { font-weight: 600; }
+    .lm-panel { background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid var(--lm); border-radius: 16px; padding: 1rem 1.1rem; order: -1; }
+    .lm-panel .lm-h { font: 600 1.05rem/1.35 var(--font-sans); margin: 0 0 .3rem; color: var(--text-primary); }
+    .lm-panel p { font-size: .88rem; color: var(--text-secondary); line-height: 1.6; margin: 0 0 .6rem; }
+    .lm-path { list-style: none; padding: 0; margin: .4rem 0 .6rem; counter-reset: st; columns: 3 260px; column-gap: 1.4rem; }
+    .lm-path li { break-inside: avoid; counter-increment: st; display: grid; grid-template-columns: 1.6rem 1fr; gap: .4rem; align-items: start; padding: .35rem 0; border-bottom: 1px solid var(--border); font-size: .88rem; line-height: 1.4; }
+    .lm-path li::before { content: counter(st); font-family: var(--font-mono); font-size: .74rem; color: var(--text-muted); padding-top: .1rem; }
+    .lm-path a { color: var(--text-primary); text-decoration: none; }
+    .lm-path a:hover { text-decoration: underline; }
+    .lm-path small { display: block; color: var(--text-muted); font-size: .76rem; }
+    .lm-path li.tgt a { font-weight: 600; color: var(--lm); }
+    .lm-tag { font-family: var(--font-mono); font-size: .64rem; border: 1px solid currentColor; border-radius: 6px; padding: 0 .3rem; margin-left: .3rem; color: var(--lm); }
+    .lm-legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .8rem; color: var(--text-muted); margin: .6rem 0 0; }
+    .lm-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 2px solid; margin-right: .3rem; vertical-align: -1px; }
+    .lm-note { font-size: .84rem; color: var(--text-muted); line-height: 1.6; max-width: 80ch; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+<div id="nav-root"></div>
+
+<main class="page-wrap" id="main-content">
+  <div class="page-hero" style="--page-color:#3d3f8f;--page-bg:rgba(61,63,143,0.06);--page-border:rgba(61,63,143,0.2);">
+    <div class="container">
+      <div class="page-hero-text">
+        <div class="page-hero-eyebrow" style="background:rgba(61,63,143,0.08);border-color:rgba(61,63,143,0.24);">🗺️ Start here · what builds on what</div>
+        <h1>The <span class="grad-text" style="--ga:#a5b4fc;--gb:#3d3f8f;">Learning</span> Map</h1>
+        <p class="page-hero-desc">
+          Every chapter of the toolkit and the chapters it builds on, in one picture. Pick a page you want to understand, or a role you
+          are aiming for, and the map lights up everything you need first, then lists it in reading order. The links between chapters
+          are the prerequisites printed in <a href="../book/">the book</a>, so the map and the book always agree.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-content">
+    <div class="container">
+      <div class="lm-bar" role="group" aria-label="Choose a goal">
+        <label for="lmTo">I want to reach</label>
+        <select id="lmTo"><option value="">choose a page…</option></select>
+        <span class="lm-fl">or work as</span>
+        <span class="lm-roles" id="lmRoles"></span>
+        <button type="button" class="lm-clear" id="lmClear">Clear</button>
+      </div>
+
+      <div class="lm-layout">
+        <div>
+          <div class="lm-mapwrap"><svg id="lmSvg" role="img" aria-label="Prerequisite map of all chapters; the reading path is listed in the panel."></svg></div>
+          <div class="lm-legend" id="lmLegend"></div>
+        </div>
+        <aside class="lm-panel" id="lmPanel" aria-live="polite">
+          <div class="lm-h" role="heading" aria-level="2">Pick a goal</div>
+          <p>Click any box, choose a page from the list, or pick a role. The map highlights what that goal needs, and this panel turns it into a reading list.</p>
+          <p>Each box is one chapter; lines run from a chapter to the ones that build on it. Columns are the four stories of the site.</p>
+        </aside>
+      </div>
+
+      <p class="lm-note">
+        Prerequisites come from the book's chapter openings (<code>book/_build/textbook-meta.json</code>), which were checked against each page.
+        A dashed box is a page that is not a book chapter; its prerequisites are given on this page. A reading path is the goal plus
+        everything it depends on, directly or through other chapters, in book order. Roles come from the <a href="roles.html">Skills to Roles</a> page.
+      </p>
+    </div>
+  </div>
+</main>
+
+<section class="see-also">
+  <div class="container">
+    <p class="see-also-title">See Also</p>
+    <div class="see-also-grid">
+      <a class="see-also-card" href="start-here.html"><span class="see-also-icon">🗺️</span><div><div class="see-also-name">Site Map &amp; Start Here</div><div class="see-also-desc">The four stories and guided paths</div></div></a>
+      <a class="see-also-card" href="roles.html"><span class="see-also-icon">🧭</span><div><div class="see-also-name">Skills to Roles</div><div class="see-also-desc">What each AMO job needs, page by page</div></div></a>
+      <a class="see-also-card" href="teach.html"><span class="see-also-icon">🎓</span><div><div class="see-also-name">Teach with AMO Toolkit</div><div class="see-also-desc">The same chapters as a 14-week course</div></div></a>
+    </div>
+  </div>
+</section>
+<footer class="footer">
+  <div class="container">
+    <p style="color:var(--text-muted);font-size:.82rem;text-align:center">
+      Learning Map &middot; AMO Toolkit &middot; Saumitra Phatak &middot; Purdue University
+    </p>
+  </div>
+</footer>
+
+<script src="../js/main.js?v=61"></script>
+<script>
+  renderNav({ active: 'learning-map', root: '../' });
+</script>
+<div id="amo-nav-ready" hidden></div>
+<script src="../js/roles-data.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  /* Chapters in book order with their prerequisites (page keys). Generated from book/_build/textbook-meta.json;
+     test_roles_and_map checks this block against that file, so edit the JSON and regenerate, not this list. */
+  // @@CHAPTERS-START@@
+  var CHAPTERS = [
+    { key: "atom-library", title: "Atomic Species & Level Structure", pre: [] },
+    { key: "laser-planner", title: "Laser Systems & Wavelength Architecture", pre: ["atom-library"] },
+    { key: "vacuum-systems", title: "Ultra-High Vacuum Engineering", pre: ["atom-library"] },
+    { key: "laser-locking", title: "Laser Frequency Stabilization", pre: ["atom-library", "laser-planner"] },
+    { key: "polarimetry", title: "Polarimetry & Optical State Tomography", pre: ["laser-planner", "laser-locking"] },
+    { key: "mot-designer", title: "Magneto-Optical Traps", pre: ["atom-library", "laser-locking", "polarimetry"] },
+    { key: "control-systems", title: "Experimental Control & Timing Systems", pre: ["laser-locking", "mot-designer"] },
+    { key: "tweezer-designer", title: "Optical Tweezer Arrays", pre: ["atom-library", "mot-designer", "control-systems"] },
+    { key: "zernike", title: "Wavefront Aberrations & Zernike Modes", pre: ["tweezer-designer"] },
+    { key: "automation", title: "Laboratory Automation & Closed-Loop Optimization", pre: ["laser-locking", "control-systems", "zernike"] },
+    { key: "cavity-qed", title: "Cavity Quantum Electrodynamics", pre: ["atom-library", "tweezer-designer"] },
+    { key: "lab-techniques", title: "AMO Laboratory Operations Handbook", pre: ["laser-planner", "laser-locking", "polarimetry"] },
+    { key: "cooling-simulator", title: "Laser Cooling Forces & Sub-Doppler Mechanisms", pre: ["atom-library", "mot-designer"] },
+    { key: "absorption-imaging", title: "Absorption & Dispersive Cloud Imaging", pre: ["atom-library", "mot-designer", "cooling-simulator"] },
+    { key: "tof-calculator", title: "Time-of-Flight Thermometry", pre: ["cooling-simulator", "absorption-imaging"] },
+    { key: "imaging-calculator", title: "Single-Atom Fluorescence Imaging", pre: ["tweezer-designer", "cooling-simulator"] },
+    { key: "release-recapture", title: "Release-and-Recapture Thermometry", pre: ["tweezer-designer", "imaging-calculator"] },
+    { key: "laser-cooling", title: "Ground-State Cooling of Trapped Atoms", pre: ["tweezer-designer", "cooling-simulator", "release-recapture"] },
+    { key: "virtual-lab", title: "End-to-End Tweezer Experimental Cycle", pre: ["tweezer-designer", "imaging-calculator", "laser-cooling"] },
+    { key: "lab-calculators", title: "Everyday AMO Reference Calculations", pre: ["atom-library", "tweezer-designer", "cavity-qed"] },
+    { key: "learn-quantum", title: "Quantum Computing Fundamentals", pre: ["atom-library", "laser-cooling"] },
+    { key: "decoherence-lab", title: "Decoherence & Optical Bloch Equations", pre: ["learn-quantum"] },
+    { key: "dd-playground", title: "Dynamical Decoupling & Noise Spectroscopy", pre: ["decoherence-lab"] },
+    { key: "rydberg-calculator", title: "Rydberg Blockade Physics", pre: ["atom-library", "tweezer-designer", "learn-quantum"] },
+    { key: "fidelity-budget", title: "Two-Qubit Gate Error Budgets", pre: ["laser-cooling", "decoherence-lab", "rydberg-calculator"] },
+    { key: "rb-explorer", title: "Randomized Benchmarking", pre: ["learn-quantum", "fidelity-budget"] },
+    { key: "atom-processor", title: "Zoned Neutral-Atom Processors", pre: ["tweezer-designer", "rydberg-calculator", "rb-explorer"] },
+    { key: "remote-entanglement", title: "Remote Entanglement & Quantum Networks", pre: ["cavity-qed", "learn-quantum", "atom-processor"] },
+    { key: "paper-syllabus", title: "Foundational AMO Literature", pre: [] },
+    { key: "amo-groups", title: "Global AMO Research Directory", pre: ["paper-syllabus"] },
+    { key: "qc-landscape", title: "Quantum Computing Industry Landscape", pre: ["learn-quantum", "rb-explorer", "remote-entanglement"] },
+    { key: "rb87-vs-yb171", title: "Neutral-Atom Qubits: ⁸⁷Rb vs. ¹⁷¹Yb", pre: ["atom-library", "rydberg-calculator", "qc-landscape"] },
+    { key: "quantinuum-vs-ionq", title: "Trapped-Ion Architectures: Quantinuum vs. IonQ", pre: ["rb-explorer", "qc-landscape"] },
+    { key: "google-vs-ibm", title: "Superconducting Processors: Google vs. IBM", pre: ["learn-quantum", "qc-landscape"] },
+    { key: "psiquantum-vs-xanadu", title: "Photonic Architectures: PsiQuantum vs. Xanadu", pre: ["remote-entanglement", "qc-landscape"] }
+  ];
+  // @@CHAPTERS-END@@
+  /* Pages that are not book chapters: their prerequisites are an editorial choice made here. */
+  var EXTRA = [
+    { key: 'mid-circuit', tool: 'Mid-circuit & Erasure', icon: '🔍', story: 'quantum', after: 'atom-processor', pre: ['learn-quantum', 'imaging-calculator', 'atom-processor'] }
+  ];
+
+  var NS = 'http://www.w3.org/2000/svg', $ = function (id) { return document.getElementById(id); };
+  var STORIES = [
+    { id: 'build', name: 'Build a lab', list: NAV.build, col: 'var(--ln-build)' },
+    { id: 'trap', name: 'Run a first experiment', list: NAV.trapImageCool, col: 'var(--ln-trap)' },
+    { id: 'quantum', name: 'Build a quantum computer', list: NAV.quantum, col: 'var(--ln-qc)' },
+    { id: 'career', name: 'Start a career', list: NAV.career, col: 'var(--ln-career)' }
+  ];
+  var NODES = {}, ORDER = [];
+  CHAPTERS.forEach(function (c, i) {
+    var st = STORIES.filter(function (s) { return s.list.some(function (n) { return n.key === c.key; }); })[0];
+    var nav = st.list.filter(function (n) { return n.key === c.key; })[0];
+    NODES[c.key] = { key: c.key, ch: i + 1, title: c.title, pre: c.pre, tool: nav.tool, icon: nav.icon, story: st, rank: i + 1 };
+    ORDER.push(c.key);
+  });
+  EXTRA.forEach(function (x) {
+    var st = STORIES.filter(function (s) { return s.id === x.story; })[0];
+    NODES[x.key] = { key: x.key, ch: null, title: null, pre: x.pre, tool: x.tool, icon: x.icon, story: st, extra: true, rank: NODES[x.after].rank + 0.5 };
+    ORDER.push(x.key);
+  });
+  ORDER.sort(function (a, b) { return NODES[a].rank - NODES[b].rank; });
+  var KIDS = {}; ORDER.forEach(function (k) { KIDS[k] = []; });
+  ORDER.forEach(function (k) { NODES[k].pre.forEach(function (p) { KIDS[p].push(k); }); });
+
+  /* depth = longest chain of prerequisites */
+  var depth = {};
+  function dep(k) { if (depth[k] !== undefined) return depth[k]; var n = NODES[k]; depth[k] = n.pre.length ? 1 + Math.max.apply(null, n.pre.map(dep)) : 0; return depth[k]; }
+  ORDER.forEach(dep);
+
+  /* layout: four story lanes; rows by depth, two boxes per row and lane */
+  var LW = 300, NW = 138, NH = 48, RH = 66, TOP = 56, row = {}, pos = {}, maxD = Math.max.apply(null, ORDER.map(function (k) { return depth[k]; }));
+  var r0 = 0;
+  for (var d = 0; d <= maxD; d++) {
+    var used = 1, any = false;
+    STORIES.forEach(function (st, li) {
+      var here = ORDER.filter(function (k) { return depth[k] === d && NODES[k].story === st; });
+      if (here.length) any = true;
+      here.forEach(function (k, j) {
+        var r = r0 + Math.floor(j / 2), inRow = Math.min(2, here.length - Math.floor(j / 2) * 2), slot = j % 2;
+        var x = li * LW + (inRow === 1 ? (LW - NW) / 2 : 12 + slot * (NW + 12));
+        pos[k] = { x: x, y: TOP + r * RH };
+        used = Math.max(used, Math.floor(j / 2) + 1);
+      });
+    });
+    if (any) r0 += used;
+  }
+  var H = TOP + r0 * RH + 8, svg = $('lmSvg');
+  svg.setAttribute('viewBox', '0 0 ' + (4 * LW) + ' ' + H);
+
+  function el(tag, a, p) { var n = document.createElementNS(NS, tag); for (var k in a) n.setAttribute(k, a[k]); if (p) p.appendChild(n); return n; }
+  STORIES.forEach(function (st, li) {
+    el('rect', { x: li * LW + 4, y: 4, width: LW - 8, height: H - 8, rx: 12, class: 'lane-bg', style: 'fill:' + st.col }, svg);
+    el('text', { x: li * LW + LW / 2, y: 30, 'text-anchor': 'middle', class: 'lane-h', style: 'fill:' + st.col }, svg).textContent = st.name;
+  });
+  var gE = el('g', {}, svg), gN = el('g', {}, svg), EDGES = [];
+  ORDER.forEach(function (k) {
+    NODES[k].pre.forEach(function (p) {
+      var a = pos[p], b = pos[k], x1 = a.x + NW / 2, y1 = a.y + NH, x2 = b.x + NW / 2, y2 = b.y, my = (y1 + y2) / 2;
+      var e = el('path', { d: 'M' + x1 + ' ' + y1 + ' C ' + x1 + ' ' + (my + 10) + ', ' + x2 + ' ' + (my - 10) + ', ' + x2 + ' ' + y2, class: 'edge' }, gE);
+      EDGES.push({ from: p, to: k, el: e });
+    });
+  });
+  function wrap(s, n) { var w = s.split(' '), lines = [''], i; for (i = 0; i < w.length; i++) { var t = lines[lines.length - 1]; if ((t + ' ' + w[i]).trim().length > n && t) lines.push(w[i]); else lines[lines.length - 1] = (t + ' ' + w[i]).trim(); } if (lines.length > 2) { lines = [lines[0], lines.slice(1).join(' ')]; if (lines[1].length > n) lines[1] = lines[1].slice(0, n - 1) + '…'; } return lines; }
+  ORDER.forEach(function (k) {
+    var n = NODES[k], p = pos[k];
+    var g = el('g', { class: 'node' + (n.extra ? ' extra' : ''), tabindex: 0, role: 'button', 'data-key': k,
+      'aria-label': n.tool + (n.ch ? ', chapter ' + n.ch : ', not a book chapter') + '. Show the reading path.' }, gN);
+    el('rect', { x: p.x, y: p.y, width: NW, height: NH, rx: 9, style: 'stroke:' + n.story.col }, g);
+    el('text', { x: p.x + 8, y: p.y + 13, class: 'ch' }, g).textContent = (n.ch ? 'Ch. ' + n.ch : 'extra') + '  ' + n.icon;
+    wrap(n.tool, 21).forEach(function (line, i) { el('text', { x: p.x + 8, y: p.y + 27 + i * 13 }, g).textContent = line; });
+    el('title', {}, g).textContent = n.tool + (n.title ? ' (book: ' + n.title + ')' : '');
+    n.g = g;
+    g.addEventListener('click', function () { choose({ to: k }); });
+    g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); choose({ to: k }); } });
+  });
+  $('lmLegend').innerHTML = STORIES.map(function (s) { return '<span><i style="border-color:' + s.col + '"></i>' + s.name + '</span>'; }).join('') +
+    '<span><i style="border-color:var(--text-muted);border-style:dashed"></i>not a book chapter</span>';
+
+  /* controls */
+  var sel = $('lmTo');
+  STORIES.forEach(function (st) {
+    var og = document.createElement('optgroup'); og.label = st.name;
+    ORDER.filter(function (k) { return NODES[k].story === st; }).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = NODES[k].icon + ' ' + NODES[k].tool; og.appendChild(o); });
+    sel.appendChild(og);
+  });
+  sel.addEventListener('change', function () { choose(sel.value ? { to: sel.value } : {}); });
+  var R = window.AMO_ROLES;
+  $('lmRoles').innerHTML = R.roles.map(function (r) { return '<button type="button" data-role="' + r.id + '" aria-pressed="false">' + r.icon + ' ' + r.name + '</button>'; }).join('');
+  $('lmRoles').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { choose({ role: b.getAttribute('data-role') }); }); });
+  $('lmClear').addEventListener('click', function () { choose({}); });
+
+  function ancestors(keys) { var seen = {}; (function up(list) { list.forEach(function (k) { if (seen[k] || !NODES[k]) return; seen[k] = true; up(NODES[k].pre); }); })(keys); return seen; }
+  function rolePages(role) { var out = []; role.skills.forEach(function (s) { R.skills[s].pages.forEach(function (p) { if (NODES[p] && out.indexOf(p) < 0) out.push(p); }); }); return out; }
+  function pageHref(k) { return k + '.html'; }
+  var STATE = {};
+  function choose(st) {
+    STATE = st;
+    var targets = [], role = null;
+    if (st.to && NODES[st.to]) targets = [st.to];
+    else if (st.role) { role = R.roles.filter(function (r) { return r.id === st.role; })[0]; if (role) targets = rolePages(role); }
+    sel.value = st.to || '';
+    $('lmRoles').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(!!role && b.getAttribute('data-role') === role.id)); });
+    try { var u = new URL(location.href); u.searchParams.delete('to'); u.searchParams.delete('role'); if (st.to) u.searchParams.set('to', st.to); if (role) u.searchParams.set('role', role.id); history.replaceState(null, '', u); } catch (e) {}
+    var on = ancestors(targets), isT = {}; targets.forEach(function (k) { isT[k] = true; });
+    var next = {}; if (st.to) KIDS[st.to].forEach(function (k) { next[k] = true; });
+    svg.classList.toggle('sel', targets.length > 0);
+    ORDER.forEach(function (k) { var g = NODES[k].g; g.classList.toggle('on', !!on[k]); g.classList.toggle('tgt', !!isT[k]); g.classList.toggle('next', !!next[k]); });
+    EDGES.forEach(function (e) { e.el.classList.toggle('on', !!(on[e.from] && on[e.to])); });
+    var panel = $('lmPanel');
+    if (!targets.length) {
+      panel.innerHTML = '<div class="lm-h" role="heading" aria-level="2">Pick a goal</div><p>Click any box, choose a page from the list, or pick a role. The map highlights what that goal needs, and this panel turns it into a reading list.</p><p>Each box is one chapter; lines run from a chapter to the ones that build on it. Columns are the four stories of the site.</p>';
+      return;
+    }
+    var path = ORDER.filter(function (k) { return on[k]; });
+    var head = role ? '<div class="lm-h" role="heading" aria-level="2">' + role.icon + ' ' + role.name + '</div><p>The ' + targets.length + ' pages this role draws on (marked “goal”), plus what they build on: <b>' + path.length + ' pages</b> in reading order. <a href="roles.html#role-' + role.id + '">What the role needs, skill by skill →</a></p>'
+      : '<div class="lm-h" role="heading" aria-level="2">' + NODES[st.to].icon + ' ' + NODES[st.to].tool + '</div><p>' + (path.length === 1 ? 'This page has no prerequisites: start here.' : 'To get the most from it, read these <b>' + path.length + ' pages</b> in order (the last one is your goal).') + '</p>';
+    var list = '<ol class="lm-path">' + path.map(function (k) {
+      var n = NODES[k];
+      return '<li class="' + (isT[k] ? 'tgt' : '') + '"><span><a href="' + pageHref(k) + '">' + n.icon + ' ' + n.tool + '</a>' + (isT[k] && role ? '<span class="lm-tag">goal</span>' : '') +
+        '<small>' + (n.ch ? 'Book chapter ' + n.ch + ': ' + n.title : 'Not a book chapter') + '</small></span></li>';
+    }).join('') + '</ol>';
+    var nx = st.to ? KIDS[st.to] : [];
+    var after = nx.length ? '<p>Builds toward: ' + nx.map(function (k) { return '<a href="#" data-go="' + k + '">' + NODES[k].tool + '</a>'; }).join(', ') + '.</p>' : '';
+    panel.innerHTML = head + list + after;
+    panel.querySelectorAll('[data-go]').forEach(function (a) { a.addEventListener('click', function (ev) { ev.preventDefault(); choose({ to: a.getAttribute('data-go') }); }); });
+  }
+  window.AMOLearningMap = { nodes: NODES, order: ORDER, ancestors: ancestors, choose: choose };
+  var q = new URLSearchParams(location.search);
+  choose(q.get('to') ? { to: q.get('to') } : (q.get('role') ? { role: q.get('role') } : {}));
+})();
+</script>
+</body>
+</html>

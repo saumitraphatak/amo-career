@@ -1,0 +1,3 @@
+# slm-hologram (SLM Hologram Generator)
+
+- 2026-12-19: new page by Gemini (uncommitted on the Mac), integrated and committed by Claude at Saumitra's standing request. Claude's changes: cache versions to main.js v61 / styles.css v44, sitemap and llms.txt entries, hero eyebrow inks for WCAG AA in both themes, the eyebrow icon made 🌀 to match the mobile menu and search entry, and three unsourced numbers softened (GS "stagnates around 75–90% uniformity", "2–10% unmodulated", "below 1% RMS" final uniformity) to wording the cited papers support. Physics checked: Fraunhofer relation, WGS weight update (Di Leonardo et al. 2007), Δx = λf/(Np) and FOV = λf/p. Smoke test clean in both themes and at 390 px.
