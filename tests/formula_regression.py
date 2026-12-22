@@ -960,7 +960,7 @@ def test_career_comparisons_rebuild() -> None:
         assert 'class="page-hero-eyebrow"' in html and "<h1 style=" not in html, page
         h1 = re.search(r"<h1>(.*?)</h1>", html, re.S).group(1)
         assert not re.search(r"\s,", h1), page                                   # the old "IonQ , Trapped-Ion…" comma
-        assert 'id="vs-glance-mount"' in html and "AMOVersus.glance(mount" in html and "versus.js?v=3" in html, page
+        assert 'id="vs-glance-mount"' in html and "AMOVersus.glance(mount" in html and "versus.js?v=4" in html, page
         assert 'class="vs-checked"' in html, page
         ov = html.index('id="overview"')
         assert ov < html.index('id="vs-glance-mount"') < html.index("</section>", ov), page
@@ -1514,6 +1514,28 @@ def test_new_pages_2026_12_19() -> None:
     assert ".fix-link {" in css and ".fix-sel {" in css and "@media print { .fix-link, .fix-sel { display: none !important; } }" in css
 
 
+def test_safari_compat_2026_12_22() -> None:
+    """Safari (2026-12-22): with "Block All Cookies" Safari throws on any localStorage access, and an unguarded read at
+    the top of main.js stopped it, so pages showed no nav and no scroll-revealed content. Shared code must go through
+    AMOStore; no script may use regex lookbehind (a SyntaxError before Safari 16.4); roundRect has a fallback; the
+    service worker never hands Safari a redirected response for a navigation."""
+    import re, glob, os
+    js = read("js/main.js")
+    assert "const AMOStore = {" in js and "return AMOStore.get(THEME_KEY) === 'light'" in js
+    body = js[js.index("window.AMOStore = AMOStore;"):]
+    for line in body.split("\n"):
+        if re.search(r"(local|session)Storage\.", line) and "try" not in line and "AMOStore" not in line and not line.strip().startswith(("/*", "*", "//")):
+            assert 'const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null");' in line, line   # inside try { } on the line above
+    assert "if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect)" in js
+    scripts = [read(os.path.relpath(p, ROOT)) for p in glob.glob(str(ROOT / "js" / "**" / "*.js"), recursive=True)]
+    scripts += [read(os.path.relpath(p, ROOT)) for p in glob.glob(str(ROOT / "pages" / "*.html"))] + [read("home.html"), read("404.html")]
+    for s in scripts:
+        assert not re.search(r"\(\?<[=!]", s), "regex lookbehind breaks Safari < 16.4"
+    sw = read("sw.js")
+    assert "res.redirected && req.mode === 'navigate') ? Response.redirect(res.url, 302)" in sw and "!res.redirected && res.type === 'basic'" in sw
+    assert "(m && !m.redirected ? m : null)" in sw and "amo-toolkit-v4" in sw
+
+
 def main() -> None:
     tests = [
         test_recoil_convention_values,
@@ -1567,6 +1589,7 @@ def main() -> None:
         test_waveplate_retardance_view,
         test_clarifying_controls_2026_12_06,
         test_new_pages_2026_12_19,
+        test_safari_compat_2026_12_22,
     ]
     for test in tests:
         test()

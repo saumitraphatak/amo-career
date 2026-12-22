@@ -245,7 +245,7 @@
         var latest = null;
         l.items.forEach(function (it) { var shown = it.t <= t + 1e-6; if (it.g) it.g.classList.toggle('shown', shown); if (shown && !it.target) latest = it; });
         html.push('<div class="vs-now-card" style="--c:' + l.color + '"><span>' + esc(l.name) + ' by ' + Math.floor(t) + '</span>' +
-          (latest ? '<b>' + esc(latest.label) + '</b><small>' + esc(latest.when) + ' — ' + esc(clip(latest.body.split(/(?<=\.)\s/)[0], 170)) + '</small>' : '<b>—</b><small>Nothing demonstrated yet on this timeline.</small>') + '</div>');
+          (latest ? '<b>' + esc(latest.label) + '</b><small>' + esc(latest.when) + ' — ' + esc(clip((latest.body.match(/^[\s\S]*?\.(?=\s)/) || [latest.body])[0], 170)) + '</small>' : '<b>—</b><small>Nothing demonstrated yet on this timeline.</small>') + '</div>');
       });
       nowBox.innerHTML = html.join('');
     }

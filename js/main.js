@@ -10,8 +10,33 @@
    ───────────────────────────────────────────────────── */
 const THEME_KEY = 'amo-theme';
 
+/* Storage that never throws. Safari with "Block All Cookies" (and some privacy settings and extensions) throws a
+   SecurityError on any localStorage/sessionStorage access, and older Safari private windows throw on setItem.
+   An unguarded read here at load used to stop main.js, so the nav and every scroll-revealed section never
+   appeared (2026-12-22). Use these, never the raw objects, in shared code. */
+const AMOStore = {
+  get(key, area = 'localStorage') { try { return window[area].getItem(key); } catch (e) { return null; } },
+  set(key, value, area = 'localStorage') { try { window[area].setItem(key, value); return true; } catch (e) { return false; } },
+  remove(key, area = 'localStorage') { try { window[area].removeItem(key); } catch (e) {} },
+  json(key, fallback, area) { try { const v = JSON.parse(AMOStore.get(key, area) || 'null'); return v === null ? fallback : v; } catch (e) { return fallback; } },
+};
+window.AMOStore = AMOStore;
+
+/* CanvasRenderingContext2D.roundRect arrived in Safari 16; several canvases call it directly. */
+if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    const rr = Array.isArray(r) ? r : [r || 0];
+    const [tl, tr = tl, br = tl, bl = tr] = rr.length === 2 ? [rr[0], rr[1], rr[0], rr[1]] : rr.length === 3 ? [rr[0], rr[1], rr[2], rr[1]] : rr;
+    const c = v => Math.max(0, Math.min(+v || 0, Math.abs(w) / 2, Math.abs(h) / 2));
+    this.moveTo(x + c(tl), y);
+    this.arcTo(x + w, y, x + w, y + h, c(tr)); this.arcTo(x + w, y + h, x, y + h, c(br));
+    this.arcTo(x, y + h, x, y, c(bl)); this.arcTo(x, y, x + w, y, c(tl));
+    this.closePath();
+  };
+}
+
 function getStoredTheme() {
-  return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+  return AMOStore.get(THEME_KEY) === 'light' ? 'light' : 'dark';
 }
 
 function applyTheme(theme) {
@@ -347,7 +372,7 @@ function initThemeToggle() {
   document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
     btn.addEventListener('click', () => {
       const next = getStoredTheme() === 'dark' ? 'light' : 'dark';
-      localStorage.setItem(THEME_KEY, next);
+      AMOStore.set(THEME_KEY, next);
       if (!document.startViewTransition || !motionOK()) { applyTheme(next); return; }
       // Circular reveal of the new theme, growing out of the toggle itself.
       const r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -914,16 +939,17 @@ function recordRecentTool(entry) {
     color: entry.color || '#38bdf8',
     ts: Date.now(),
   };
-  const current = JSON.parse(localStorage.getItem(RECENT_TOOLS_KEY) || '[]')
-    .filter(x => x.href !== item.href);
+  const saved = AMOStore.json(RECENT_TOOLS_KEY, []);
+  const current = (Array.isArray(saved) ? saved : []).filter(x => x && x.href !== item.href);
   current.unshift(item);
-  localStorage.setItem(RECENT_TOOLS_KEY, JSON.stringify(current.slice(0, 6)));
+  AMOStore.set(RECENT_TOOLS_KEY, JSON.stringify(current.slice(0, 6)));
 }
 
 function renderRecentTools() {
   const el = document.getElementById('recent-tools');
   if (!el) return;
-  const recent = JSON.parse(localStorage.getItem(RECENT_TOOLS_KEY) || '[]');
+  const saved = AMOStore.json(RECENT_TOOLS_KEY, []);
+  const recent = Array.isArray(saved) ? saved : [];
   if (!recent.length) {
     el.innerHTML = `
       <div class="recent-empty">
@@ -1821,7 +1847,7 @@ function initQuantumQuiz() {
   const SESSION_SIZE = 8;
   const MASTERED_BOX = 3;
   const readSRS = () => { try { return JSON.parse(localStorage.getItem(SRS_KEY) || '{}'); } catch (_) { return {}; } };
-  const writeSRS = srs => localStorage.setItem(SRS_KEY, JSON.stringify(srs));
+  const writeSRS = srs => AMOStore.set(SRS_KEY, JSON.stringify(srs));
 
   const masteredCount = srs => QUANTUM_QUIZ.filter(q => (srs[q.id]?.box || 0) >= MASTERED_BOX).length;
 
