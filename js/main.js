@@ -831,7 +831,7 @@ const SEARCH_KEYWORDS = {
   'records': 'records board leaderboard best fidelity largest array qubit count coherence logical qubits state of the field peer reviewed preprint company',
   'learning-map': 'learning map prerequisites what to read first reading path order dependencies chapter graph roadmap curriculum where to start',
   'roles': 'skills to roles careers jobs quantum engineer research scientist postdoc phd student optics engineer fpga rf control systems error correction networking self check what do i need to learn',
-  'arxiv-digest': 'research digest arxiv monthly new papers preprints latest results news neutral atom tweezer rydberg transport readout cavity journal',
+  'arxiv-digest': 'amo daily morning newspaper digest arxiv new papers preprints peer reviewed quantum computing industry news neutral atom tweezer rydberg readout error correction clocks molecules cavity journal updates every morning',
   'mid-circuit': 'mid-circuit measurement midcircuit readout erasure conversion erasures crosstalk spectator shelving readout zone dual species cavity readout feedforward repetition code logical error',
   'teach': 'teach course syllabus lectures semester 14 weeks problem sets homework exercises instructors solutions final projects curriculum',
   'slm-hologram': 'slm spatial light modulator hologram holographic tweezer array weighted gerchberg saxton wgs gs fft phase mask retrieval uniformity kagome honeycomb diffraction efficiency zeroth order',
@@ -883,7 +883,7 @@ function getSearchEntries(root = '') {
     keywords: SEARCH_KEYWORDS['book'].toLowerCase(),
   });
 
-  [['follow-one-atom', 'Follow One Atom', '⚛️', '#a13c1c'], ['apparatus', 'The Apparatus Map', '🧭', '#2c4a63'], ['records', 'Records Board', '🏆', '#7a5a12'], ['learning-map', 'Learning Map', '🗺️', '#3d3f8f'], ['roles', 'Skills to Roles', '💼', '#7a3b6b'], ['arxiv-digest', 'Research Digest', '📰', '#2c4a63'], ['mid-circuit', 'Mid-circuit Measurement & Erasure', '🔍', '#0f6b5f'], ['slm-hologram', 'SLM Hologram Generator', '🌀', '#2c4a63'], ['optical-bench', '2D Optical Bench', '🔬', '#3f5d3f'], ['debug-my-lab', 'Debug My Lab', '🛠️', '#a13c1c']].forEach(([key, title, icon, color]) => {
+  [['follow-one-atom', 'Follow One Atom', '⚛️', '#a13c1c'], ['apparatus', 'The Apparatus Map', '🧭', '#2c4a63'], ['records', 'Records Board', '🏆', '#7a5a12'], ['learning-map', 'Learning Map', '🗺️', '#3d3f8f'], ['roles', 'Skills to Roles', '💼', '#7a3b6b'], ['arxiv-digest', 'The AMO Daily', '📰', '#2c4a63'], ['mid-circuit', 'Mid-circuit Measurement & Erasure', '🔍', '#0f6b5f'], ['slm-hologram', 'SLM Hologram Generator', '🌀', '#2c4a63'], ['optical-bench', '2D Optical Bench', '🔬', '#3f5d3f'], ['debug-my-lab', 'Debug My Lab', '🛠️', '#a13c1c']].forEach(([key, title, icon, color]) => {
     byHref.set(key + ':overview', { key, title, icon, href: `${root}pages/${key}.html`, color, keywords: SEARCH_KEYWORDS[key].toLowerCase() });
   });
 

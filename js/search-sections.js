@@ -45,7 +45,7 @@ window.AMO_SECTION_INDEX = [
   {"p":"apparatus","t":"First experiment","s":"s-first-experiment"},
   {"p":"apparatus","t":"Quantum computer","s":"s-quantum-computer"},
   {"p":"apparatus","t":"Where does each page fit?","s":"s-where-does-each-page-fit"},
-  {"p":"arxiv-digest","t":"How papers are chosen","s":"s-how-papers-are-chosen"},
+  {"p":"arxiv-digest","t":"How this is put together","s":"s-how-this-is-put-together"},
   {"p":"atom-library","t":"Use the library to make a design decision, not just to look up a number.","s":"s-use-the-library-to-make-a-design-decision-not-just-to-look-up-a"},
   {"p":"atom-library","t":"Periodic Table Explorer","s":"s-periodic-table-explorer"},
   {"p":"atom-library","t":"⁸⁷Rb · Rubidium · Alkali metals","s":"s-87rb-rubidium-alkali-metals"},

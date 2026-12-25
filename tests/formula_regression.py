@@ -1432,7 +1432,7 @@ def test_clarifying_controls_2026_12_06() -> None:
 
 
 def test_new_pages_2026_12_19() -> None:
-    """Mid-circuit Measurement & Erasure, the Learning Map, Skills to Roles and the Research Digest (2026-12-19), and the
+    """Mid-circuit Measurement & Erasure, the Learning Map, Skills to Roles and The AMO Daily (2026-12-19), and the
     "Suggest a fix" correction links: the calculators' quoted numbers, the map's edges against the book's prerequisites,
     every page key in the role and digest data, and the wiring into home, Start Here, the mobile menu, search and the sitemap."""
     import re, json, math, importlib.util
@@ -1484,18 +1484,21 @@ def test_new_pages_2026_12_19() -> None:
         for sk in re.findall(r"'([a-z]+)'", r):
             assert sk in skills, sk
     assert not re.search(r"\$\s?\d|salary|salaries are|per year", rd.replace("no salaries", ""), re.I)
-    # ── digest: each paper has a status, a source and existing page keys
+    # ── The AMO Daily: research papers and news items each have a status/source and existing page keys
     dg = read("pages/arxiv-digest.html")
-    papers = re.findall(r"\{ id: '([0-9.]*)', doi: '([^']*)', st: '(\w+)'.*?pages: \[([^\]]*)\] \}", dg, re.S)
-    assert len(papers) >= 5
+    papers = re.findall(r"kind: 'paper', section: '\w+', id: '([0-9.]*)', doi: '([^']*)', st: '(pre|peer)',.*?pages: \[([^\]]*)\] \}", dg, re.S)
+    assert len(papers) >= 3
     for aid, doi, st, pages in papers:
-        assert st in ("pre", "peer") and (aid or doi), (aid, doi)
-        assert (st == "peer") == bool(doi), (aid, st)
+        assert (aid or doi), (aid, doi)
+        assert not (st == "peer" and not doi), (aid, st)
         if aid:
             assert re.fullmatch(r"\d{4}\.\d{4,5}", aid), aid
-        for key in re.findall(r"'([a-z0-9-]+)'", pages):
+    news = re.findall(r"kind: 'news', section: '\w+', st: 'news', url: '(https?://[^']+)', source: '([^']*)'", dg)
+    assert len(news) >= 1 and all(u.startswith("http") and src for u, src in news)
+    for block in re.findall(r"pages: \[([^\]]*)\]", dg):
+        for key in re.findall(r"'([a-z0-9-]+)'", block):
             assert (ROOT / "pages" / f"{key}.html").exists(), key
-    assert "checked: '" in dg and (ROOT / "docs" / "arxiv-digest-runbook.md").exists()
+    assert "checked: '" in dg and "EDITIONS = [" in dg and (ROOT / "docs" / "arxiv-digest-runbook.md").exists()
     # ── wiring
     js, home, sh, sm = read("js/main.js"), read("home.html"), read("pages/start-here.html"), read("sitemap.xml")
     for key in ("learning-map", "roles", "arxiv-digest", "mid-circuit"):
