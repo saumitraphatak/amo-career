@@ -540,7 +540,7 @@ function renderNav({ active = '', root = '' } = {}) {
           ${dropdown('Build', NAV.build, 'Build an AMO lab, step by step', 580)}
           ${dropdown('Trap, Image & Cool', NAV.trapImageCool, 'Run your first experiment, step by step', 660)}
           ${dropdown('Quantum Computing', NAV.quantum, 'Turn trapped atoms into a quantum computer', 640)}
-          ${dropdown('Career & Literature', NAV.career, 'Take it into a career', 640)}
+          ${dropdown('Career & Literature', [...NAV.career, { key: 'arxiv-digest', label: 'Keep up with the field', tool: 'The AMO Daily', kind: 'Daily read', icon: '📰', color: '#2c4a63', href: 'pages/arxiv-digest.html' }], 'Take it into a career', 640)}
           <a class="nav-btn" href="${root}pages/teach.html">Teach</a>
           <a class="nav-btn" href="${root}book/">Book</a>
           <a class="nav-btn" href="${root}home.html#about">About</a>
@@ -567,7 +567,7 @@ function renderNav({ active = '', root = '' } = {}) {
         <a class="nav-mobile-link" href="${root}pages/records.html"><span>🏆</span> Records board</a>
         <a class="nav-mobile-link" href="${root}pages/learning-map.html"><span>🗺️</span> Learning map</a>
         <a class="nav-mobile-link" href="${root}pages/roles.html"><span>💼</span> Skills to roles</a>
-        <a class="nav-mobile-link" href="${root}pages/arxiv-digest.html"><span>📰</span> Research digest</a>
+        <a class="nav-mobile-link" href="${root}pages/arxiv-digest.html"><span>📰</span> The AMO Daily</a>
         <a class="nav-mobile-link" href="${root}pages/mid-circuit.html"><span>🔍</span> Mid-circuit measurement &amp; erasure</a>
         <a class="nav-mobile-link" href="${root}pages/slm-hologram.html"><span>🌀</span> SLM Hologram Generator</a>
         <a class="nav-mobile-link" href="${root}pages/optical-bench.html"><span>🔬</span> 2D Optical Bench</a>
