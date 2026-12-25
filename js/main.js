@@ -481,7 +481,7 @@ function renderNav({ active = '', root = '' } = {}) {
   const el = document.getElementById('nav-root');
   if (!el) return;
 
-  const groupIsActive = group => group.some(t => t.key === active);
+  const groupIsActive = (group, extras = []) => [...group, ...extras].some(t => t.key === active);
   const itemHTML = t => `
     <a class="nav-drop-item" href="${root}${t.href}" ${t.key && active === t.key ? 'aria-current="page"' : ''}>
       ${t.step ? `<span class="nav-step-n" style="--step-c:${t.color}">${t.step}</span>` : `<span class="nav-drop-dot" style="background:${t.color || '#38bdf8'}"></span>`}
@@ -500,9 +500,9 @@ function renderNav({ active = '', root = '' } = {}) {
       </span>
     </a>
   `;
-  const dropdown = (label, group, section, minWidth = 520) => `
+  const dropdown = (label, group, section, minWidth = 520, extras = []) => `
     <div class="nav-item" role="none">
-      <button class="nav-btn ${groupIsActive(group) ? 'active' : ''}" role="menuitem" aria-haspopup="true" aria-expanded="false">
+      <button class="nav-btn ${groupIsActive(group, extras) ? 'active' : ''}" role="menuitem" aria-haspopup="true" aria-expanded="false">
         ${label}
         <svg class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M4 6l4 4 4-4"/>
@@ -513,6 +513,10 @@ function renderNav({ active = '', root = '' } = {}) {
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:.05rem .25rem;">
           ${group.map(itemHTML).join('')}
         </div>
+        ${extras.length ? `<div class="nav-drop-section" style="margin-top:.55rem">More in this area</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.05rem .25rem;">
+          ${extras.map(itemHTML).join('')}
+        </div>` : ''}
       </div>
     </div>
   `;
@@ -522,6 +526,27 @@ function renderNav({ active = '', root = '' } = {}) {
       ${group.map(mobileItemHTML).join('')}
     </div>
   `;
+
+  const EXTRAS = {
+    build: [
+      { key: 'apparatus',     label: 'Tour the whole machine in 3D', tool: 'The Apparatus Map',      icon: '🧭', color: '#2c4a63', href: 'pages/apparatus.html' },
+      { key: 'slm-hologram',  label: 'Generate SLM holograms',       tool: 'SLM Hologram Generator', icon: '🌀', color: '#2c4a63', href: 'pages/slm-hologram.html' },
+      { key: 'optical-bench', label: 'Lay out an optical bench',      tool: '2D Optical Bench',       icon: '🔬', color: '#3f5d3f', href: 'pages/optical-bench.html' },
+    ],
+    trapImageCool: [
+      { key: 'follow-one-atom', label: 'Follow one atom through it', tool: 'Follow One Atom', icon: '⚛️', color: '#a13c1c', href: 'pages/follow-one-atom.html' },
+      { key: 'debug-my-lab',    label: 'Debug a misbehaving lab',    tool: 'Debug My Lab',    icon: '🛠️', color: '#a13c1c', href: 'pages/debug-my-lab.html' },
+    ],
+    quantum: [
+      { key: 'mid-circuit', label: 'Measure mid-circuit & erasure', tool: 'Mid-circuit & Erasure', icon: '🔍', color: '#0f6b5f', href: 'pages/mid-circuit.html' },
+    ],
+    career: [
+      { key: 'arxiv-digest', label: 'Keep up with the field',     tool: 'The AMO Daily',   icon: '📰', color: '#2c4a63', href: 'pages/arxiv-digest.html' },
+      { key: 'records',      label: 'See where the field stands', tool: 'Records Board',   icon: '🏆', color: '#7a5a12', href: 'pages/records.html' },
+      { key: 'learning-map', label: 'Find your reading path',     tool: 'Learning Map',    icon: '🗺️', color: '#3d3f8f', href: 'pages/learning-map.html' },
+      { key: 'roles',        label: 'Match skills to roles',      tool: 'Skills to Roles', icon: '💼', color: '#7a3b6b', href: 'pages/roles.html' },
+    ],
+  };
 
   el.innerHTML = `
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -537,10 +562,10 @@ function renderNav({ active = '', root = '' } = {}) {
 
         <div class="nav-links" role="menubar">
           <a class="nav-btn" href="${root}pages/start-here.html">Start Here</a>
-          ${dropdown('Build', NAV.build, 'Build an AMO lab, step by step', 580)}
-          ${dropdown('Trap, Image & Cool', NAV.trapImageCool, 'Run your first experiment, step by step', 660)}
-          ${dropdown('Quantum Computing', NAV.quantum, 'Turn trapped atoms into a quantum computer', 640)}
-          ${dropdown('Career & Literature', [...NAV.career, { key: 'arxiv-digest', label: 'Keep up with the field', tool: 'The AMO Daily', kind: 'Daily read', icon: '📰', color: '#2c4a63', href: 'pages/arxiv-digest.html' }], 'Take it into a career', 640)}
+          ${dropdown('Build', NAV.build, 'Build an AMO lab, step by step', 580, EXTRAS.build)}
+          ${dropdown('Trap, Image & Cool', NAV.trapImageCool, 'Run your first experiment, step by step', 660, EXTRAS.trapImageCool)}
+          ${dropdown('Quantum Computing', NAV.quantum, 'Turn trapped atoms into a quantum computer', 640, EXTRAS.quantum)}
+          ${dropdown('Career & Literature', NAV.career, 'Take it into a career', 640, EXTRAS.career)}
           <a class="nav-btn" href="${root}pages/teach.html">Teach</a>
           <a class="nav-btn" href="${root}book/">Book</a>
           <a class="nav-btn" href="${root}home.html#about">About</a>
