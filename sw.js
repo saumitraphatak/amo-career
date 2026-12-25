@@ -1,11 +1,17 @@
 /* AMO Toolkit — Offline-first Service Worker for PWA support */
-const CACHE_NAME = 'amo-toolkit-v4';   // v4 (2026-12-22): drops anything v3 cached before the Safari redirect fix
+const CACHE_NAME = 'amo-toolkit-v5';   // v5 (2026-12-25): installable phone app; saves every sitemap page on install
 const CORE_ASSETS = [
   './',
   './home.html',
   './404.html',
   './manifest.json',
   './favicon.svg',
+  './app.html',
+  './js/pwa.js',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+  './apple-touch-icon.png',
   './css/styles.css?v=44',
   './js/main.js?v=62',
   // vendored libraries (vendor/README.md): most pages need them, so precache them for offline lab use
@@ -15,12 +21,46 @@ const CORE_ASSETS = [
   './vendor/chart.js/4.4.3/chart.umd.js',
 ];
 
+// Phone app: on install, also save every page in sitemap.xml plus the scripts and stylesheets
+// each page uses, so the whole toolkit opens offline (best effort: a failure never blocks install).
+const ROOT = new URL('./', self.location).href;
+const WARM_SKIP = /\.(pdf|ipynb|zip|mp3|mp4)(\?|#|$)/i;
+async function warmFromSitemap(cache) {
+  try {
+    const res = await fetch('./sitemap.xml', { cache: 'no-cache' });
+    if (res.status !== 200) return;
+    const xml = await res.text();
+    const queue = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
+      .map(m => m[1].trim().replace(/^https:\/\/amotoolkit\.com\//, ROOT))
+      .filter(u => u.startsWith(ROOT) && !WARM_SKIP.test(u));
+    const seen = new Set(CORE_ASSETS.map(u => new URL(u, ROOT).href));
+    const worker = async () => {
+      while (queue.length) {
+        const url = queue.shift();
+        if (seen.has(url)) continue;
+        seen.add(url);
+        let r;
+        try { r = await fetch(url, { cache: 'no-cache' }); } catch (e) { continue; }
+        if (!r || r.status !== 200 || r.redirected || r.type !== 'basic') continue;
+        await cache.put(url, r.clone());
+        if (!(r.headers.get('content-type') || '').includes('text/html')) continue;
+        const html = await r.text();
+        for (const m of html.matchAll(/<(?:script[^>]+src|link[^>]+rel=["']stylesheet["'][^>]*href)=["']([^"']+)["']/gi)) {
+          const sub = new URL(m[1], url).href;
+          if (sub.startsWith(ROOT) && !seen.has(sub) && !WARM_SKIP.test(sub)) queue.push(sub);
+        }
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+  } catch (e) { /* ignore */ }
+}
+
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(CORE_ASSETS))
+      .then(cache => cache.addAll(CORE_ASSETS).then(() => warmFromSitemap(cache)))
       .then(() => self.skipWaiting())
-      .catch(() => {})
+      .catch(() => self.skipWaiting())
   );
 });
 

@@ -1533,7 +1533,28 @@ def test_safari_compat_2026_12_22() -> None:
         assert not re.search(r"\(\?<[=!]", s), "regex lookbehind breaks Safari < 16.4"
     sw = read("sw.js")
     assert "res.redirected && req.mode === 'navigate') ? Response.redirect(res.url, 302)" in sw and "!res.redirected && res.type === 'basic'" in sw
-    assert "(m && !m.redirected ? m : null)" in sw and "amo-toolkit-v4" in sw
+    assert "(m && !m.redirected ? m : null)" in sw
+    assert int(re.search(r"amo-toolkit-v(\d+)", sw).group(1)) >= 4  # v4 dropped pre-fix caches; later bumps are fine
+
+
+def test_phone_app_2026_12_25() -> None:
+    """Installable phone app (2026-12-25): manifest has a maskable icon, the SW precaches the app page and
+    saves every sitemap page (plus its scripts/styles) on install, and app.html is linked from home and the sitemap."""
+    import json
+    m = json.loads(read("manifest.json"))
+    assert any(i.get("purpose") == "maskable" for i in m["icons"])
+    assert m["display"] == "standalone" and m["start_url"] == "/home.html"
+    for i in m["icons"]:
+        assert (ROOT / i["src"].lstrip("/")).exists(), i["src"]
+    sw = read("sw.js")
+    for core in ("'./app.html'", "'./js/pwa.js'", "'./icon-maskable-512.png'"):
+        assert core in sw, core
+    assert "warmFromSitemap(cache)" in sw and "sitemap.xml" in sw
+    app = read("app.html")
+    assert 'rel="manifest" href="/manifest.json"' in app and "data-pwa-install" in app and "data-pwa-ios" in app
+    assert "/js/pwa.js" in app and (ROOT / "js/pwa.js").exists()
+    assert 'href="app.html"' in read("home.html")
+    assert "https://amotoolkit.com/app.html" in read("sitemap.xml")
 
 
 def main() -> None:
@@ -1590,6 +1611,7 @@ def main() -> None:
         test_clarifying_controls_2026_12_06,
         test_new_pages_2026_12_19,
         test_safari_compat_2026_12_22,
+        test_phone_app_2026_12_25,
     ]
     for test in tests:
         test()

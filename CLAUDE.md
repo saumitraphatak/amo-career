@@ -727,3 +727,9 @@ Text in eq: \text{any text}  \rm{roman font}
 - **Syntax and APIs:** no regex lookbehind anywhere (SyntaxError before Safari 16.4; versus.js had one); `CanvasRenderingContext2D.roundRect` has a fallback in main.js (Safari 16+). All scripts parse as ES2020. `test_safari_compat_2026_12_22` checks these.
 - Cross-document view transitions, `rel=expect` render blocking and speculation rules are Chromium-first; Safari 18.2+ supports the transitions and ignores the rest.
 
+
+## Phone app (installable web app)
+
+- The site installs from the browser (no app store): `manifest.json` (now with a maskable icon and shortcuts), `sw.js`, root-level `app.html` (install steps for iPhone/Android, one-tap install where supported) and `js/pwa.js` (install-button logic; also registers the SW, harmless alongside main.js's registration).
+- `sw.js` v5 saves every page in `sitemap.xml` plus each page's scripts/stylesheets on install, so the toolkit works offline. Keep the sitemap complete; bump `CACHE_NAME` when cache-busting versions change, as before.
+- `home.html` footer links to `app.html`.
