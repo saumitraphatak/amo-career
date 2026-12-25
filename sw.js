@@ -7,7 +7,7 @@ const CORE_ASSETS = [
   './manifest.json',
   './favicon.svg',
   './app.html',
-  './js/pwa.js',
+  './js/pwa.js?v=3',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',

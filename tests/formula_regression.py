@@ -1540,14 +1540,17 @@ def test_safari_compat_2026_12_22() -> None:
 def test_phone_app_2026_12_25() -> None:
     """Installable phone app (2026-12-25): manifest has a maskable icon, the SW precaches the app page and
     saves every sitemap page (plus its scripts/styles) on install, and app.html is linked from home and the sitemap."""
-    import json
+    import json, re
     m = json.loads(read("manifest.json"))
     assert any(i.get("purpose") == "maskable" for i in m["icons"])
     assert m["display"] == "standalone" and m["start_url"] == "/home.html"
     for i in m["icons"]:
         assert (ROOT / i["src"].lstrip("/")).exists(), i["src"]
     sw = read("sw.js")
-    for core in ("'./app.html'", "'./js/pwa.js'", "'./icon-maskable-512.png'"):
+    app = read("app.html")
+    pv = re.search(r"pwa\.js\?v=(\d+)", read("home.html")).group(1)
+    assert f"pwa.js?v={pv}" in app and f"'./js/pwa.js?v={pv}'" in sw, "pwa.js version must match on home, app.html and sw.js"
+    for core in ("'./app.html'", "'./icon-maskable-512.png'"):
         assert core in sw, core
     assert "warmFromSitemap(cache)" in sw and "sitemap.xml" in sw
     app = read("app.html")
