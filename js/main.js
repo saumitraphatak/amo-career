@@ -991,7 +991,7 @@ function initGlobalSearch(root = '') {
     if (window.AMO_SECTION_INDEX || sectionsLoading) return;
     sectionsLoading = true;
     const s = document.createElement('script');
-    s.src = `${root}js/search-sections.js?v=3`;
+    s.src = `${root}js/search-sections.js?v=4`;
     s.onload = () => { if (!modal.hidden) render(input.value); };
     document.head.appendChild(s);
   }

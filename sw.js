@@ -1,5 +1,5 @@
 /* AMO Toolkit — Offline-first Service Worker for PWA support */
-const CACHE_NAME = 'amo-toolkit-v5';   // v5 (2026-12-25): installable phone app; saves every sitemap page on install
+const CACHE_NAME = 'amo-toolkit-v6';   // v5 (2026-12-25): installable phone app; saves every sitemap page on install
 const CORE_ASSETS = [
   './',
   './home.html',
@@ -13,7 +13,7 @@ const CORE_ASSETS = [
   './icon-maskable-512.png',
   './apple-touch-icon.png',
   './css/styles.css?v=44',
-  './js/main.js?v=62',
+  './js/main.js?v=63',
   // vendored libraries (vendor/README.md): most pages need them, so precache them for offline lab use
   './vendor/katex/0.16.11/katex.min.css',
   './vendor/katex/0.16.11/katex.min.js',
