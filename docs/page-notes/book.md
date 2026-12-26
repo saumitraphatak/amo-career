@@ -9,3 +9,4 @@
 - 2026-12-06: nightly rebuild from 92ffb99; 456 pages; PDF 15.4 MB.
 - 2026-12-22: nightly rebuild from 78fbaca; 456 pages; PDF 15.4 MB.
 - 2026-12-25: nightly rebuild from 5fd106c; 456 pages; PDF 15.4 MB.
+- 2026-12-26: nightly rebuild from e787077; 456 pages; PDF 15.4 MB.
