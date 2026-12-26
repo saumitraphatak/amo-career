@@ -10,3 +10,4 @@
 - 2026-12-22: nightly rebuild from 78fbaca; 456 pages; PDF 15.4 MB.
 - 2026-12-25: nightly rebuild from 5fd106c; 456 pages; PDF 15.4 MB.
 - 2026-12-26: nightly rebuild from e787077; 456 pages; PDF 15.4 MB.
+- 2026-12-26: rebuild from 1c0cfcc (KaTeX/caption-leak fixes in equation summaries & figure list, plus 5 new chapters: SLM holograms, optical bench, debug-my-lab, mid-circuit & erasure, skills-to-roles); 480 pages; PDF 16.2 MB.
