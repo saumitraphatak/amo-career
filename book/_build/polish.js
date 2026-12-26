@@ -93,10 +93,15 @@ function bookish() {
     if (!num) return;                                                  // the course section has its own tables
     const body = ch.querySelector('.ch-body') || ch, key = ch.dataset.key;
     let f = 0, t = 0;
+    const plainText = el => {
+      const c = el.cloneNode(true);
+      c.querySelectorAll('.katex-mathml').forEach(k => k.remove());
+      return c.textContent.replace(/\u200b/g, '').trim();
+    };
     const heading = el => {                                            // nearest heading above an element, within its chapter
       let x = el;
       for (let k = 0; k < 40 && x && x !== body; k++) {
-        if (x.previousElementSibling) { x = x.previousElementSibling; if (/^H[2-5]$/.test(x.tagName)) return x.textContent.trim(); const hs = x.querySelectorAll ? x.querySelectorAll('h2,h3,h4,h5') : []; if (hs.length) return hs[hs.length - 1].textContent.trim(); }
+        if (x.previousElementSibling) { x = x.previousElementSibling; if (/^H[2-5]$/.test(x.tagName)) return plainText(x); const hs = x.querySelectorAll ? x.querySelectorAll('h2,h3,h4,h5') : []; if (hs.length) return plainText(hs[hs.length - 1]); }
         else x = x.parentElement;
       }
       return '';
@@ -145,7 +150,7 @@ function bookish() {
 function lof() {
   const body = document.getElementById('lof-body'); if (!body) return 0;
   const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const title = (el, num) => { const c = el.cloneNode(true); c.querySelectorAll('.fig-num, .fig-live, .marker').forEach(x => x.remove()); let t = c.textContent.replace(/\s+/g, ' ').trim().replace(/\.$/, ''); if (t.length > 96) t = t.slice(0, 93).replace(/\s\S*$/, '') + '…'; return t || num; };
+  const title = (el, num) => { const c = el.cloneNode(true); c.querySelectorAll('.fig-num, .fig-live, .marker, .katex-mathml').forEach(x => x.remove()); let t = c.textContent.replace(/\u200b/g, '').replace(/\s+/g, ' ').trim().replace(/\.$/, ''); if (t.length > 96) t = t.slice(0, 93).replace(/\s\S*$/, '') + '…'; return t || num; };
   const row = (id, num, t) => `<div class="tc"><span class="n lof-num">${num}</span><a href="#${id}">${esc(t)}</a><span class="dots"></span><span class="pg" data-pg="${id.toLowerCase()}"></span></div>`;
   const figs = [...document.querySelectorAll('figure[id] > figcaption.fig-cap')].map(fc => { const n = fc.querySelector('.fig-num').textContent.replace('Figure ', ''); return row(fc.parentElement.id, n, title(fc, 'Figure ' + n)); });
   const tabs = [...document.querySelectorAll('p.tab-cap')].map(tc => { const t = tc.nextElementSibling && (tc.nextElementSibling.matches('table') ? tc.nextElementSibling : tc.nextElementSibling.querySelector('table')); if (!t || !t.id) return ''; const n = tc.querySelector('.fig-num').textContent.replace('Table ', ''); return row(t.id, n, title(tc, 'Table ' + n)); }).filter(Boolean);

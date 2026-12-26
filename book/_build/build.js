@@ -32,14 +32,31 @@ const weeks = [...teach.matchAll(/<article class="te-week-card"[^>]*id="week-(\d
   .map(m => ({ n: +m[1], title: m[2], a: m[3], b: m[4], demo: m[5], pages: [...m[6].matchAll(/href="([a-z0-9-]+)\.html"/g)].map(x => x[1]) }));
 
 const PARTS = [
-  { id: 'build', n: 'I', title: 'Build a Lab', color: 'var(--c-build)', items: navGroup('build'),
-    lead: 'Twelve steps from an empty room to a working single-atom experiment: choose the atom, plan its lasers, pump down, lock, check polarisation, trap a cloud, wire the control system, build the tweezer array, correct the optics, automate the routine work, add a cavity, and run the lab day to day.' },
-  { id: 'trap', n: 'II', title: 'Trap, Image and Cool', color: 'var(--c-trap)', items: navGroup('trapImageCool'),
-    lead: 'Running a first experiment: cool atoms with light, image the cloud and measure its temperature, see one atom, measure its temperature, cool it to the motional ground state, run a full cycle, and keep the everyday numbers at hand.' },
-  { id: 'qc', n: 'III', title: 'From Atoms to a Quantum Computer', color: 'var(--c-qc)', items: navGroup('quantum'),
-    lead: 'Turning trapped atoms into qubits: how qubits work and lose coherence, how decoupling protects them, how Rydberg blockade entangles them, what limits gate fidelity, how gates are benchmarked, how circuits run on moving atoms, and how processors are linked with photons.' },
-  { id: 'career', n: 'IV', title: 'Into the Field', color: 'var(--c-career)', items: navGroup('career'),
-    lead: 'Reading the literature that built the field, finding a research group, and understanding the companies and platforms you may join. Facts about companies change quickly: every number here carries the date it was checked.' },
+  { id: 'build', n: 'I', title: 'Build a Lab', color: 'var(--c-build)',
+    items: [
+      ...navGroup('build'),
+      { key: 'slm-hologram',  step: 13, label: 'Generate SLM holograms',  tool: 'SLM Hologram Generator', kind: 'Design lab', icon: '🌀' },
+      { key: 'optical-bench', step: 14, label: 'Lay out an optical bench', tool: '2D Optical Bench',      kind: 'Design lab', icon: '🔬' },
+    ],
+    lead: 'Fourteen steps from an empty room to a working single-atom experiment: choose the atom, plan its lasers, pump down, lock, check polarisation, trap a cloud, wire the control system, build the tweezer array, correct the optics, automate the routine work, add a cavity, run the lab day to day, design SLM holograms, and lay out a Gaussian beam path.' },
+  { id: 'trap', n: 'II', title: 'Trap, Image and Cool', color: 'var(--c-trap)',
+    items: [
+      ...navGroup('trapImageCool'),
+      { key: 'debug-my-lab', step: 9, label: 'Debug a misbehaving lab', tool: 'Debug My Lab', kind: 'Troubleshooter', icon: '🛠️' },
+    ],
+    lead: 'Running a first experiment: cool atoms with light, image the cloud and measure its temperature, see one atom, measure its temperature, cool it to the motional ground state, run a full cycle, keep the everyday numbers at hand, and diagnose lab faults systematically.' },
+  { id: 'qc', n: 'III', title: 'From Atoms to a Quantum Computer', color: 'var(--c-qc)',
+    items: [
+      ...navGroup('quantum'),
+      { key: 'mid-circuit', step: 9, label: 'Measure mid-circuit & erasure', tool: 'Mid-circuit & Erasure', kind: 'Deep dive', icon: '🔍' },
+    ],
+    lead: 'Turning trapped atoms into qubits: how qubits work and lose coherence, how decoupling protects them, how Rydberg blockade entangles them, what limits gate fidelity, how gates are benchmarked, how circuits run on moving atoms, how processors are linked with photons, and how mid-circuit measurement and erasure conversion enable fault tolerance.' },
+  { id: 'career', n: 'IV', title: 'Into the Field', color: 'var(--c-career)',
+    items: [
+      ...navGroup('career'),
+      { key: 'roles', step: 8, label: 'Match skills to roles', tool: 'Skills to Roles', kind: 'Career guide', icon: '💼' },
+    ],
+    lead: 'Reading the literature that built the field, finding a research group, understanding the companies and platforms you may join, and mapping experimental AMO skills to career roles. Facts about companies change quickly: every number here carries the date it was checked.' },
 ];
 const allKeys = PARTS.flatMap(p => p.items.map(i => i.key));
 let chapterNo = 0; const chapters = [];
