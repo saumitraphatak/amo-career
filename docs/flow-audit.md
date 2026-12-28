@@ -61,8 +61,32 @@ Legend: [OK] solid flow · [FIX] gap found, fix proposed (awaiting approval) · 
   tab switcher wired in shared main.js; animated canvases resume via IntersectionObserver, Chart.js via
   ResizeObserver on tab-show. NO FIX NEEDED. Optional nit: intro says "fourth tab" but there are 5
   (Summary unmentioned) — trivial, left as-is.
-- [PEND] polarimetry, mot-designer, control-systems, tweezer-designer, zernike,
-  automation, cavity-qed, lab-techniques
+- [DONE] polarimetry — 6 tabs (Basics/Stokes/Methods/Simulator/Reference/Tomography). Default E-field
+  renders on load; Stokes & Simulator init on tab-show; Tomography is static content (no widget); all 6
+  E-field presets complete; Plotly-blocked fallback shim. Clean.
+- [DONE] mot-designer — concept-box (+model-validity caveat) → 01 Calculator → 02 Detuning → 03 Species
+  table → 04 From MOT to Experiment (cascade bridge) → 05 Physics → 06 Refs. ATOMS (5) == dropdown;
+  compute()+updateMotForce() on load. Clean.
+- [DONE] control-systems — prose flow (sequence->voltages, standard layout, 5 signal kinds, timing,
+  pulse shaping, resolution, families, pattern, version control) + 3 widgets (seq timeline, pulse-FFT,
+  resolution calc) all init on load w/ ResizeObserver. Clean.
+- [DONE] tweezer-designer — single trap physics (Airy/Gaussian) -> 02 Calculator -> 03 Array geometry
+  -> 04 Species reference. SPECIES (8) == dropdown; updateCalc() chains chart+array on load; 3D inits.
+  Clean.
+- [DONE] zernike — 5 question-prefaced tabs (Learn/Build&Diagnose/SLM/Recover/Atlas). Full Zernike math;
+  updateSingle on load; gallery lazy-renders on tab open; animated canvases self-heal. Clean.
+- [DONE] automation — 01-07 (what/timescale, power servo, mains FF, beam pointing, relock/calib,
+  workflow, optimiser choice) + 3-4 sims all init on load (run/draw/compute) w/ ResizeObserver. Clean.
+- [DONE] cavity-qed — 01-07 (params, results+3D, rates vs finesse+spectrum, watch-one-photon, regimes,
+  reference, mistakes). ATOM_PRESETS (10)==dropdown + 4 cavity presets; cqedCalc() on load cascades via
+  'cqed:update' to 3D + spectrum + chart; photon sim AMOMotion loop. Clean.
+- [DONE] lab-techniques — "Lab Operations Handbook", problem-first drawer reference. 12 tab buttons all
+  have matching panels (no orphan); gp-chart (Chart.js), fiber & AOM canvases (AMOMotion) init. Clean.
+
+STORY I COMPLETE: 12/12 Build pages deep-audited. 1 fix (laser-planner isotope note, pushed). All
+widget-bearing pages verified for data completeness + on-load init. Site-wide finding: AMOMotion.loop
+(motion.js) uses IntersectionObserver so hidden-tab canvases always redraw on show; Chart.js self-
+resizes; no blank-widget class of bug exists.
 
 ## Story III — Quantum Computing  [PEND]
 learn-quantum, decoherence-lab, dd-playground, rydberg-calculator, fidelity-budget, rb-explorer,
