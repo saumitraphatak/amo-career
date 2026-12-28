@@ -30,3 +30,28 @@ Inaugural edition 2026-12-25 (window 16–25 Dec), all read on their primary pag
 Left out: Infleqtion's 30-logical-qubit result (Sept 24 2026 — too old to headline; cited as context in the NVIDIA item);
 arXiv:2612.41082 (optical memory interconnect) and 2612.34000 (Yb inner-shell clock) — strong candidates but arXiv fetch was
 rate-limited at build time, so not verified; pick them up in a future edition.
+
+## 2026-12-28 — Monday edition (scheduled run)
+
+Window 25–28 Dec 2026 (holiday weekend; arXiv and newsrooms quiet). Also picked up three preprints submitted 24 Dec that the
+launch edition did not use (2612.41082 had been deferred there). Every item read on its arXiv abstract page or the article itself.
+`EDITIONS` now holds 2 editions (under the 30 cap, nothing trimmed). ld+json dateModified → 2026-12-28.
+
+Added:
+- Research — He et al. (B. Zhao, J.-W. Pan), "Continuous loading of 1080 ¹⁷¹Yb tweezer arrays in dual-wavelength magic-angle optical tweezers", https://arxiv.org/abs/2612.40601 (24 Dec; 1080 sites, ~98.4% average filling; abstract gives no fidelity/loss/temperature).
+- Research — Zheng, Yu, Gao, "Logical performance of erasure-aware quantum memories with a native three-qubit Rydberg gate", https://arxiv.org/abs/2612.40682 (24 Dec; theory; thresholds +35–44%, break-even CZZ/CZ fault ratio ~1.5 planar / ~2 cluster; no clear intrinsic advantage).
+- Research — Distante, Gündoğan, "A broadband optical memory interconnect for reconfigurable neutral-atom processors", https://arxiv.org/abs/2612.41082 (24 Dec; proposal; modelled 23.7% → 67.5% collection vs 73.3% memory efficiency at 100 MHz; 1.3 MHz Bell-pair rate, 99.79% conditional fidelity).
+- News — The Quantum Insider, "Where Is Quantum Headed in 2027? We Asked the Experts", https://thequantuminsider.com/2026/12/28/where-is-quantum-headed-in-2027-we-asked-the-experts/ (28 Dec; ~29 contributors; Strouken/Cosylab: 10,000 atoms under continuous control in 2027; Gokhale/Infleqtion: QPU–GPU real-time error feedback).
+
+Promotions (Monday check): none. 2612.38054, 2612.35071 and 2612.26230 each still show only v1 and no journal reference
+(note: the fetch service served stored copies of those abs pages dated 26, 23 and 17 Dec respectively).
+
+Left out:
+- arXiv:2612.34000 (Yb inner-shell clock, deferred from 25 Dec) — arXiv fetch rate-limited three times; still not verified. Try again.
+- arXiv:2612.40307 (site-selective amplitude/phase control for ion and atom arrays, seen in a 25 Dec listing snippet) — abs page rate-limited, title not confirmed.
+- arXiv:2612.40177 (three-qubit gates via Rydberg antiblockade, 24 Dec) — seen only on a summary site; not opened. Theory.
+- Physics World, "Quantum science and technology: highlights of 2026" (28 Dec) — fetch rate-limited twice, not read.
+- The Quantum Insider, Los Alamos "just toys" interview (26 Dec) — general QC opinion, not AMO/neutral-atom; skipped to avoid padding.
+- Atom Computing Toronto photonics R&D office (Quantum Computing Report, 18 Dec) — before the window.
+- QuEra 2:1 qLDPC (April 2026), Infleqtion ProQure (6 Dec) and JPMorganChase (10 Dec), NEC–QuEra MOU (7 Dec) — before the window.
+- Possible records note for the monthly check: 2612.40601 reports a 1080-site continuously loaded ¹⁷¹Yb array at ~98.4% filling (not the largest array overall; the PRL metasurface array traps 11,000 atoms). Not added to records.html.

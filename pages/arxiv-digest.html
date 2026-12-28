@@ -36,7 +36,7 @@
   <meta name="twitter:title" content="The AMO Daily">
   <meta name="twitter:description" content="A morning read on new AMO research and quantum-computing news, in plain words.">
   <meta name="twitter:image" content="https://amotoolkit.com/assets/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"The AMO Daily","description":"A morning newspaper of new AMO research and quantum-computing news with plain-language summaries.","url":"https://amotoolkit.com/pages/arxiv-digest.html","dateModified":"2026-12-25","author":{"@type":"Person","name":"Saumitra Phatak","url":"https://www.curious96.com"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"The AMO Daily","description":"A morning newspaper of new AMO research and quantum-computing news with plain-language summaries.","url":"https://amotoolkit.com/pages/arxiv-digest.html","dateModified":"2026-12-28","author":{"@type":"Person","name":"Saumitra Phatak","url":"https://www.curious96.com"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://amotoolkit.com/home.html"},{"@type":"ListItem","position":2,"name":"Career","item":"https://amotoolkit.com/home.html#tools"},{"@type":"ListItem","position":3,"name":"The AMO Daily","item":"https://amotoolkit.com/pages/arxiv-digest.html"}]}</script>
   <link rel="stylesheet" href="../css/styles.css?v=44">
   <!-- hold first paint until the nav is rendered (smooth page-to-page transitions) -->
@@ -174,6 +174,41 @@
    The daily scheduled task adds an edition at the top and promotes preprints that have been published
    (docs/arxiv-digest-runbook.md). test_arxiv_digest checks the fields, statuses, sources and that every page key exists. */
 var EDITIONS = [
+  {
+    id: '2026-12-28', date: 'Monday, 28 December 2026', checked: '28 Dec 2026',
+    window: '25\u201328 December 2026 (holiday weekend), plus three 24 Dec preprints the launch edition did not cover',
+    lead: 'A quiet holiday weekend on arXiv and in the newsrooms, so a short Monday edition. The common thread is keeping a big atom machine full and honest. A ytterbium team loads more than a thousand tweezers continuously instead of in one shot, a theory paper checks whether a native three-qubit Rydberg gate really buys fewer logical errors (mostly, not by itself), and a proposal links separate atom processors through a broadband atomic-cloud memory. On the industry side, The Quantum Insider\u2019s 2027 forecasts include a call for 10,000 atoms under continuous control next year, which is where today\u2019s loading paper points.',
+    items: [
+      { kind: 'paper', section: 'research', id: '2612.40601', doi: '', st: 'pre', when: 'arXiv, 24 Dec 2026', tags: ['arrays', 'loading'],
+        title: 'Continuous loading of 1080 \u00b9\u2077\u00b9Yb tweezer arrays in dual-wavelength magic-angle optical tweezers',
+        who: 'Y.-G. He et al. (with B. Zhao and J.-W. Pan)',
+        did: 'Large \u00b9\u2077\u00b9Yb arrays are hard to build because the atom is weakly polarizable at the usual tweezer wavelengths and high-power lasers at its magic wavelengths are scarce. The team splits the array across tweezers at two wavelengths, each run at its own magic polarization angle, so one set of imaging and gray-molasses cooling light works for both, and feeds atoms in continuously rather than filling the array in a single batch.',
+        num: '1080 tweezer sites with an average filling fraction of about 98.4% under continuous loading. The abstract gives no imaging-fidelity, loss or temperature figures.',
+        why: 'A Yb machine that runs error correction for a long time has to replace lost atoms without stopping. Continuous loading at the thousand-site scale is that supply line, and the authors say more magic-angle arrays at further wavelengths could push it larger.',
+        pages: ['tweezer-designer', 'rb87-vs-yb171', 'atom-processor'] },
+      { kind: 'paper', section: 'research', id: '2612.40682', doi: '', st: 'pre', when: 'arXiv, 24 Dec 2026', tags: ['error correction', 'erasure', 'gates'],
+        title: 'Logical performance of erasure-aware quantum memories with a native three-qubit Rydberg gate',
+        who: 'J. Zheng, L.-J. Yu, C. Gao',
+        did: 'A theory study of whether swapping pairs of CZ gates for one native three-qubit CZZ Rydberg gate in metastable \u00b9\u2077\u00b9Yb actually lowers logical errors. The authors derive site-resolved erasure-plus-Pauli error models from the gate dynamics, including erasures of several atoms at once and correlated phase errors from the shared pulse, then simulate CSS and XZZX surface codes and a hybrid-fusion cluster-state memory with erasure-aware decoding.',
+        num: 'In simulation, the native circuits raise per-gate fault thresholds by 35\u201344% across the codes studied. At the below-threshold points studied, native and CZ-only circuits break even when a CZZ is about 1.5 times (planar codes) or about 2 times (cluster memory) as faulty as a CZ. Both CZZ pulses studied spend more time in the Rydberg state than two CZ gates, and the authors find no clear built-in logical advantage. All numbers are modelled.',
+        why: 'Fewer gates do not automatically mean fewer logical errors. This gives an experiment with a native multi-qubit gate a concrete error ratio to beat, and shows that the gain, when there is one, comes from dropping noisy extra operations.',
+        pages: ['rydberg-calculator', 'fidelity-budget', 'mid-circuit'] },
+      { kind: 'paper', section: 'research', id: '2612.41082', doi: '', st: 'pre', when: 'arXiv, 24 Dec 2026', tags: ['photonic interfaces', 'networking'],
+        title: 'A broadband optical memory interconnect for reconfigurable neutral-atom processors',
+        who: 'E. Distante, M. G\u00fcndo\u011fan',
+        did: 'A proposal, not an experiment. A Bose\u2013Einstein condensate stores an incoming photon as a ground-state spin wave using Autler\u2013Townes splitting. A mobile \u201ccommunication\u201d atom is then brought to the condensate, and a Rydberg-blockade gate ties its qubit to whether the spin wave holds an excitation, heralding entanglement between communication atoms at distant nodes. The authors find that the Rydberg electron writes a position-dependent phase onto the spin wave, which spoils photon collection at higher condensate density, and propose shaped ac Stark pulses to undo it.',
+        num: 'Modelled for a 100 MHz input bandwidth: with the compensating pulses, the fraction of incident photons collected after the gate rises from 23.7% to 67.5%, close to the memory\u2019s own 73.3% write\u2013read efficiency. With one stationary atom beside each condensate, the model predicts a 1.3 MHz intrinsic Bell-pair rate and 99.79% conditional fidelity on an elementary repeater link. All numbers are modelled, not measured.',
+        why: 'Linking separate atom-array modules with photons is one way past the size limit of a single vacuum cell. A broadband memory that atoms can be moved up to suits the shuttling-based architectures these machines already use.',
+        pages: ['remote-entanglement', 'rydberg-calculator'] },
+      { kind: 'news', section: 'industry', st: 'news', url: 'https://thequantuminsider.com/2026/12/28/where-is-quantum-headed-in-2027-we-asked-the-experts/', source: 'The Quantum Insider', when: '28 Dec 2026', tags: ['field', 'outlook'],
+        title: 'Where is quantum headed in 2027? The Quantum Insider asks the experts',
+        who: 'The Quantum Insider',
+        did: 'The outlet\u2019s yearly round of predictions, from about 29 people at hardware companies (including Alice & Bob and Infleqtion), investors, consultancies and public bodies. Most of it is about post-quantum cryptography, but a few entries are about hardware. Jean Strouken (Cosylab) expects the first announcements of 10,000 atoms under continuous control in 2027 and more photonics firms supplying the many laser beams arrays need. Pranav Gokhale (Infleqtion) expects processors and GPUs to exchange error-check feedback in real time.',
+        num: '',
+        why: 'These are predictions, not results, but they show where the industry thinks atom arrays are heading next: continuous operation at the 10,000-atom scale and tight coupling to classical GPUs.',
+        pages: ['atom-processor', 'control-systems'] }
+    ]
+  },
   {
     id: '2026-12-25', date: 'Thursday, 25 December 2026', checked: '25 Dec 2026',
     window: '16–25 December 2026',
