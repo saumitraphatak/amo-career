@@ -43,12 +43,25 @@ Legend: [OK] solid flow · [FIX] gap found, fix proposed (awaiting approval) · 
   DEEP VERIFIED: SPEC_DATA and CMP_DATA cover the identical 15 isotopes (no orphan in either); explorer
   LIB maps the 9 elements to all 15 and every tile/chip/lens/data-cell is wired to selection; null
   fields (e.g. scattering length unknown for most) render as '—' by design. NO FIX NEEDED.
-- [OK] laser-planner — select species → generated laser stack (wavelengths, sources, power, AOM notes)
-  → delivery diagram → references. Deep check still to do: step through every species (custom chip
-  picker, not a <select>) and confirm each generated stack is complete.
-- [OK] vacuum-systems — why vacuum (collisions, trap-lifetime law) → pressure landscape (interactive)
-  → pumping chain (staged cascade) → (rest). Strong, well-sequenced.
-- [PEND] laser-locking, polarimetry, mot-designer, control-systems, tweezer-designer, zernike,
+- [DONE] laser-planner — 01 Select species (auto-generated picker; on-load placeholder prompt) →
+  02 Required beams table → 03 Block diagram → 04 Nonlinear optics (auto-skipped/renumbered 05 if a
+  species needs none) → 05 Warnings → Expert tip → 06 References. DEEP VERIFIED: all 8 species share
+  identical field set; every beam carries all 6 columns; renderer null-safe (RF/DC, —). FIX APPLIED
+  (56fb5f9): added note under picker — "representative isotope per element; see Atom Library for all
+  15" — closing a cross-page expectation gap (library has 15 isotopes, planner 8 species).
+- [DONE] vacuum-systems — 01 Why Vacuum → 02 Pressure Landscape (slider, full -12..+5 log range, every
+  position has a regime label; 6 readouts) → 03 Pumping Chain → 04 Baking Out → 05 Materials → 06
+  Reading gauges → 07 Checklist → 08 References. DEEP VERIFIED: pressure-explorer REGIMES cover the
+  whole slider range (no unlabeled gap); conductance calculator edge-safe (L<=0 -> bare aperture, no
+  div-by-zero; has regression-test hook window.VACCOND). NO FIX NEEDED.
+- [DONE] laser-locking — intro frames the drift problem + 3 techniques (SAS / beat-note / PDH) + cavity
+  engineering → interactive lock visualiser (free-run vs locked, PID sliders) → 5 tabs: SAS, Beat-Note,
+  PDH, Ultrastable Cavities, Summary. DEEP VERIFIED: all 5 tab panels present & populated; every widget
+  (SAS sim, beat-note, PDH calc, PDH phasor explainer, lock viz) has complete data and an on-load init;
+  tab switcher wired in shared main.js; animated canvases resume via IntersectionObserver, Chart.js via
+  ResizeObserver on tab-show. NO FIX NEEDED. Optional nit: intro says "fourth tab" but there are 5
+  (Summary unmentioned) — trivial, left as-is.
+- [PEND] polarimetry, mot-designer, control-systems, tweezer-designer, zernike,
   automation, cavity-qed, lab-techniques
 
 ## Story III — Quantum Computing  [PEND]
