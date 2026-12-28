@@ -36,9 +36,13 @@ Legend: [OK] solid flow · [FIX] gap found, fix proposed (awaiting approval) · 
 
 ## Story I — Build  (in progress)
 
-- [OK] atom-library — "make a design decision" → periodic-table explorer → per-isotope data sheets →
-  groups/papers. Reference/explorer, coherent. Deep check still to do: confirm all 15 isotopes have
-  complete data-sheet fields (SPEC_DATA / DEEP / LW arrays).
+- [DONE] atom-library — hero (Build 01) → "Species choice workflow" route panel (01 choose · 02 compare
+  · 03 lasers · 04 groups) → Periodic Table Explorer (9 element tiles → all 15 isotopes; lens-colour +
+  compare-two; per-isotope level diagram, data sheet, groups) → All-15 reference table → Visual
+  Comparison charts → Essential Resources. Flow matches the promised workflow exactly, no gap.
+  DEEP VERIFIED: SPEC_DATA and CMP_DATA cover the identical 15 isotopes (no orphan in either); explorer
+  LIB maps the 9 elements to all 15 and every tile/chip/lens/data-cell is wired to selection; null
+  fields (e.g. scattering length unknown for most) render as '—' by design. NO FIX NEEDED.
 - [OK] laser-planner — select species → generated laser stack (wavelengths, sources, power, AOM notes)
   → delivery diagram → references. Deep check still to do: step through every species (custom chip
   picker, not a <select>) and confirm each generated stack is complete.
