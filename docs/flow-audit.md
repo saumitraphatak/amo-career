@@ -141,6 +141,33 @@ STORY IV COMPLETE: 8/8 Career pages deep-audited, all clean, no fixes.
 paper-syllabus, amo-groups, qc-landscape, rb87-vs-yb171, quantinuum-vs-ionq, google-vs-ibm,
 psiquantum-vs-xanadu, roles
 
-## Cross-cutting  [PEND]
-follow-one-atom [DONE: slowing-stage temperature], apparatus, records, learning-map, arxiv-digest,
-debug-my-lab, slm-hologram, optical-bench, start-here, teach
+## Cross-cutting & landing pages  (audited 2026-12-28)
+
+- [DONE] apparatus — 3D exploded apparatus map; every part links to its chapter (all slugs resolve to
+  real pages); AMO3D + rAF animate on load. Clean.
+- [DONE] arxiv-digest (The AMO Daily) — daily multi-source digest; "how this is put together" explainer;
+  renders on load. Clean.
+- [DONE] debug-my-lab — interactive fault-tree; renderAll() on load (padding bug already fixed 24c0860
+  earlier this session). Clean.
+- [DONE] learning-map — references 41 real pages; reading-path navigator built on load. Clean.
+- [DONE] optical-bench — interactive bench; renderElementList/renderInspector/drawBenchCanvas on load.
+  Clean.
+- [DONE] records — platform records board + "how to read a record" + "how entries are chosen"
+  (methodology). Renders on load. Clean.
+- [DONE] slm-hologram — 4 canvases + 3 sliders; renderFocalCanvas/renderTargetCanvas/updateMetricsUI/
+  renderConvergenceChart on load. Clean.
+- [DONE] start-here — guided-entry hub: 4 story reading-paths (numbered sequences) + explore links; all
+  static page links resolve. Clean.
+- [DONE] teach — 14-week course mapping site pages to lectures + problem sets; renders on load. Clean.
+- [DONE] home.html — landing page, 76 internal links all resolve (app.html = root PWA page, exists).
+- [DONE] index.html — redirect to home. app.html — PWA install page, clean.
+
+SITE-WIDE DEAD-LINK CHECK: 0 dead internal links across all 47 pages/ + landing pages.
+
+====================================================================
+AUDIT COMPLETE — all 50 pages deep-audited (47 pages/ + home + index + app).
+Stories II, I, III, IV + cross-cutting + landing all verified.
+TOTAL FIXES NEEDED IN ENTIRE SITE: 1 (laser-planner isotope note, 56fb5f9, pushed).
+Every widget-bearing page verified for data completeness + on-load init; every
+comparison table verified for empty cells; no dead links anywhere.
+====================================================================
