@@ -1197,27 +1197,8 @@ function initShareableCalculatorParams() {
     el.addEventListener('change', updateUrl);
   });
 
-  const target = document.querySelector('.page-hero .container') || document.querySelector('.container');
-  if (target && !document.querySelector('.share-url-card')) {
-    const share = document.createElement('div');
-    share.className = 'share-url-card';
-    share.innerHTML = `
-      <span>Share this calculator state with URL parameters.</span>
-      <button class="mini-action" type="button" data-copy-share-url>Copy current URL</button>
-    `;
-    target.appendChild(share);
-    share.querySelector('button').addEventListener('click', async () => {
-      const next = new URLSearchParams(location.search);
-      controls.forEach(el => {
-        if (el.value !== '' && el.value !== null) next.set(el.id, el.value);
-      });
-      const qs = next.toString();
-      history.replaceState(null, '', `${location.pathname}${qs ? '?' + qs : ''}${location.hash}`);
-      await navigator.clipboard?.writeText(location.href);
-      share.classList.add('copied');
-      setTimeout(() => share.classList.remove('copied'), 1200);
-    });
-  }
+  // The URL above stays in sync with the controls, so the address bar itself is
+  // the shareable link — no separate "copy URL" card is needed.
 }
 
 function initCrossToolHandoff() {
