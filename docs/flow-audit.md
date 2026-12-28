@@ -118,7 +118,26 @@ STORY III COMPLETE: 9/9 Quantum pages deep-audited, all clean, no fixes.
 learn-quantum, decoherence-lab, dd-playground, rydberg-calculator, fidelity-budget, rb-explorer,
 atom-processor, remote-entanglement, mid-circuit
 
-## Story IV — Career & Literature  [PEND]
+## Story IV — Career & Literature  (audited 2026-12-28)
+
+- [DONE] paper-syllabus — 4 career-stage tabs + "all 55" tower view. Exactly 55 paper-cards, numbered
+  01-55 (no gaps/dupes), matching the "55 papers" claim & stat counter; tower (AMO3D.syllabusTower) +
+  search + unread filter init on load. Clean.
+- [DONE] amo-groups — filterable directory. GROUPS = 98 entries, all with globe-ready lat/lon + valid
+  area tag (8 tags == AREA_ORDER); globe + filters + list + starring init on load. Clean.
+- [DONE] qc-landscape — 6 platforms; radar/qubit/fidelity charts (IIFEs) + 27-company globe (SITES=27,
+  6+5+4+4+4+4 across all 6 platforms, matches claim) + 6 deep-dive tabs (match 6 panels). Clean.
+- [DONE] rb87-vs-yb171 — balanced two-species comparison; table 26 rows, 0 empty cells; every section
+  covers both species; Bloch pair (AMOMotion) + 3 charts (IIFEs) init on load. Clean.
+- [DONE] quantinuum-vs-ionq — same archetype; 2 tables/31 rows, 0 empty cells; balanced sections; 3
+  chart IIFEs. Clean.
+- [DONE] google-vs-ibm — same archetype; 1 table/17 rows, 0 empty cells; balanced; 3 chart IIFEs. Clean.
+- [DONE] psiquantum-vs-xanadu — same archetype; 1 table/15 rows, 0 empty cells; balanced; 3 chart IIFEs.
+  Clean.
+- [DONE] roles — skills matrix from js/roles-data.js. 21 SKILLS, 7 roles; all 21 role-referenced skills
+  exist in SKILLS (0 missing, 0 orphaned); srGlance renders all 7 on load. Clean.
+
+STORY IV COMPLETE: 8/8 Career pages deep-audited, all clean, no fixes.
 paper-syllabus, amo-groups, qc-landscape, rb87-vs-yb171, quantinuum-vs-ionq, google-vs-ibm,
 psiquantum-vs-xanadu, roles
 
