@@ -88,7 +88,33 @@ widget-bearing pages verified for data completeness + on-load init. Site-wide fi
 (motion.js) uses IntersectionObserver so hidden-tab canvases always redraw on show; Chart.js self-
 resizes; no blank-widget class of bug exists.
 
-## Story III — Quantum Computing  [PEND]
+## Story III — Quantum Computing  (audited 2026-12-28)
+
+- [DONE] learn-quantum — 16-section short-course (Bloch -> superposition -> Rabi -> gates -> measurement
+  -> optical pumping -> hyperfine -> entanglement -> 2Q gates -> Rydberg -> decoherence -> algorithms ->
+  analog sim -> QEC -> magic states). Widgets in external js/pages/learn-quantum{,-protocols}.js; every
+  one has an on-load init (updateMeas/updateRabi/setGateState/updateRydberg/updateTwoQubit/updateDecohere
+  + AMOMotion loops for Bell/Grover/teleport). Clean.
+- [DONE] decoherence-lab — 01-08 one-mechanism-at-a-time build-up (Bloch -> driving -> T1 -> T2* -> T2 ->
+  measure -> cheat sheet). Single live sim via AMOMotion.loop (5 canvas mounts) + reduced-motion static
+  fallback. Clean.
+- [DONE] dd-playground — Ramsey -> Hahn -> CPMG -> XY-n -> filter functions -> noise spectroscopy. All
+  widgets init on load (Ramsey draw, filter+T2 charts, AMO3D sequence viz). Clean.
+- [DONE] rydberg-calculator — state-then-interaction flow. DATA all 5 species (Rb/Cs/Li/Na/K) match the
+  dropdown; compute() on load; blockade viz + pair chart init. Clean.
+- [DONE] fidelity-budget — error-source sliders -> error chart + waterfall + CZ sim. ATOMS (4) match
+  dropdown; compute() on load; fx sim AMOMotion; error chart at load. Clean.
+- [DONE] rb-explorer — SPAM -> Clifford -> decay model -> RB calc -> IRB -> 2Q -> results.
+  updateRBChart/updateIRBChart/drawFrame all on load. Clean.
+- [DONE] atom-processor — zoned processor circuit sim. build() on load compiles default preset ->
+  render + histogram; noise sliders wired. Clean.
+- [DONE] remote-entanglement — Why -> protocol -> atom-photon -> BSM/HOM -> challenges -> collection ->
+  rate calc -> distillation -> repeater -> landscape. 3 external JS files; all widgets init on load
+  (hero/proto/HOM/BSM/repeater loops + updateRate at load). Clean.
+- [DONE] mid-circuit — crosstalk problem -> readout-zone solutions -> erasure conversion -> rep-code
+  demo. Both SVG widgets (xtDraw/rpDraw) init on load. Clean.
+
+STORY III COMPLETE: 9/9 Quantum pages deep-audited, all clean, no fixes.
 learn-quantum, decoherence-lab, dd-playground, rydberg-calculator, fidelity-budget, rb-explorer,
 atom-processor, remote-entanglement, mid-circuit
 
