@@ -393,7 +393,7 @@
   // per stage: [temperature K | null, speed m/s, speed definition, size m, size definition]
   var S = [
     { name: 'The oven',            T: 400,    v: sv(400),  vd: 'one-axis rms speed',           x: ldb(400),   xd: 'thermal de Broglie wavelength', note: '400 K · 127 °C' },
-    { name: 'Slowing with light',  T: null,   v: 20,       vd: 'speed of the slowed atom',      x: null,       xd: 'not thermal: a slowed beam',     note: '~53,000 photon kicks' },
+    { name: 'Slowing with light',  T: 0.05,   tdef: 'longitudinal spread of the slowed beam · not a gas in equilibrium',   v: 20,       vd: 'speed of the slowed atom',      x: null,       xd: 'not thermal: a slowed beam',     note: '~53,000 photon kicks' },
     { name: 'The MOT',             T: 200e-6, v: sv(200e-6), vd: 'one-axis rms speed',         x: ldb(200e-6), xd: 'thermal de Broglie wavelength', note: 'millions of atoms · mm cloud' },
     { name: 'Sub-Doppler cooling', T: 10e-6,  v: sv(10e-6), vd: 'one-axis rms speed',          x: ldb(10e-6), xd: 'thermal de Broglie wavelength', note: 'polarization-gradient molasses' },
     { name: 'Optical tweezer',     T: 20e-6,  v: sv(20e-6), vd: 'one-axis rms speed',          x: ldb(20e-6), xd: 'thermal de Broglie wavelength', note: 'one atom · ~1 mK deep trap' },
@@ -443,7 +443,7 @@
     document.getElementById('faStageName').textContent = s.name;
     document.getElementById('faSceneNote').textContent = s.note;
     G.forEach(function (g) {
-      var d = gEls[g.key], val = s[g.key], def = g.key === 'T' ? (val == null ? 'a beam, not a gas in equilibrium' : (i >= 6 ? 'effective, from n̄' : 'thermal')) : g.key === 'v' ? s.vd : s.xd;
+      var d = gEls[g.key], val = s[g.key], def = g.key === 'T' ? (s.tdef || (val == null ? 'a beam, not a gas in equilibrium' : (i >= 6 ? 'effective, from n̄' : 'thermal'))) : g.key === 'v' ? s.vd : s.xd;
       var last = val; if (val == null) for (var j = i - 1; j >= 0; j--) if (S[j][g.key] != null) { last = S[j][g.key]; break; }
       d.classList.toggle('na', val == null);
       d.querySelector('.fa-g-val').textContent = fmt(val, g.unit);
