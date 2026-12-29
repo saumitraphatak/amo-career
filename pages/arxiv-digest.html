@@ -36,7 +36,7 @@
   <meta name="twitter:title" content="The AMO Daily">
   <meta name="twitter:description" content="A morning read on new AMO research and quantum-computing news, in plain words.">
   <meta name="twitter:image" content="https://amotoolkit.com/assets/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"The AMO Daily","description":"A morning newspaper of new AMO research and quantum-computing news with plain-language summaries.","url":"https://amotoolkit.com/pages/arxiv-digest.html","dateModified":"2026-12-28","author":{"@type":"Person","name":"Saumitra Phatak","url":"https://www.curious96.com"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"The AMO Daily","description":"A morning newspaper of new AMO research and quantum-computing news with plain-language summaries.","url":"https://amotoolkit.com/pages/arxiv-digest.html","dateModified":"2026-12-29","author":{"@type":"Person","name":"Saumitra Phatak","url":"https://www.curious96.com"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://amotoolkit.com/home.html"},{"@type":"ListItem","position":2,"name":"Career","item":"https://amotoolkit.com/home.html#tools"},{"@type":"ListItem","position":3,"name":"The AMO Daily","item":"https://amotoolkit.com/pages/arxiv-digest.html"}]}</script>
   <link rel="stylesheet" href="../css/styles.css?v=44">
   <!-- hold first paint until the nav is rendered (smooth page-to-page transitions) -->
@@ -174,6 +174,48 @@
    The daily scheduled task adds an edition at the top and promotes preprints that have been published
    (docs/arxiv-digest-runbook.md). test_arxiv_digest checks the fields, statuses, sources and that every page key exists. */
 var EDITIONS = [
+  {
+    id: '2026-12-29', date: 'Tuesday, 29 December 2026', checked: '29 Dec 2026',
+    window: '28–29 December 2026, plus three 21–25 Dec preprints and one 22 Dec announcement not yet covered',
+    lead: 'arXiv is back from the holiday, and today’s edition is about knowing where every atom is, and when it went missing. A Peking University team images a dense ytterbium condensate in a single tweezer in microseconds and finds the atoms scatter fewer photons than they should, which matters for anyone counting atoms fast. A new decoder, picked up by The Quantum Insider this morning, works out when a lost atom disappeared and cuts logical errors sharply in simulation while staying fast enough for real time. A compiler study asks when a dynamic SLM should take over moves from the AOD, and a clock group pins down an unusual inner-shell transition in ¹⁷¹Yb, a candidate probe of new physics. On the industry side, Infleqtion is buying Rydberg Technologies, the Ann Arbor company behind the first Rydberg-atom radio receiver.',
+    items: [
+      { kind: 'paper', section: 'research', id: '2612.45120', doi: '', st: 'pre', when: 'arXiv, 28 Dec 2026', tags: ['imaging', 'readout'],
+        title: 'Photon-scattering suppression in fast multi-atom tweezer imaging',
+        who: 'L. Yu et al. (B. Song group, Peking University)',
+        did: 'Microsecond fluorescence imaging with alkaline-earth and lanthanide atoms is fast enough to count several atoms in one trap directly. The team tests what happens when the trap is crowded: a ¹⁷⁴Yb Bose–Einstein condensate held in a single tweezer of about 1.2 µm waist at 532 nm, imaged with a 3 µs resonant pulse on the 399 nm transition. The atoms scatter fewer photons than independent atoms would, and the authors trace this to collective spontaneous emission together with dipole–dipole interactions.',
+        num: 'About 3,000 atoms at a peak density of 10¹⁶ cm⁻³. The suppression grows with phase-space density and weakens at higher probe intensity. The abstract gives no detection-fidelity figure.',
+        why: 'Fast, number-resolved readout assumes every atom adds its share of light. At high density that fails, so anyone calibrating microsecond imaging of several atoms per site, or of dense ensembles, needs to account for this suppression.',
+        pages: ['imaging-calculator', 'tweezer-designer', 'rb87-vs-yb171'] },
+      { kind: 'paper', section: 'research', id: '2612.40386', doi: '', st: 'pre', when: 'arXiv, 24 Dec 2026', tags: ['error correction', 'decoding', 'atom loss'],
+        title: 'Belief-Matching with Pauli Envelopes for Atom-Loss Decoding on Surface Codes',
+        who: 'P. Liu, S. Y. Cao, Y. Shi, U. A. Acar',
+        did: 'When an atom is lost mid-circuit it is usually only noticed at readout, so the decoder does not know which gates it missed. Because an atom can only be lost once, its possible loss times exclude each other. Earlier decoders either used this exactly, through an NP-hard integer program, or approximated it to stay fast. This theory and simulation paper builds the exclusivity into belief propagation, one constraint per flagged atom, and feeds the resulting probabilities into a single matching step (BMPE).',
+        num: 'In simulation, against the earlier Envelope-Matching decoder under pure loss at code distance d = 13: per-round logical error rate lower by up to 18.7× for rotated surface-code memory and 78.1× for repeated transversal CNOTs. At d = 5 it comes within a factor of two of the exact Envelope-MLE decoder while running roughly 100 times faster. Single-core decoding averages under 0.41 ms per syndrome round for memory up to d = 11 and under 0.79 ms for transversal CNOTs up to d = 9. All numbers are simulated; not yet run on hardware.',
+        why: 'Atom loss is one of the biggest error sources on atom arrays, and a decoder that handles it well but keeps up with a millisecond-scale QEC cycle is what a real-time machine needs. The Quantum Insider covered the paper on 29 Dec.',
+        pages: ['fidelity-budget', 'mid-circuit', 'control-systems'] },
+      { kind: 'paper', section: 'research', id: '2612.41837', doi: '', st: 'pre', when: 'arXiv, 25 Dec 2026', tags: ['transport', 'compilation'],
+        title: 'Joint Compilation of AOD and Dynamic-SLM Transport in Neutral-Atom Arrays',
+        who: 'X. Zhao, Z. Zhang, J. Wang, D. E. Liu',
+        did: 'A crossed AOD moves many atoms at once but must keep rows and columns in order; a dynamic SLM can move atoms freely but every refresh redraws the whole register. The compiler (called Duo) first optimizes the AOD route, then decides which moves to hand to the SLM and whether to run both at the same time. A compilation study with modelled fidelities, not an experiment.',
+        num: 'On 29 benchmark circuits its fast static solver runs 37.9× faster than the NEAT compiler and adds 6.58 basis points of effective fidelity per CZ. At today’s 700 µs SLM frame time, none of the 29 circuits gains from the SLM; at a projected 2 µs frame, the gain is 17.42 basis points (16.44 from serial offload, 0.97 from overlap). All figures depend on the authors’ loss and heating model.',
+        why: 'It puts a number on how fast SLM refresh has to get before hybrid AOD–SLM transport pays off, which is useful when deciding whether to add a fast SLM to a tweezer system.',
+        pages: ['slm-hologram', 'atom-processor', 'control-systems'] },
+      { kind: 'paper', section: 'research', id: '2612.34000', doi: '', st: 'pre', when: 'arXiv, 21 Dec 2026', tags: ['clocks', 'spectroscopy'],
+        title: 'Spectroscopy of an inner-shell clock transition in ytterbium-171 with 27 Hz accuracy',
+        who: 'A. Kawasaki et al.',
+        did: 'Precision spectroscopy of the 431 nm transition in neutral Yb in which an electron from the filled 4f shell is excited, measured on ¹⁷¹Yb atoms held in a one-dimensional optical lattice. The team measures the lattice magic frequency for the F = 3/2, m_F = ±1/2 states and the absolute transition frequency, by comparing against a ⁸⁷Sr optical lattice clock.',
+        num: 'Magic frequency 375 968.53(60) GHz. Absolute frequency of the F = 3/2 level 695 171 054 857 056.9 Hz ± 7.2 Hz (statistical) ± 25.6 Hz (systematic).',
+        why: 'This inner-shell line is very sensitive to a possible change of the fine-structure constant, and it sits in the same atom many tweezer machines already use. A measured magic frequency is the first thing needed to interrogate it in a lattice or tweezers.',
+        pages: ['laser-locking', 'rb87-vs-yb171', 'atom-library'] },
+      { kind: 'news', section: 'industry', st: 'news', url: 'https://www.morningstar.com/news/business-wire/20261222538245/infleqtion-to-acquire-rydberg-technologies-accelerating-the-commercialization-of-quantum-rf-sensing', source: 'Infleqtion (Business Wire)', when: '22 Dec 2026', tags: ['industry', 'sensing', 'acquisition'],
+        title: 'Infleqtion agrees to acquire Rydberg Technologies',
+        who: 'Infleqtion',
+        did: 'Infleqtion has signed a definitive agreement to buy Rydberg Technologies of Ann Arbor, Michigan, founded in 2015 by David Anderson and University of Michigan physicist Georg Raithel, together with its Berlin affiliate Rydberg Photonics, a Ferdinand-Braun-Institut spin-off that makes compact lasers and optical frequency references. Rydberg Technologies built the Rydberg Field Measurement System, which the release calls the first Rydberg-atom RF sensor. Anderson is to lead Infleqtion’s enlarged quantum RF business; Raithel becomes a scientific advisor.',
+        num: '',
+        why: 'Rydberg-atom receivers are one of the first AMO sensing products sold outside the lab. No price was given, and closing is expected in 2027 subject to approvals.',
+        pages: ['rydberg-calculator', 'laser-planner'] }
+    ]
+  },
   {
     id: '2026-12-28', date: 'Monday, 28 December 2026', checked: '28 Dec 2026',
     window: '25\u201328 December 2026 (holiday weekend), plus three 24 Dec preprints the launch edition did not cover',

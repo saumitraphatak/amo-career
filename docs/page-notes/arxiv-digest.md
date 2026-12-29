@@ -55,3 +55,29 @@ Left out:
 - Atom Computing Toronto photonics R&D office (Quantum Computing Report, 18 Dec) — before the window.
 - QuEra 2:1 qLDPC (April 2026), Infleqtion ProQure (6 Dec) and JPMorganChase (10 Dec), NEC–QuEra MOU (7 Dec) — before the window.
 - Possible records note for the monthly check: 2612.40601 reports a 1080-site continuously loaded ¹⁷¹Yb array at ~98.4% filling (not the largest array overall; the PRL metasurface array traps 11,000 atoms). Not added to records.html.
+
+## 2026-12-29 — Tuesday edition (scheduled run)
+
+Window 28–29 Dec 2026 (first arXiv mailing after the holiday, Tue 29 Dec), plus three 21–25 Dec preprints and one 22 Dec
+announcement not yet covered. WebFetch of arxiv.org was rate-limited again, so every arXiv abstract was read in the built-in
+browser on its /abs/ page (and the HTML of 2612.45120 for the species and trap details). `EDITIONS` now holds 3 editions
+(under the 30 cap, nothing trimmed). ld+json dateModified → 2026-12-29. Not a Monday, so no promotion check.
+
+Added:
+- Research — Yu et al. (B. Song, Peking University), "Photon-scattering suppression in fast multi-atom tweezer imaging", https://arxiv.org/abs/2612.45120 (28 Dec; ¹⁷⁴Yb BEC, ~3,000 atoms, peak density 10¹⁶ cm⁻³, ~1.2 µm 532 nm tweezer, 3 µs 399 nm probe; no fidelity figure in abstract).
+- Research — Liu, Cao, Shi, Acar, "Belief-Matching with Pauli Envelopes for Atom-Loss Decoding on Surface Codes", https://arxiv.org/abs/2612.40386 (24 Dec; simulation; up to 18.7× memory / 78.1× transversal CNOT at d=13 pure loss vs Envelope-Matching; within 2× of Envelope-MLE at d=5, ~100× faster; <0.41 ms/round to d=11, <0.79 ms to d=9). Covered by The Quantum Insider 29 Dec (https://thequantuminsider.com/2026/12/29/error-correction-method-cuts-impact-of-atom-loss-in-quantum-computing-simulations/), used as context in `why`/lead rather than as a separate news item. Affiliations (CMU; QuEra/U Michigan) appear only in TQI, not on the abs page, so not put in `who`.
+- Research — Zhao, Zhang, Wang, Liu, "Joint Compilation of AOD and Dynamic-SLM Transport in Neutral-Atom Arrays", https://arxiv.org/abs/2612.41837 (25 Dec; modelled; 37.9× faster than NEAT, +6.58 bp/CZ; no SLM gain at 700 µs frames; +17.42 bp at projected 2 µs).
+- Research — Kawasaki et al., "Spectroscopy of an inner-shell clock transition in ytterbium-171 with 27 Hz accuracy", https://arxiv.org/abs/2612.34000 (21 Dec; deferred twice, now verified; magic 375 968.53(60) GHz; absolute 695 171 054 857 056.9 ± 7.2 stat ± 25.6 syst Hz vs ⁸⁷Sr clock).
+- News — Infleqtion to acquire Rydberg Technologies (+ Rydberg Photonics GmbH), Business Wire 22 Dec 2026 (date confirmed on the finviz copy of the release), https://www.morningstar.com/news/business-wire/20261222538245/infleqtion-to-acquire-rydberg-technologies-accelerating-the-commercialization-of-quantum-rf-sensing (no price; closing expected 2027).
+
+Left out:
+- PRL 137, 263401 "Gate-Based Readout and Cooling of Neutral Atoms" (doi 10.1103/8ncv-2mcx, published 22 Dec) — the APS page showed a "verify you are human" check; left untouched, not read. Strong candidate: try again next run.
+- arXiv:2612.40307 — the 25 Dec snippet title was wrong; the abs page is "Fractal geometries of matter-wave interference in driven atomic collisions" (Cs BEC loss spectroscopy). Not hardware; skipped.
+- arXiv:2612.40177 (three-qubit gates via Rydberg antiblockade, theory, 24 Dec; abs page lists a related DOI 10.1103/fdgq-xtyn) — simulation-only gate proposal; yesterday already had three-qubit-gate theory. Skipped.
+- arXiv:2612.42166 (disorder-operator diagnostics of SPT phases in 2D Rydberg arrays, QMC theory, 25 Dec) — quantum simulation theory, not hardware.
+- arXiv:2612.26882 (Dy light-assisted collisions in tweezers, 16 Dec) — older than this window; possible future pick if a quiet day.
+- Rigetti 108-qubit system accepted by C-DAC (GlobeNewswire, 29 Dec) — superconducting, outside the AMO scope.
+- Qarakal Quantum / QUARC-IL Israeli national QC center, $75M (GlobeNewswire, 29 Dec) — read; Qarakal is superconducting and the release names no atom-based hardware.
+- BizWest 28 Dec on Infleqtion's $18.2M ProQure contract — late coverage of the 6 Dec announcement already left out as before the window.
+- Pasqal Saudi-market article (jawlah.co, 26 Dec) — secondary follow-up of the 17 Dec HUMAIN MoU; not opened.
+- Records: nothing new for the records check today.
