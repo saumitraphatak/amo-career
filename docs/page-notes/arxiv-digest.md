@@ -81,3 +81,31 @@ Left out:
 - BizWest 28 Dec on Infleqtion's $18.2M ProQure contract — late coverage of the 6 Dec announcement already left out as before the window.
 - Pasqal Saudi-market article (jawlah.co, 26 Dec) — secondary follow-up of the 17 Dec HUMAIN MoU; not opened.
 - Records: nothing new for the records check today.
+
+## 2026-12-30 — Wednesday edition (scheduled run)
+
+Window 29–30 Dec 2026 (the Wed 30 Dec arXiv mailing, papers submitted 29 Dec), plus the held-over PRL and one 21 Dec
+announcement not yet covered. WebFetch of arxiv.org was rate-limited after two pages, so the 30 Dec physics.atom-ph and quant-ph
+"new" lists and the abs pages of 2612.45709, 2612.46369, 2612.46929 and 2612.46409 were read in the built-in browser; 2612.46154,
+2612.46451 and 2603.21643 were read on their abs pages via WebFetch. `EDITIONS` now holds 4 editions (under the 30 cap, nothing
+trimmed). ld+json dateModified → 2026-12-30. Not a Monday, so no promotion check.
+
+Added:
+- Research — Cao et al. (A. M. Kaufman), "High-fidelity single-qubit gates for optical qubits", https://arxiv.org/abs/2612.46369 (29 Dec; >100 Sr optical qubits; Clifford F = 0.9999606(14); F = 0.9999509(18) with commercial laser technology).
+- Research — Ma et al., "Independent control and programmable assembly of alkali and alkaline-earth-like atoms in optical tweezer arrays", https://arxiv.org/abs/2612.46154 (29 Dec; ⁸⁷Rb + ¹⁷⁴Yb; >99.9% discrimination per species; Rb–Yb pair effective lifetime 1.37(15) s).
+- Research — Boguslawski, Xin, Barrios, Chapman, "Selective driving of degenerate hyperfine transitions with circularly polarized microwaves", https://arxiv.org/abs/2612.45709 (29 Dec; ⁸⁷Rb BEC; suppression 43.9(7) / 39.1(2), axial ratio 0.40 dB; Λ transfer 99.6(1)%; 1.5 µT bias).
+- Research — Tsai et al. (M. Endres), "Gate-based readout and cooling of neutral atoms", Phys. Rev. Lett., DOI 10.1103/8ncv-2mcx, arXiv:2603.21643. Held over twice; read on the APS accepted-paper page https://journals.aps.org/prl/accepted/10.1103/8ncv-2mcx (accepted 9 Nov 2026) — the APS abstract page still failed to load, so the 22 Dec publication date / 137, 263401 reference (seen only in a search snippet) is NOT used; `when` says "accepted 9 Nov 2026". The abstract has no numbers, so `num` says so. If a later run can open the abstract page, set `when` to the published date.
+- Research — Santini, Erbin, Villaret, Vitale, "Hamiltonian engineering on Rydberg atom arrays with sub-ensemble controls", https://arxiv.org/abs/2612.46451 (29 Dec; theory + exact 4×4 simulation; no headline figures). Affiliations not on the abs page, so not given.
+- News — Pasqal and FPT, seven-year agreement for a 140-qubit Orion Gamma at FPT AI Factory, Vietnam (operational expected 2027; no value given), https://www.globenewswire.com/news-release/2026/12/21/3425033/0/en/pasqal-and-fpt-to-deploy-vietnam-s-first-100-qubit-quantum-computer-and-advance-the-quantum-computing-ecosystem-across-asia.html (21 Dec; earlier editions had not covered it).
+
+Left out:
+- arXiv:2612.46929 (Linke group, DV–CV state transfer on a trapped-ion processor, 29 Dec) — read; trapped-ion, not neutral-atom; a possible pick for a quiet day if ions are wanted.
+- arXiv:2612.46409 (QShell, FPGA shell for QEC decoders, 29 Dec) — read; platform-agnostic decoder infrastructure with no atom-array link in the abstract; skipped to keep the edition AMO-centred.
+- arXiv:2612.46502 (multilevel rate-equation model of a six-beam ⁸⁷Rb MOT, 29 Dec) — title/abstract seen in a search result only; teaching-level MOT modelling, lower priority; not opened.
+- arXiv:2612.47066 (Rb ground-state quantum beats for magnetometry, model) and 2612.45599 (spin-exchange Bloch equations) — vapour-cell/magnetometry theory, outside the hardware scope; not opened.
+- arXiv:2609.10079v2 (loss-correcting FTQC architecture for neutral atoms) — a 29 Dec replacement of a September paper, not new.
+- arXiv:2612.14493 (Infleqtion logical IQP circuits, 30 logical in 80 physical qubits, mid-Dec) — seen only on a group publications page; before the window and the 30-logical-qubit result was already used as context on 25 Dec. Not opened.
+- The Quantum Insider, UC San Diego / California $30M Quantum California package (30 Dec) — read; no atom-based hardware named. IBM–California Quantum FAST grant (29 Dec) — superconducting; not opened.
+- The Quantum Insider, EC €25M QKD-in-space contract (30 Dec) — photonic QKD, outside scope.
+- The Quantum Insider, "Quantum computer errors are down to five in a million" (29 Dec) — general explainer; not opened.
+- Records: 2612.46369 reports single-qubit Clifford fidelity 0.9999606(14) on >100 Sr optical qubits — worth checking against the Records Board's single-qubit / optical-qubit entries in the monthly records check. Not added to records.html.
