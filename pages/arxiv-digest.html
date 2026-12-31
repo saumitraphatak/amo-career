@@ -37,7 +37,7 @@
   <meta name="twitter:title" content="The AMO Daily">
   <meta name="twitter:description" content="A morning read on new AMO research and quantum-computing news, in plain words.">
   <meta name="twitter:image" content="https://amotoolkit.com/assets/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"The AMO Daily","description":"A morning newspaper of new AMO research and quantum-computing news with plain-language summaries.","url":"https://amotoolkit.com/pages/arxiv-digest.html","dateModified":"2026-12-30","author":{"@type":"Person","name":"Saumitra Phatak","url":"https://www.curious96.com"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"The AMO Daily","description":"A morning newspaper of new AMO research and quantum-computing news with plain-language summaries.","url":"https://amotoolkit.com/pages/arxiv-digest.html","dateModified":"2026-12-31","author":{"@type":"Person","name":"Saumitra Phatak","url":"https://www.curious96.com"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://amotoolkit.com/home.html"},{"@type":"ListItem","position":2,"name":"Career","item":"https://amotoolkit.com/home.html#tools"},{"@type":"ListItem","position":3,"name":"The AMO Daily","item":"https://amotoolkit.com/pages/arxiv-digest.html"}]}</script>
   <link rel="stylesheet" href="../css/styles.css?v=44">
   <!-- hold first paint until the nav is rendered (smooth page-to-page transitions) -->
@@ -300,6 +300,41 @@
    The daily scheduled task adds an edition at the top and promotes preprints that have been published
    (docs/arxiv-digest-runbook.md). test_arxiv_digest checks the fields, statuses, sources and that every page key exists. */
 var EDITIONS = [
+  {
+    id: '2026-12-31', date: 'Thursday, 31 December 2026', checked: '31 Dec 2026',
+    window: '30–31 December 2026 (the 31 Dec arXiv mailing, papers submitted 30 Dec), plus a 23 Dec Nature paper that earlier editions had not covered',
+    lead: 'A quiet New Year’s Eve: the holiday arXiv mailing is thin, and no new neutral-atom company news appeared in the window, so today’s edition is short and has no industry section. The lead is a Nature paper from last week that we had not yet covered: polar CaF molecules in a tweezer array are spin-squeezed through their own dipolar exchange, and the squeezing is parked in hyperfine states where it lasts up to 100 ms. Three shorter reads follow. A theory paper shows that a single quench of a Rydberg chain can leave some fragment sizes almost empty, a lab-built microwave source keeps several overlapping tones phase-coherent against a common clock, and a calculation moves the predicted transition frequency of trapped thorium-229 ions more than 400 MHz below where searches are looking.',
+    items: [
+      { kind: 'paper', section: 'research', id: '', doi: '10.1038/s41586-026-11481-9', st: 'peer', when: 'Nature, published 23 Dec 2026', tags: ['molecules', 'sensing', 'entanglement'],
+        title: 'Creating spin-squeezed states of molecules trapped in optical tweezers',
+        who: 'C. M. Holland, C. L. Welsh, Y. Lu, D. Wellnitz, X.-Y. Chen, A. M. Rey, L. W. Cheuk',
+        did: 'Each CaF molecule in a tweezer array stores a spin in two rotational levels, and neighbouring molecules swap these states directly through their dipole–dipole exchange. Combining that exchange with dynamical decoupling, the team makes spin-squeezed states, then uses Floquet engineering to build richer interaction Hamiltonians that also squeeze while letting correlations reach further. Site- and spin-resolved readout is used to sense uniform and spatially varying fields and to show entanglement between halves of the array and EPR steering. Finally, the squeezed state is moved into hyperfine levels that do not interact, for storage. An experiment.',
+        num: 'Up to 2.2(3) dB of metrological gain, or 3.0(3) dB after correcting for measurement errors. After transfer to the non-interacting hyperfine states the metrological enhancement lasts up to 100 ms. The abstract does not give the number of molecules.',
+        why: 'By the authors’ account, entangled molecular states useful for measurement had not been made before, and these are made with tools atom-array labs already use: tweezers, decoupling pulses and site-resolved imaging. Storing the squeezing in quiet hyperfine levels is what a molecular clock or a search for new physics would need.',
+        pages: ['dd-playground', 'tweezer-designer'] },
+      { kind: 'paper', section: 'research', id: '2612.47973', doi: '', st: 'pre', when: 'arXiv, 30 Dec 2026', tags: ['quantum simulation', 'rydberg', 'theory'],
+        title: 'Dark fragment sizes from blockade-organized quantum interference in Rydberg atom arrays',
+        who: 'D.-B. Zhang',
+        did: 'After a quench, a blockaded Rydberg chain breaks into fragments of different lengths, and different ways of splitting and rejoining can reach the same fragment, so their amplitudes interfere. This theory paper shows that at certain times some allowed fragment lengths are strongly suppressed while their neighbours are well populated, predicts those times from a reduced graph of configurations, and shows that imprinting a staggered phase shifts both when the dips happen and how deep they are. Theory and simulation; no experiment.',
+        num: 'No headline figures in the abstract. In simulation, the dip at fragment size four survives finite van der Waals interactions and dynamical noise and stays resolvable with a finite number of shots and calibrated readout-error mitigation.',
+        why: 'Fragment-size statistics come straight out of the site-resolved snapshots every Rydberg-array experiment already takes, so this is a cheap test of many-body interference that an existing machine could try after one quench.',
+        pages: ['rydberg-calculator', 'atom-processor'] },
+      { kind: 'paper', section: 'research', id: '2612.47915', doi: '', st: 'pre', when: 'arXiv, 30 Dec 2026', tags: ['microwave control', 'control', 'electronics'],
+        title: 'Phase-coherent multitone microwave generation for quantum control',
+        who: 'S. Ru, H. Wang, J. Chen, W. Gao',
+        did: 'Driving several spin transitions at once means adding microwave tones whose amplitudes and relative phases must be right where they overlap. The authors build a source that sums independently shaped tones on one output and fixes each tone’s phase to a shared time reference. They show that calibrating each tone alone is enough to predict how the combined pulses come out, trace a phase scatter after program reloads to the ratio of the sequencer and generator clocks and remove it by starting sequences on a generator clock edge, and synchronize two separate controllers. Demonstrated in a Ramsey experiment on nitrogen-vacancy centres in diamond, not on atoms.',
+        num: 'After a pilot correction, single-tone calibrations predicted the complex envelopes of five overlapping pulses with an RMS error of 0.682% and the second phase differences of evenly spaced carrier triplets with an RMS error of 0.342°. Two controllers sharing a frequency reference and trigger kept a stable phase difference at 100 MHz and a subnanosecond mean timing offset over a single delay-compensated pulse train.',
+        why: 'Hyperfine-qubit atom machines face the same problem when they drive several Zeeman or clock transitions together, or split control across more than one box; the reload-phase fix and the two-controller check are directly reusable in a control stack.',
+        pages: ['control-systems', 'mid-circuit'] },
+      { kind: 'paper', section: 'research', id: '2612.48184', doi: '', st: 'pre', when: 'arXiv, 30 Dec 2026', tags: ['clocks', 'nuclear clock', 'theory'],
+        title: 'Positive field shift linking solid-state and trapped-ion ²²⁹Th nuclear clocks',
+        who: 'H. Wang, Z. Pan, R. Zhao',
+        did: 'The thorium-229 nuclear clock transition has been measured precisely in thorium-doped CaF₂ crystals, and ion-trap groups want to use that number to find the line in free thorium ions, which needs the sign and size of the shift the crystal adds. Using relativistic all-electron many-body calculations that include QED effects, the authors find that the crystal pushes the line up, because the fluoride neighbours’ electron tails matter more than core screening of Th⁴⁺. A theory paper; the frequencies below are calculated, not measured.',
+        num: 'Calculated crystal shift +148(20) MHz at the C₃ᵥ site of CaF₂, relative to free Th⁴⁺. Predicted transition frequency for trapped Th⁴⁺: 2 020 407 241(20) MHz; for Th³⁺: 2 020 406 670(100) MHz. Both are more than 400 MHz below the frequencies current experiments are searching at.',
+        why: 'If it holds, ion-trap searches for the free-ion nuclear line should move their scan window; a measured line in trapped ions would then test this kind of crystal-environment calculation directly.',
+        pages: [] }
+    ]
+  },
   {
     id: '2026-12-30', date: 'Wednesday, 30 December 2026', checked: '30 Dec 2026',
     window: '29–30 December 2026 (the 30 Dec arXiv mailing), plus a Phys. Rev. Lett. paper and a 21 Dec announcement held over from earlier editions',

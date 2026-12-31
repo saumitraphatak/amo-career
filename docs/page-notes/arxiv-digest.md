@@ -148,3 +148,31 @@ apostrophe-escaping is correct in the rendered `dgStamp` HTML. `feed-amo-daily.x
 `EDITIONS` literal is byte-for-byte unchanged (`git diff` shows no changed lines inside it). `python3 tests/formula_regression.py`
 passes all 53 tests, including the Safari lookbehind-regex check (no `(?<=` / `(?<!` was introduced) and the EDITIONS/page-link
 integrity checks.
+
+## 2026-12-31 — Thursday edition (scheduled run)
+
+Window 30–31 Dec 2026 (the Thu 31 Dec arXiv mailing, papers submitted 30 Dec — a thin holiday mailing: 6 new atom-ph, 93 new
+quant-ph, 4 new quant-gas), plus one 23 Dec Nature paper no earlier edition had covered. The 31 Dec "new" lists for
+physics.atom-ph, quant-ph, cond-mat.quant-gas and physics.optics and every arXiv abs page used were read in the built-in browser
+(WebFetch of the atom-ph list returned a stale 3 Dec cached copy). The Nature page was read in the built-in browser (WebFetch
+failed). No neutral-atom industry news with a primary source fell in the window, so the edition has no news item and the lead
+says so. `EDITIONS` now holds 5 editions (under the 30 cap, nothing trimmed). ld+json dateModified → 2026-12-31. Feed rebuilt
+(5 editions, 25 items; xmllint OK). Not a Monday, so no promotion check.
+
+Added:
+- Research — Holland, Welsh, Lu, Wellnitz, Chen, Rey, Cheuk, "Creating spin-squeezed states of molecules trapped in optical tweezers", Nature, published 23 Dec 2026, https://doi.org/10.1038/s41586-026-11481-9 (https://www.nature.com/articles/s41586-026-11481-9; CaF; up to 2.2(3) dB metrological gain, 3.0(3) dB with measurement correction; enhancement persists up to 100 ms in hyperfine storage states). Before the window, but not covered by any edition; held over like the 21 Dec Pasqal item. No arXiv id looked up; affiliations not read, so not given.
+- Research — D.-B. Zhang, "Dark Fragment Sizes from Blockade-Organized Quantum Interference in Rydberg Atom Arrays", https://arxiv.org/abs/2612.47973 (30 Dec; theory + simulation; no headline figures).
+- Research — Ru, Wang, Chen, Gao, "Phase-Coherent Multitone Microwave Generation for Quantum Control", https://arxiv.org/abs/2612.47915 (30 Dec; RMS errors 0.682% / 0.342°; two controllers, stable phase at 100 MHz, subnanosecond mean offset; NV-centre demo, not atoms).
+- Research — Wang, Pan, Zhao, "Positive Field Shift Linking Solid-State and Trapped-Ion 229Th Nuclear Clocks", https://arxiv.org/abs/2612.48184 (30 Dec; theory; CaF2 shift +148(20) MHz; Th4+ 2 020 407 241(20) MHz, Th3+ 2 020 406 670(100) MHz; >400 MHz below current search targets). No page key fits (no clock page yet), so `pages: []`.
+
+Left out:
+- arXiv:2612.48668 (Ghosh … Lett, dissipative solitons in a Rb-vapour four-wave-mixing OPO, 30 Dec) — read; already published (APL Photonics 11, 106111 (2026), DOI 10.1063/5.0343035) and vapour-cell nonlinear optics rather than array hardware.
+- arXiv:2612.48410 (Li … Roushan, imaging 2D magnetic fields by reversing scrambling, 49-qubit array) — read; superconducting qubits, outside scope.
+- arXiv:2612.47623 (cycle-level FTQC architecture simulator) — read; platform-agnostic, no atom-array link in the abstract (same reasoning as QShell on 30 Dec).
+- Other 31 Dec atom-ph new entries (strong-field ionization ×2, rainbow scattering, photoelectron interferometry) — titles/abstracts seen on the list; outside the hardware scope.
+- The Quantum Insider, "French National Quantum Update: December 2026" (31 Dec), https://thequantuminsider.com/2026/12/31/french-national-quantum-update-december-2026/ — read; a roundup of items dated 1–21 Dec. Its neutral-atom items (CoPaNA, launched 24 Nov per Pasqal's newsroom; Pasqal–FPT) are old or already covered. It also lists PROQCIMA Phase 2 selections (Alice & Bob, Quandela, Quobly, €36M each, 11–14 Dec) from secondary sources only; not used.
+- Atom Computing $355M Series D at $5.9B (announced 8 Dec; TQI https://thequantuminsider.com/2026/12/08/atom-computing-raises-355-million-series-d-5-9-billion-valuation/) — seen in search results only, not opened; three weeks before the window and before the daily began. A possible catch-up item if Saumitra wants one.
+- Quantum Computing Report news list (read): Rigetti 108-qubit system acceptance at C-DAC (29 Dec, superconducting), Israel sandbox/NIS 250M centre (28–29 Dec), US PQC guidance (30 Dec) — outside the atom/AMO scope.
+- Phys. Rev. Research 8, 043261 (near-deterministic tweezer loading via repulsive barricades, 17 Dec) and 8, 043268 (minimally destructive fast imaging with coherent excitation, 17 Dec), and PRX 16, 041074 (Rydberg-array spectral functions, 10 Dec) — seen in search results only, not opened; before the window. Candidates for a future quiet day if their pages can be read.
+- Tsai et al. PRL (30 Dec edition): the APS abstract page showed a Cloudflare "verify you are human" check in the built-in browser, so it was left untouched and the published date (22 Dec, PRL 137, 263401, seen only in a search snippet) is still NOT used; arXiv:2603.21643 shows no journal ref yet. `when` stays "accepted 9 Nov 2026".
+- Records: nothing today looks like a records-board candidate (the 2.2(3) dB molecular squeezing could be noted under molecules if the board tracks that).
