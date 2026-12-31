@@ -43,83 +43,134 @@
   <style>
     .page-wrap { --page-color:#2c4a63; --page-bg:rgba(44, 74, 99,0.08); --page-border:rgba(44, 74, 99,0.2); }
 
-    /* Atom selector */
-    .atom-selector { display:flex; flex-wrap:wrap; gap:var(--sp-2); margin-bottom:var(--sp-5); }
+    /* ── Atom selector ── */
+    .atom-selector { display:flex; flex-wrap:wrap; gap:var(--sp-2); margin-bottom:var(--sp-4); align-items:center; }
     .atom-btn { padding:8px 18px; border:1px solid var(--border); border-radius:var(--r); background:var(--bg-card); color:var(--text-secondary); font-size:.875rem; font-weight:600; cursor:pointer; transition:all var(--t); }
-    .atom-btn:hover { border-color:rgba(216,17,121,0.4); color:var(--text-primary); }
-    .atom-btn.active { border-color:#d81179; background:rgba(244,114,182,0.12); color:#d81179; }
+    .atom-btn:hover { border-color:rgba(216,17,121,0.45); color:var(--text-primary); }
+    .atom-btn.active { border-color:#d81179; background:rgba(244,114,182,0.12); color:#ad0c63; }
 
-    /* Beam table */
-    .beam-table-wrap { overflow-x:auto; margin-bottom:var(--sp-5); }
-    .beam-table { width:100%; border-collapse:collapse; font-size:.8438rem; }
-    .beam-table thead th { background:rgba(244,114,182,0.06); color:#d81179; font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:10px 14px; border-bottom:1px solid rgba(244,114,182,0.2); text-align:left; }
-    .beam-table tbody td { padding:10px 14px; border-bottom:1px solid var(--border); vertical-align:middle; }
+    /* ── Summary KPI strip ── */
+    .lp-kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:var(--sp-3); margin-bottom:var(--sp-5); }
+    .lp-kpi { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--r-lg); padding:12px 14px; }
+    .lp-kpi-lbl { font-family:var(--font-mono); font-size:.66rem; letter-spacing:.08em; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px; }
+    .lp-kpi-val { font-size:1.05rem; font-weight:700; color:var(--text-primary); line-height:1.25; }
+    .lp-kpi-sub { font-size:.73rem; color:var(--text-muted); margin-top:2px; }
+
+    /* ── Category filter bar ── */
+    .lp-filters { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:var(--sp-3); }
+    .lp-filter-btn { padding:4px 11px; border-radius:999px; border:1px solid var(--border-med); background:transparent; color:var(--text-secondary); font-size:.76rem; font-weight:600; cursor:pointer; transition:all .15s; }
+    .lp-filter-btn:hover { border-color:var(--page-color); color:var(--text-primary); }
+    .lp-filter-btn[aria-pressed="true"] { border-color:var(--page-color); background:rgba(44,74,99,0.14); color:var(--page-color); }
+    .lp-hint { font-size:.75rem; color:var(--text-muted); margin-left:auto; }
+
+    /* ── Beam table & expandable PhD detail drawer ── */
+    .beam-table-wrap { overflow-x:auto; margin-bottom:var(--sp-5); border:1px solid var(--border); border-radius:var(--r-lg); background:var(--bg-card); box-shadow:0 14px 40px rgba(0,0,0,.14); }
+    .beam-table { width:100%; border-collapse:collapse; font-size:.82rem; margin:0; }
+    .beam-table thead th { background:rgba(244,114,182,0.06); color:#ad0c63; font-size:.68rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase; padding:10px 11px; border-bottom:1px solid rgba(244,114,182,0.22); text-align:left; white-space:nowrap; }
+    .beam-table tbody td { padding:9px 11px; border-bottom:1px solid var(--border); vertical-align:middle; }
+    .beam-table tbody tr.lp-row { cursor:pointer; transition:background .12s; }
+    .beam-table tbody tr.lp-row:hover td { background:rgba(244,114,182,0.05); }
+    .beam-table tbody tr.lp-row.is-open td { background:rgba(44,74,99,0.08); border-bottom-color:transparent; }
+    .beam-table tbody tr.lp-detail-row td { background:var(--bg-surface); padding:12px 16px 14px; border-bottom:1px solid var(--border-med); }
     .beam-table tbody tr:last-child td { border-bottom:none; }
-    .beam-table tbody tr:hover td { background:rgba(244,114,182,0.04); }
-    .nm-badge { display:inline-block; padding:3px 10px; border-radius:999px; font-weight:700; font-size:.8125rem; font-family:var(--font-mono); }
-    .source-badge { display:inline-block; padding:2px 8px; border-radius:4px; font-size:.75rem; font-weight:600; }
-    .src-commercial { background:rgba(52,211,153,0.1); color:#1c805b; border:1px solid rgba(52,211,153,0.2); }
-    .src-shg  { background:rgba(251,191,36,0.1); color:#926a03; border:1px solid rgba(251,191,36,0.2); }
-    .src-thg  { background:rgba(248,113,113,0.1); color:#e20b0b; border:1px solid rgba(248,113,113,0.2); }
-    .src-sfg  { background:rgba(192,132,252,0.1); color:#9937fa; border:1px solid rgba(192,132,252,0.2); }
-    .fiber-ok  { color:#1c805b; font-weight:700; }
-    .fiber-no  { color:#e20b0b; font-weight:700; }
+    .lp-row-btn { all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-weight:600; color:var(--text-primary); }
+    .lp-row-btn:focus-visible { outline:2px solid var(--page-color); outline-offset:2px; border-radius:4px; }
+    .lp-caret { font-size:.68rem; color:var(--text-muted); transition:transform .15s; display:inline-block; width:10px; }
+    .lp-row.is-open .lp-caret { transform:rotate(90deg); color:var(--page-color); }
+    .lp-submeta { display:block; font-size:.7rem; color:var(--text-muted); font-family:var(--font-mono); margin-top:2px; font-weight:400; }
+    .lp-detail-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:10px 14px; font-size:.78rem; }
+    .lp-detail-item b { display:block; font-family:var(--font-mono); font-size:.64rem; letter-spacing:.06em; text-transform:uppercase; color:var(--text-muted); margin-bottom:2px; }
+    .lp-detail-item span { color:var(--text-primary); line-height:1.45; }
+    .lp-detail-note { grid-column:1 / -1; border-top:1px dashed var(--border); padding-top:8px; color:var(--text-secondary); line-height:1.55; }
+    .nm-badge { display:inline-block; padding:3px 9px; border-radius:999px; font-weight:700; font-size:.78rem; font-family:var(--font-mono); white-space:nowrap; }
+    .source-badge { display:inline-block; padding:2px 7px; border-radius:4px; font-size:.69rem; font-weight:700; letter-spacing:.02em; }
+    .src-commercial { background:rgba(52,211,153,0.12); color:#1c805b; border:1px solid rgba(52,211,153,0.26); }
+    .src-shg  { background:rgba(251,191,36,0.12); color:#926a03; border:1px solid rgba(251,191,36,0.28); }
+    .src-thg  { background:rgba(248,113,113,0.12); color:#b91c1c; border:1px solid rgba(248,113,113,0.28); }
+    .src-sfg  { background:rgba(192,132,252,0.12); color:#7e22ce; border:1px solid rgba(192,132,252,0.28); }
+    .fiber-ok  { color:#1c805b; font-weight:700; white-space:nowrap; }
+    .fiber-no  { color:#b91c1c; font-weight:700; white-space:nowrap; }
 
-    /* SVG diagram */
-    .diagram-wrap { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--r-lg); padding:var(--sp-4); margin-bottom:var(--sp-5); overflow-x:auto; }
+    /* ── Interactive Power-Loss Budget Calculator ── */
+    .lp-budget { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--r-lg); padding:var(--sp-4) var(--sp-5); margin-bottom:var(--sp-5); box-shadow:0 14px 40px rgba(0,0,0,.14); }
+    .lp-budget-top { display:flex; flex-wrap:wrap; gap:var(--sp-3); align-items:flex-end; margin-bottom:var(--sp-4); }
+    .lp-field { display:flex; flex-direction:column; gap:4px; min-width:160px; flex:1 1 180px; }
+    .lp-field label { font-family:var(--font-mono); font-size:.66rem; letter-spacing:.07em; text-transform:uppercase; color:var(--text-muted); }
+    .lp-field select, .lp-field input[type="number"] { padding:7px 10px; border-radius:var(--r); border:1px solid var(--border-med); background:var(--bg-surface); color:var(--text-primary); font:inherit; font-size:.84rem; }
+    .lp-sliders { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px 18px; margin-bottom:var(--sp-4); }
+    .lp-slider-box { display:flex; flex-direction:column; gap:4px; }
+    .lp-slider-head { display:flex; justify-content:space-between; font-size:.76rem; color:var(--text-secondary); }
+    .lp-slider-head b { font-family:var(--font-mono); color:var(--text-primary); }
+    .lp-slider-box input[type="range"] { width:100%; accent-color:var(--page-color); cursor:pointer; }
+    .lp-budget-out { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:var(--sp-3); padding:12px 14px; border-radius:var(--r); background:var(--bg-surface); border:1px solid var(--border); align-items:center; }
+    .lp-out-val { font-family:var(--font-mono); font-size:1.25rem; font-weight:700; color:var(--text-primary); }
+    .lp-out-lbl { font-family:var(--font-mono); font-size:.65rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text-muted); }
+    .lp-verdict { font-size:.8rem; font-weight:600; padding:6px 10px; border-radius:8px; line-height:1.4; }
+    .lp-verdict.ok { background:rgba(52,211,153,0.12); color:#1c805b; border:1px solid rgba(52,211,153,0.28); }
+    .lp-verdict.warn { background:rgba(251,146,60,0.12); color:#c2410c; border:1px solid rgba(251,146,60,0.3); }
+    .lp-loss-bar { display:flex; height:10px; border-radius:999px; overflow:hidden; margin-top:12px; background:var(--border); }
+    .lp-loss-seg { height:100%; transition:width .2s ease; }
+    .lp-loss-legend { display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:8px; font-size:.72rem; color:var(--text-muted); }
+    .lp-loss-legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+
+    /* ── SVG diagram (crisp white schematic card, wavelength color-coded) ── */
+    .diagram-wrap { background:#ffffff; border:1px solid var(--border-med); border-radius:var(--r-lg); padding:var(--sp-4); margin-bottom:var(--sp-5); overflow-x:auto; box-shadow:0 14px 40px rgba(0,0,0,.14); }
     .diagram-wrap svg { display:block; }
 
-    /* Warnings */
+    /* ── Warnings, NLO, Architecture & Reference Matrix ── */
     .warn-list { list-style:none; padding:0; margin:0; }
-    .warn-item { display:flex; gap:var(--sp-3); padding:var(--sp-3) var(--sp-4); background:rgba(251,146,60,0.06); border:1px solid rgba(251,146,60,0.18); border-radius:var(--r); margin-bottom:var(--sp-2); font-size:.8438rem; color:var(--text-secondary); }
+    .warn-item { display:flex; gap:var(--sp-3); padding:var(--sp-3) var(--sp-4); background:rgba(251,146,60,0.06); border:1px solid rgba(251,146,60,0.2); border-radius:var(--r); margin-bottom:var(--sp-2); font-size:.84rem; color:var(--text-secondary); line-height:1.55; }
     .warn-icon { font-size:1rem; flex-shrink:0; }
+    .nlo-grid, .lp-arch-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(265px,1fr)); gap:var(--sp-3); margin-bottom:var(--sp-5); }
+    .nlo-card, .lp-arch-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--r-lg); padding:var(--sp-4); box-shadow:0 10px 28px rgba(0,0,0,.12); }
+    .nlo-card .lp-card-h, .lp-arch-card .lp-card-h { margin:0 0 6px; font-size:.88rem; font-weight:700; color:var(--text-primary); }
+    .nlo-card p, .lp-arch-card p { margin:0; font-size:.81rem; color:var(--text-secondary); line-height:1.6; }
+    .lp-arch-tag { display:inline-block; font-family:var(--font-mono); font-size:.64rem; letter-spacing:.06em; text-transform:uppercase; padding:2px 6px; border-radius:4px; background:rgba(44,74,99,0.12); color:var(--page-color); margin-bottom:6px; font-weight:700; }
+    .lp-hier { background:var(--bg-card); border:1px solid var(--border); border-left:4px solid var(--page-color); border-radius:var(--r-lg); padding:var(--sp-4) var(--sp-5); margin-bottom:var(--sp-5); font-size:.84rem; color:var(--text-secondary); line-height:1.65; }
+    .lp-hier strong { color:var(--text-primary); }
+    .lp-eng-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:var(--r-lg); background:var(--bg-card); margin-bottom:var(--sp-5); }
+    .lp-eng-table { width:100%; border-collapse:collapse; font-size:.8rem; margin:0; }
+    .lp-eng-table th { background:rgba(44,74,99,0.08); color:var(--text-primary); font-family:var(--font-mono); font-size:.68rem; text-transform:uppercase; letter-spacing:.06em; text-align:left; padding:10px 12px; border-bottom:1px solid var(--border-med); white-space:nowrap; }
+    .lp-eng-table td { padding:10px 12px; border-bottom:1px solid var(--border); vertical-align:top; color:var(--text-secondary); line-height:1.5; }
+    .lp-eng-table tr:last-child td { border-bottom:none; }
+    .lp-eng-table td:first-child { font-weight:700; color:var(--text-primary); white-space:nowrap; }
+    .lp-callout { background:rgba(56,189,248,0.07); border:1px solid rgba(56,189,248,0.22); border-radius:var(--r-lg); padding:var(--sp-4) var(--sp-5); margin-top:var(--sp-5); }
+    .lp-callout-h { font-size:.73rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#0678ab; margin-bottom:6px; }
+    .lp-callout p { margin:0; font-size:.86rem; color:var(--text-secondary); line-height:1.68; }
+    .lp-dyn-h { font-size:1.25rem; font-weight:700; color:var(--text-primary); margin:var(--sp-6) 0 var(--sp-3); display:flex; align-items:baseline; gap:.5rem; }
+    .lp-dyn-h .accent { color:var(--page-color); font-family:var(--font-mono); font-size:.95rem; }
+    .lp-formula { font-family:var(--font-mono); font-size:.76rem; color:var(--text-primary); background:var(--bg-surface); border:1px solid var(--border); border-radius:6px; padding:4px 8px; display:inline-block; margin-top:6px; }
 
-    /* NLO section */
-    .nlo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:var(--sp-3); margin-bottom:var(--sp-5); }
-    .nlo-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--r-lg); padding:var(--sp-4); }
-    .nlo-card h4 { margin:0 0 6px; font-size:.875rem; color:var(--text-primary); }
-    .nlo-card p  { margin:0; font-size:.8125rem; color:var(--text-secondary); line-height:1.6; }
-
-    /* Placeholder */
-    .planner-placeholder { text-align:center; padding:var(--sp-10); color:var(--text-muted); font-size:.9rem; }
+    /* ── Placeholder & Layout ── */
+    .planner-placeholder { text-align:center; padding:var(--sp-10); color:var(--text-muted); font-size:.9rem; border:1px solid var(--border); border-radius:var(--r-lg); background:var(--bg-card); }
     .planner-placeholder span { font-size:3rem; display:block; margin-bottom:var(--sp-3); }
-
-
-    /* Native Toolkit page structure */
     .page-wrap { --route-color: var(--page-color); }
-    .section-block { margin-bottom: var(--sp-12); }
+    .section-block { margin-bottom: var(--sp-10); }
     .section-title .accent { color: var(--page-color); }
     .tool-card-tags { margin-top: var(--sp-5); }
     .planner-shell { margin-top: var(--sp-2); }
-    .beam-table-wrap,
-    .diagram-wrap,
-    .nlo-card,
-    .planner-placeholder { box-shadow: 0 14px 40px rgba(0,0,0,.16); }
-    .beam-table-wrap {
-      border: 1px solid var(--border);
-      border-radius: var(--r-lg);
-      background: var(--bg-card);
-      overflow-x: auto;
-    }
-    .beam-table-wrap .beam-table { margin: 0; }
-    .atom-selector { align-items: center; }
-    .reference-block {
-      border-top: 1px solid var(--border);
-      padding-top: var(--sp-6);
-      margin-top: var(--sp-8);
+    .reference-block { border-top: 1px solid var(--border); padding-top: var(--sp-6); margin-top: var(--sp-8); }
+
+    @media (max-width: 640px) {
+      .lp-hint { margin-left:0; width:100%; }
     }
 
-    /* dark-ink overrides (generated): light-theme accent text lifted to >= 4.5:1 on dark cards */
+    /* dark-ink overrides: light-theme accent text lifted to >= 4.5:1 on dark cards */
     @media screen {
       [data-theme="dark"] .page-wrap { --page-color: #8fbde0; }
-      [data-theme="dark"] .atom-btn.active { color: #f14aa1; }
-      [data-theme="dark"] .beam-table thead th { color: #f14aa1; }
+      [data-theme="dark"] .atom-btn.active { color: #f472b6; }
+      [data-theme="dark"] .beam-table thead th { color: #f472b6; }
+      [data-theme="dark"] .lp-filter-btn[aria-pressed="true"] { background: rgba(143,189,224,0.16); color: #8fbde0; border-color: #8fbde0; }
       [data-theme="dark"] .src-commercial { color: #34d399; }
       [data-theme="dark"] .src-shg { color: #fbbf24; }
       [data-theme="dark"] .src-thg { color: #f87171; }
       [data-theme="dark"] .src-sfg { color: #c4b5fd; }
       [data-theme="dark"] .fiber-ok { color: #34d399; }
       [data-theme="dark"] .fiber-no { color: #f87171; }
+      [data-theme="dark"] .lp-verdict.ok { color: #34d399; }
+      [data-theme="dark"] .lp-verdict.warn { color: #fb923c; }
+      [data-theme="dark"] .lp-callout-h { color: #38bdf8; }
+      [data-theme="dark"] .lp-arch-tag { background: rgba(143,189,224,0.14); color: #8fbde0; }
     }
   </style>
 </head>
@@ -242,8 +293,88 @@
       </div>
     </section>
 
+    <section class="section-block" aria-labelledby="eng-rules-title">
+      <h2 class="section-title" id="eng-rules-title"><span class="accent">07</span> Optical Chain &amp; Lab Architecture Rules</h2>
+      <div class="lp-arch-grid">
+        <div class="lp-arch-card">
+          <span class="lp-arch-tag">Modulation &amp; Switching</span>
+          <div class="lp-card-h">AOM Rise Time &amp; Extinction</div>
+          <p>For a focused Gaussian waist <em>d</em> (1/e²) in an AOM crystal with acoustic velocity <em>v</em><sub>a</sub> (≈4.2 mm/μs in TeO₂, ≈5.96 mm/μs in SiO₂), switching time scales with beam diameter. Use double-pass AOMs to cancel beam-pointing walk during frequency sweeps, and pair AOMs (~30–40 dB single-pass) with a mechanical shutter (1–5 ms) whenever residual resonant light would heat atoms during dark holds.</p>
+          <span class="lp-formula">t_r ≈ 0.65 d / v_a &nbsp;·&nbsp; η_2× ≈ 55–68%</span>
+        </div>
+        <div class="lp-arch-card">
+          <span class="lp-arch-tag">Isolation &amp; Polarization</span>
+          <div class="lp-card-h">Optical Feedback &amp; Drift</div>
+          <p>External-cavity diode lasers (ECDLs) require ≥35–40 dB Faraday isolation; tapered amplifiers (TAs) and narrow-line cavity/Rydberg lasers benefit from ≥60 dB (dual-stage). Fiber-coupled beams drift in polarization under thermal/stress cycles — always place a clean-up PBS or Glan-Thompson polarizer <em>after</em> the fiber output, followed by a λ/2 (+ λ/4) plate, and stabilize intensity downstream of that polarizer.</p>
+          <span class="lp-formula">ECDL: ≥35 dB &nbsp;·&nbsp; TA / ULE: ≥60 dB</span>
+        </div>
+        <div class="lp-arch-card">
+          <span class="lp-arch-tag">Fiber Delivery</span>
+          <div class="lp-card-h">PM Fiber, SBS &amp; FNC</div>
+          <p>Use PM fiber with FC/APC angled connectors to suppress back-reflection etalons. At high IR power in long fibers, Stimulated Brillouin Scattering (SBS) caps narrow-linewidth transmission (rule of thumb: keep &lt;1 W per 5 m on single-mode PM1064, or use large-mode-area / photonic-crystal fiber). For sub-kHz clock and two-photon Rydberg paths, actively cancel fiber phase noise with a retro-reflected AOM heterodyne beat (FNC).</p>
+          <span class="lp-formula">η_couple ≈ 60–75% (typical lab)</span>
+        </div>
+        <div class="lp-arch-card">
+          <span class="lp-arch-tag">Locking Hierarchy</span>
+          <div class="lp-card-h">Master Reference vs. Derived Beams</div>
+          <p>Minimize independent locks: anchor one master laser per atomic manifold to an atomic vapor cell (SAS / MTS / DAVLL) or a high-finesse ULE cavity (PDH), then derive secondary frequencies via AOM shifts, fiber/free-space EOM sidebands, or optical phase-locked beat notes (OPLL). Share cooling lasers for imaging and lower Rydberg legs when detuning and power budgets allow, keeping dedicated beams only for distinct linewidth or extinction demands.</p>
+          <span class="lp-formula">1 master → EOM / AOM / OPLL fanout</span>
+        </div>
+      </div>
+
+      <h2 class="section-title" style="margin-top:var(--sp-6)"><span class="accent">08</span> Wavelength-Band Optics, Fiber &amp; Safety Matrix</h2>
+      <div class="lp-eng-wrap">
+        <table class="lp-eng-table">
+          <thead>
+            <tr>
+              <th scope="col">Band</th>
+              <th scope="col">Typical Species Lines</th>
+              <th scope="col">Substrate &amp; AR Coating</th>
+              <th scope="col">PM Fiber &amp; Limits</th>
+              <th scope="col">AOM / Isolator Crystal</th>
+              <th scope="col">Lab Safety &amp; Handling</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>UV (300–405 nm)</td>
+              <td>¹⁷¹Yb 302, 399 nm</td>
+              <td>UV fused silica (JGS1); BBAR 290–420 nm or dielectric HR. Avoid N-BK7 (absorption &amp; thermal lensing).</td>
+              <td>Free-space strongly preferred below 350 nm. Solarization / photodarkening degrades silica fibers rapidly; use H₂-loaded solarization-resistant fiber only for low-power diagnostic pickoffs.</td>
+              <td>Fused silica (SiO₂) or crystal quartz AOM; UV TGG or custom isolator (higher loss).</td>
+              <td>Class 3B/4 invisible hazard at 302 nm — skin/cornea burn risk. Fully enclose beam paths, use UV-certified OD 5+ goggles, and check viewing cards for fluorescence before aligning.</td>
+            </tr>
+            <tr>
+              <td>Blue / Green (420–590 nm)</td>
+              <td>⁸⁷Rb 420/480, ¹³³Cs 510, ⁸⁸Sr 461, ¹⁷¹Yb 556/578, ²³Na 589, ¹⁶⁴Dy 421 nm</td>
+              <td>UV fused silica or N-BK7; BBAR 400–700 nm. Do <em>not</em> reuse NIR 780/852 nm optics (high reflection loss).</td>
+              <td>PM405-XP / PM460-HP / PM630-HP; moderate photodarkening below 460 nm at high intensity (&gt;50 mW in core). Keep end-faces spotless; FC/APC mandatory.</td>
+              <td>Crystal quartz or TeO₂ AOM (check damage threshold at 420–480 nm); TGG isolator.</td>
+              <td>High visible retinal sensitivity (especially 510–589 nm). Standard NIR eyewear does <em>not</em> block blue/green — match OD ratings specifically to each wavelength in use.</td>
+            </tr>
+            <tr>
+              <td>Red / NIR (620–895 nm)</td>
+              <td>¹⁶⁴Dy 626, ⁶Li 671, ⁸⁸Sr 679/689/698/707/813, ¹⁷¹Yb 649/759/770, ⁴⁰K 767/770, ⁸⁷Rb 780/795/852, ¹³³Cs 852/894 nm</td>
+              <td>N-BK7 (or fused silica for high-power/tweezer paths to suppress thermal lensing); BBAR 650–1050 nm.</td>
+              <td>PM630-HP (620–780 nm), PM780-HP (760–895 nm). High coupling stability; watch thermal drift on FC/APC ferrules above ~200–300 mW.</td>
+              <td>TeO₂ AOM (high diffraction efficiency, ~75–85% single-pass); TGG isolator (low loss, 35–40 dB/stage).</td>
+              <td>780–895 nm is dim or invisible to the eye — never trust brightness as power. Use IR viewer cards / cameras and wear OD 5+ NIR goggles during alignment.</td>
+            </tr>
+            <tr>
+              <td>IR (960–1064 nm)</td>
+              <td>⁸⁷Rb 1013, ODT/FORT 1064 nm, SHG pumps (922/960/1020/1112/1156 nm)</td>
+              <td>Fused silica strongly preferred for multi-watt tweezers/ODTs to minimize thermal focal shift; V-coat or BBAR 950–1100 nm.</td>
+              <td>PM980-XP / PM1064-XP; multi-watt delivery uses LMA/PCF fiber with end-caps to prevent facet burning and suppress SBS for narrow-linewidth beams.</td>
+              <td>Fused silica or TeO₂ AOM (higher power handling in SiO₂; verify RF thermal lensing); high-power TGG isolator.</td>
+              <td>Invisible multi-watt hazard: stray reflections from uncoated windows or screw heads can cause instant retinal damage. Use beam dumps (anodized/water-cooled) on every zero-order and pickoff arm.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="reference-block">
-      <h2 class="section-title"><span class="accent">06</span> References &amp; Further Reading</h2>
+      <h2 class="section-title"><span class="accent">09</span> References &amp; Further Reading</h2>
       <div class="read-links">
         <a class="read-link" href="https://doi.org/10.1063/1.1142305" target="_blank" rel="noopener">Wieman &amp; Hollberg (1991), <em>RSI 62</em> 1 — using diode lasers in atomic physics; laser line selection and AOM schemes</a>
         <a class="read-link" href="https://steck.us/alkalidata/" target="_blank" rel="noopener">Steck alkali data sheets — D1/D2 wavelengths, linewidths, I_sat for all alkali species</a>
@@ -295,367 +426,661 @@
 
 
 <script>
-/* ─────────────────────────────────────────────────────
-   LASER SYSTEM DATA
-   power_mW: typical lab budget (not absolute minimum)
-   fiber: true = fiber-deliverable; false = free-space preferred
-   shg / sfg: source wavelength → output wavelength
-   ───────────────────────────────────────────────────── */
-const LASER_DB = {
+(function () {
+  'use strict';
 
-  'Rb-87': {
-    label: '⁸⁷Rb', color: '#38bdf8',
-    desc: 'The workhorse of AMO. All cooling lasers are commercially available; Rydberg systems are platform-specific (generic 780+480 nm, Harvard/QuEra-style 420+1013 nm).',
-    beams: [
-      { label:'Cooling (D2)',       nm:780,  source:'ECDL / DL pro',   sourceType:'commercial', power:150, fiber:true,  aom:'2× AOM (MOT + imaging freq)',  use:'MOT cooling, absorption + fluorescence imaging' },
-      { label:'Repumper (D2)',      nm:780,  source:'EOM sideband on cooling laser', sourceType:'commercial', power:10, fiber:true, aom:'—', use:'Recycles F=1 population during MOT, imaging' },
-      { label:'D1 gray molasses',   nm:795,  source:'ECDL',            sourceType:'commercial', power:30,  fiber:true,  aom:'AOM',                          use:'Sub-Doppler gray molasses after MOT (<10 μK)' },
-      { label:'Optical trap / tweezers', nm:852,  source:'Ti:Saph or DFB fiber', sourceType:'commercial', power:2000, fiber:true, aom:'AOM (intensity servo)',   use:'Example Rb tweezer wavelength; 852 nm used in Harvard/QuEra-style arrays' },
-      { label:'Rydberg lower (generic)', nm:780, source:'Shared with cooling', sourceType:'commercial', power:50, fiber:false, aom:'AOM (pulsed)', use:'Generic two-photon route: lower leg (5S→5P)' },
-      { label:'Rydberg upper (generic)', nm:480, source:'SHG from 960 nm ECDL', sourceType:'shg', power:200, fiber:false, aom:'AOM + fast switch', use:'Generic two-photon route: upper leg (5P→nS/nD)' },
-      { label:'Rydberg lower (Harvard/QuEra)', nm:420, source:'SHG from ~840 nm', sourceType:'shg', power:100, fiber:false, aom:'AOM / fast switch', use:'Evered-style lower leg: 5S→6P' },
-      { label:'Rydberg upper (Harvard/QuEra)', nm:1013, source:'ECDL / fiber amplifier', sourceType:'commercial', power:1000, fiber:true, aom:'AOM / EOM', use:'Evered-style upper leg: 6P→nS' },
-    ],
-    nlo: [
-      { title:'SHG: 960 nm → 480 nm', body:'For the common 5P-mediated Rb Rydberg route, 480 nm light is generated by doubling a 960 nm ECDL/fiber source in PPKTP, LBO, or BBO, often in a resonant enhancement cavity. Do not confuse this with the Harvard/QuEra 420+1013 nm gate route.' },
-      { title:'SHG: ~840 nm → 420 nm', body:'For Harvard/QuEra-style Rb gates through the 6P manifold, the lower Rydberg leg is near 420 nm and is typically generated by frequency doubling near-840 nm light. The companion upper leg is near 1013 nm and is infrared, not UV.' },
-    ],
-    warnings: [
-      'Do not assume one universal Rb Rydberg laser stack: Harvard/QuEra high-fidelity gates use 420+1013 nm via 6P, while many generic Rb lab designs use 780+480 nm via 5P.',
-      '480 nm optics: use UV-compatible AR coatings (BBAR 400–700 nm). Standard 780 nm coatings reflect 50% at 480 nm.',
-      'Rydberg blue beam should be free-space — fiber-coupling at >50 mW/μm² risks fiber damage and stimulated scattering.',
-      'D2 repumper via EOM sideband: EOM modulation depth must be calibrated; sidebands also create unwanted frequency components that perturb the MOT if not carefully accounted for.',
-      'ODT wavelength: 852 nm is red-detuned from D2 (780 nm) but far-detuned enough for reasonable trap lifetime. Avoid 795 nm ODT — near D1 resonance causes excess scattering.',
-    ],
-    tips: 'Start with the 780 nm system and MOT before buying any Rydberg stack. For a Harvard/QuEra-style gate, budget for 420 nm generation and a high-power/stable 1013 nm beam; for a generic 5P-mediated route, budget for the 480 nm system. Most Rb groups share the repumper via EOM sideband rather than a second laser to reduce optical table complexity.',
-  },
+  /* ─────────────────────────────────────────────────────────────────────
+     PhD-level AMO Laser System Database
+     power: typical source/table laser budget in mW (not bare minimum at atoms)
+     fiber: true = PM fiber-deliverable; false = free-space strongly preferred
+     cat:   'cool' | 'trap' | 'quantum' | 'img'
+     ───────────────────────────────────────────────────────────────────── */
+  var LASER_DB = {
+    'Rb-87': {
+      label: '⁸⁷Rb', color: '#38bdf8',
+      desc: 'The workhorse of AMO. All cooling lasers are commercially available; Rydberg systems are platform-specific (generic 780+480 nm via 5P, Harvard/QuEra-style 420+1013 nm via 6P).',
+      lockArch: '<strong>Master:</strong> 780 nm D2 ECDL locked to a Rb vapor cell via SAS/MTS (F=2 → F′=2/3 crossover). <strong>Derived:</strong> Repumper via fiber/free-space EOM at 6.57 GHz (or second offset-locked ECDL); imaging &amp; MOT frequencies via double-pass AOMs. <strong>Optional sub-Doppler / gate legs:</strong> 795 nm D1 locked to Rb D1 SAS; 420+1013 nm (or 480 nm) frequency-stabilized to a high-finesse ULE cavity (PDH) with fiber noise cancellation.',
+      beams: [
+        { label:'Cooling (D2)', nm:780, cat:'cool', source:'ECDL / DL pro (+ TA optional)', sourceType:'commercial', power:150, fiber:true, aom:'2× AOM (MOT + img)', use:'MOT cooling, absorption + fluorescence imaging',
+          transition:'5S₁/₂ (F=2) → 5P₃/₂ (F′=3)', gamma:'2π × 6.07 MHz', lw:'<100 kHz', lock:'SAS / MTS on ⁸⁷Rb cell', fiberType:'PM780-HP (FC/APC)', iso:'≥40 dB', ext:'AOM + mech. shutter', rin:'<0.5% RMS (MOT)', detuning:'−2Γ to −3Γ (MOT); 0Γ (img)',
+          notes:'Most labs split ~10 mW for SAS lock, ~20 mW for imaging/optical pumping, and ~60–100 mW into 6 MOT beams (via 1×6 fiber splitter or retro-reflected 3-beam geometry).' },
+        { label:'Repumper (D2)', nm:780, cat:'cool', source:'EOM sideband (6.57 GHz) or 2nd ECDL', sourceType:'commercial', power:10, fiber:true, aom:'RF switch / EOM', use:'Recycles F=1 population during MOT & imaging',
+          transition:'5S₁/₂ (F=1) → 5P₃/₂ (F′=2)', gamma:'2π × 6.07 MHz', lw:'<200 kHz', lock:'Derived via EOM or OPLL', fiberType:'Shared PM780-HP', iso:'Shared', ext:'RF switch on EOM', rin:'<1% RMS', detuning:'0Γ (on resonance)',
+          notes:'EOM sideband saves a laser but puts mirror sidebands on the MOT beams; calibrate modulation index β so carrier remains dominant and unused sidebands do not perturb gray molasses or imaging.' },
+        { label:'D1 gray molasses', nm:795, cat:'cool', source:'ECDL', sourceType:'commercial', power:30, fiber:true, aom:'AOM + 6.83 GHz EOM', use:'Sub-Doppler Λ-enhanced gray molasses (<10 μK)',
+          transition:'5S₁/₂ (F=1,2) → 5P₁/₂ (F′=2)', gamma:'2π × 5.75 MHz', lw:'<100 kHz', lock:'Rb D1 SAS', fiberType:'PM780-HP (FC/APC)', iso:'≥40 dB', ext:'AOM + shutter', rin:'<0.5% RMS', detuning:'+3Γ to +6Γ (blue)',
+          notes:'Blue-detuned Λ-enhanced gray molasses requires phase-coherent cooling + repump frequencies separated by 6.8347 GHz (ground hyperfine splitting) to maintain the dark state.' },
+        { label:'Optical trap / tweezers', nm:852, cat:'trap', source:'Ti:Saph, DFB + TA, or fiber laser', sourceType:'commercial', power:2000, fiber:true, aom:'AOM (intensity servo)', use:'Example Rb tweezer wavelength (Harvard/QuEra-style arrays)',
+          transition:'Far-off-resonant (red of D2/D1)', gamma:'Scattering ≪ 1 s⁻¹', lw:'<10 MHz (free-run OK)', lock:'Wavemeter / free-running', fiberType:'PM780-HP / PM850', iso:'≥35 dB', ext:'AOM (intensity ramp)', rin:'<0.05% RMS (low-freq)', detuning:'Δ ≈ −72 nm from D2',
+          notes:'852 nm is red-detuned from D2 (780 nm) and D1 (795 nm) with modest scattering. Avoid 795 nm traps due to D1 resonance heating. Intensity servo bandwidth ~10–100 kHz suppresses parametric heating at 2ω_trap.' },
+        { label:'Rydberg lower (generic 5P)', nm:780, cat:'quantum', source:'Shared with cooling or dedicated ECDL', sourceType:'commercial', power:50, fiber:false, aom:'AOM (fast pulse)', use:'Generic two-photon route: lower leg (5S→5P)',
+          transition:'5S₁/₂ → 5P₃/₂', gamma:'2π × 6.07 MHz', lw:'<10 kHz (ULE lock)', lock:'PDH to ULE cavity (typ.)', fiberType:'Free-space or FNC PM780', iso:'≥60 dB', ext:'Fast AOM (>60 dB)', rin:'<0.2% RMS', detuning:'Δ/2π ≈ +0.5 to +2 GHz',
+          notes:'Free-space preferred for clean Gaussian wavefront and minimal phase drift. Large intermediate detuning Δ reduces 5P scattering at the cost of requiring higher two-photon Rabi power.' },
+        { label:'Rydberg upper (generic 5P)', nm:480, cat:'quantum', source:'SHG from 960 nm ECDL+TA', sourceType:'shg', power:200, fiber:false, aom:'AOM + fast switch', use:'Generic two-photon route: upper leg (5P→nS/nD)',
+          transition:'5P₃/₂ → nS / nD (n ≈ 50–80)', gamma:'kHz-scale Rydberg width', lw:'<10 kHz (PDH ULE)', lock:'960 nm PDH to ULE cavity', fiberType:'Free-space (clean mode)', iso:'≥60 dB (on 960 nm)', ext:'Fast AOM (t_r < 50 ns)', rin:'<0.2% RMS', detuning:'Two-photon resonance',
+          notes:'Requires BBAR 400–700 nm optics (standard 780 nm mirrors lose ~50%). Keep intensity on fiber facets conservative if using diagnostic pickoff fiber.' },
+        { label:'Rydberg lower (Harvard/QuEra 6P)', nm:420, cat:'quantum', source:'SHG from ~840 nm ECDL+TA', sourceType:'shg', power:100, fiber:false, aom:'AOM / fast switch', use:'Evered-style lower leg: 5S→6P',
+          transition:'5S₁/₂ → 6P₃/₂', gamma:'2π × 1.4 MHz', lw:'<1 kHz (PDH ULE)', lock:'840 nm PDH + cavity filter', fiberType:'Free-space preferred', iso:'≥60 dB (on 840 nm)', ext:'Fast AOM / EOM pulse', rin:'<0.1% RMS', detuning:'Δ/2π ≈ several GHz',
+          notes:'Going through 6P₃/₂ gives a narrower intermediate linewidth and puts the high-power upper leg at 1013 nm (infrared), simplifying high-power optical engineering and reducing UV damage.' },
+        { label:'Rydberg upper (Harvard/QuEra 6P)', nm:1013, cat:'quantum', source:'ECDL + Yb fiber amplifier', sourceType:'commercial', power:1000, fiber:true, aom:'AOM / EOM', use:'Evered-style upper leg: 6P→nS',
+          transition:'6P₃/₂ → nS₁/₂', gamma:'kHz-scale Rydberg width', lw:'<1 kHz (PDH ULE)', lock:'PDH to ULE + cavity filtering', fiberType:'PM980-XP / free-space', iso:'≥40–60 dB', ext:'Fast AOM + pulse shaping', rin:'<0.1% RMS', detuning:'Two-photon resonance',
+          notes:'High-power 1013 nm requires SBS-aware fiber length if fiber-delivered, and cavity-filtering of amplified spontaneous emission (ASE) / phase noise servo bumps to preserve two-qubit gate fidelity.' }
+      ],
+      nlo: [
+        { title:'SHG: 960 nm → 480 nm', body:'For the common 5P-mediated Rb Rydberg route, 480 nm light is generated by doubling a 960 nm ECDL/fiber source in PPKTP, LBO, or BBO, often in a resonant enhancement cavity. Do not confuse this with the Harvard/QuEra 420+1013 nm gate route.' },
+        { title:'SHG: ~840 nm → 420 nm', body:'For Harvard/QuEra-style Rb gates through the 6P manifold, the lower Rydberg leg is near 420 nm and is typically generated by frequency doubling near-840 nm light. The companion upper leg is near 1013 nm and is infrared, not UV.' }
+      ],
+      warnings: [
+        'Do not assume one universal Rb Rydberg laser stack: Harvard/QuEra high-fidelity gates use 420+1013 nm via 6P, while many generic Rb lab designs use 780+480 nm via 5P.',
+        '480 nm optics: use UV-compatible AR coatings (BBAR 400–700 nm). Standard 780 nm coatings reflect 50% at 480 nm.',
+        'Rydberg blue beam should be free-space — fiber-coupling at >50 mW/μm² risks fiber damage and stimulated scattering.',
+        'D2 repumper via EOM sideband: EOM modulation depth must be calibrated; sidebands also create unwanted frequency components that perturb the MOT if not carefully accounted for.',
+        'ODT wavelength: 852 nm is red-detuned from D2 (780 nm) but far-detuned enough for reasonable trap lifetime. Avoid 795 nm ODT — near D1 resonance causes excess scattering.'
+      ],
+      tips: 'Start with the 780 nm system and MOT before buying any Rydberg stack. For a Harvard/QuEra-style gate, budget for 420 nm generation and a high-power/stable 1013 nm beam; for a generic 5P-mediated route, budget for the 480 nm system. Most Rb groups share the repumper via EOM sideband rather than a second laser to reduce optical table complexity.'
+    },
 
-  'Cs-133': {
-    label: '¹³³Cs', color: '#34d399',
-    desc: 'Heaviest stable alkali. Largest hyperfine qubit splitting (9.19 GHz). Gray molasses on D1 reaches <5 μK.',
-    beams: [
-      { label:'Cooling (D2)',       nm:852,  source:'ECDL',            sourceType:'commercial', power:150, fiber:true,  aom:'2× AOM',                       use:'MOT cooling, imaging' },
-      { label:'Repumper (D2)',      nm:852,  source:'EOM sideband',    sourceType:'commercial', power:10,  fiber:true,  aom:'—',                            use:'Recycles F=3 population' },
-      { label:'D1 gray molasses',   nm:894,  source:'ECDL',            sourceType:'commercial', power:40,  fiber:true,  aom:'AOM',                          use:'EIT-enhanced gray molasses; key for Cs sub-Doppler cooling to a few μK' },
-      { label:'Optical trap (ODT)', nm:1064, source:'Nd:YAG / fiber laser', sourceType:'commercial', power:3000, fiber:true, aom:'AOM (servo)',           use:'Crossed ODT; 1064 nm gives low scattering rate for Cs' },
-      { label:'Rydberg lower',      nm:852,  source:'Shared with cooling', sourceType:'commercial', power:50, fiber:false, aom:'AOM',                      use:'Rydberg 2-photon lower leg (6S→6P)' },
-      { label:'Rydberg upper',      nm:510,  source:'SHG from ~1020 nm', sourceType:'shg', power:200, fiber:false, aom:'AOM + EOM',                       use:'Rydberg upper leg (6P→nS/nD)' },
-    ],
-    nlo: [
-      { title:'SHG: 1020 nm → 510 nm', body:'1020 nm single-mode diode or fiber laser (Toptica, NKT) doubled in PPLN or LBO in a resonant cavity. 510 nm is bright green. Toptica SHGII unit typical. ≈100–300 mW output achievable.' },
-    ],
-    warnings: [
-      'Cs D1 gray molasses at 894 nm uses EIT-enhanced scheme: Λ-type system with coupling + probe beams near the same transition. Requires precise relative frequency control (AOM frequency synthesis at GHz level).',
-      'ODT at 1064 nm: Cs has a broad 6P manifold; 1064 nm is far enough for low scatter but still requires intensity stabilization to <0.1% for acceptable heating rate.',
-      'Cs has a very large scattering cross-section at D2 — MOT densities quickly enter optically thick regime. Use retro-reflected imaging or off-resonant absorption to avoid probe pulse distortion.',
-    ],
-    tips: 'For Cs, Chin Lab (Chicago) is a canonical Feshbach/Efimov reference, while Cs/Rb tweezer and Rydberg work is spread across groups such as Saffman, Browaeys/Lahaye, Kaufman/Endres, and others. The standard Cs Rydberg two-photon path uses 852 nm + ~510 nm (SHG from ~1020 nm). The 9.19 GHz clock qubit is accessible with standard microwave electronics.',
-  },
+    'Cs-133': {
+      label: '¹³³Cs', color: '#34d399',
+      desc: 'Heaviest stable alkali. Largest hyperfine qubit splitting (9.19 GHz). Gray molasses on D1 reaches <5 μK.',
+      lockArch: '<strong>Master:</strong> 852 nm D2 ECDL locked to a Cs vapor cell (SAS/MTS). <strong>Derived:</strong> Repumper via EOM sideband (9.19 GHz) or offset-locked ECDL. <strong>Sub-Doppler &amp; Rydberg:</strong> 894 nm D1 ECDL locked to Cs D1 SAS with RF/microwave offset synthesis for Λ-gray molasses; 1020 nm → 510 nm SHG locked to a ULE cavity for Rydberg gates.',
+      beams: [
+        { label:'Cooling (D2)', nm:852, cat:'cool', source:'ECDL (+ TA optional)', sourceType:'commercial', power:150, fiber:true, aom:'2× AOM', use:'MOT cooling, imaging',
+          transition:'6S₁/₂ (F=4) → 6P₃/₂ (F′=5)', gamma:'2π × 5.22 MHz', lw:'<100 kHz', lock:'SAS / MTS on Cs cell', fiberType:'PM780-HP / PM850', iso:'≥40 dB', ext:'AOM + shutter', rin:'<0.5% RMS', detuning:'−2Γ to −3Γ',
+          notes:'High scattering cross-section means dense Cs MOTs rapidly become optically thick; plan for off-resonant absorption imaging or short fluorescence pulses.' },
+        { label:'Repumper (D2)', nm:852, cat:'cool', source:'EOM sideband (9.19 GHz)', sourceType:'commercial', power:10, fiber:true, aom:'RF switch / EOM', use:'Recycles F=3 population',
+          transition:'6S₁/₂ (F=3) → 6P₃/₂ (F′=4)', gamma:'2π × 5.22 MHz', lw:'<200 kHz', lock:'Derived via EOM / OPLL', fiberType:'Shared PM780-HP', iso:'Shared', ext:'RF switch', rin:'<1% RMS', detuning:'0Γ',
+          notes:'Cs 9.192631770 GHz hyperfine splitting matches standard X-band microwave hardware and fiber EOMs.' },
+        { label:'D1 gray molasses', nm:894, cat:'cool', source:'ECDL', sourceType:'commercial', power:40, fiber:true, aom:'AOM + 9.19 GHz EOM', use:'EIT-enhanced gray molasses; key for Cs sub-Doppler cooling to a few μK',
+          transition:'6S₁/₂ (F=3,4) → 6P₁/₂ (F′=4)', gamma:'2π × 4.56 MHz', lw:'<100 kHz', lock:'Cs D1 SAS', fiberType:'PM850 (FC/APC)', iso:'≥40 dB', ext:'AOM + shutter', rin:'<0.5% RMS', detuning:'+3Γ to +5Γ (blue)',
+          notes:'EIT-enhanced Λ-type gray molasses relies on tight two-photon coherence between the cooling and repump sidebands (sub-Doppler, not sub-recoil).' },
+        { label:'Optical trap (ODT)', nm:1064, cat:'trap', source:'Nd:YAG / Yb fiber laser', sourceType:'commercial', power:3000, fiber:true, aom:'AOM (servo)', use:'Crossed ODT; 1064 nm gives low scattering rate for Cs',
+          transition:'Far-off-resonant (red of D1/D2)', gamma:'Low scatter', lw:'<10 MHz (free-run)', lock:'Free-running', fiberType:'PM1064-XP / LMA', iso:'≥35 dB', ext:'AOM (intensity ramp)', rin:'<0.05% RMS', detuning:'Δ ≈ −212 nm from D2',
+          notes:'Cs is heavy and easily perturbed by trap-intensity noise; stabilize power to <0.1% with a low-noise photodiode pickoff after the fiber.' },
+        { label:'Rydberg lower', nm:852, cat:'quantum', source:'Shared with cooling / ECDL', sourceType:'commercial', power:50, fiber:false, aom:'AOM', use:'Rydberg 2-photon lower leg (6S→6P)',
+          transition:'6S₁/₂ → 6P₃/₂', gamma:'2π × 5.22 MHz', lw:'<10 kHz (ULE lock)', lock:'PDH to ULE cavity', fiberType:'Free-space preferred', iso:'≥60 dB', ext:'Fast AOM', rin:'<0.2% RMS', detuning:'Δ/2π ≈ +0.5 to +2 GHz',
+          notes:'Use a dedicated clean-up path rather than tapping directly off a noisy MOT fiber splitter.' },
+        { label:'Rydberg upper', nm:510, cat:'quantum', source:'SHG from ~1020 nm', sourceType:'shg', power:200, fiber:false, aom:'AOM + EOM', use:'Rydberg upper leg (6P→nS/nD)',
+          transition:'6P₃/₂ → nS / nD', gamma:'kHz-scale Rydberg width', lw:'<10 kHz (PDH ULE)', lock:'1020 nm PDH to ULE', fiberType:'Free-space', iso:'≥60 dB (on 1020 nm)', ext:'Fast AOM + pulse shape', rin:'<0.2% RMS', detuning:'Two-photon resonance',
+          notes:'510 nm optics require BBAR 400–700 nm coatings; keep beam dumps rated for visible green reflections.' }
+      ],
+      nlo: [
+        { title:'SHG: 1020 nm → 510 nm', body:'1020 nm single-mode diode or fiber laser (Toptica, NKT) doubled in PPLN or LBO in a resonant cavity. 510 nm is bright green. Toptica SHGII unit typical. ≈100–300 mW output achievable.' }
+      ],
+      warnings: [
+        'Cs D1 gray molasses at 894 nm uses EIT-enhanced scheme: Λ-type system with coupling + probe beams near the same transition. Requires precise relative frequency control (AOM frequency synthesis at GHz level).',
+        'ODT at 1064 nm: Cs has a broad 6P manifold; 1064 nm is far enough for low scatter but still requires intensity stabilization to <0.1% for acceptable heating rate.',
+        'Cs has a very large scattering cross-section at D2 — MOT densities quickly enter optically thick regime. Use retro-reflected imaging or off-resonant absorption to avoid probe pulse distortion.'
+      ],
+      tips: 'For Cs, Chin Lab (Chicago) is a canonical Feshbach/Efimov reference, while Cs/Rb tweezer and Rydberg work is spread across groups such as Saffman, Browaeys/Lahaye, Kaufman/Endres, and others. The standard Cs Rydberg two-photon path uses 852 nm + ~510 nm (SHG from ~1020 nm). The 9.19 GHz clock qubit is accessible with standard microwave electronics.'
+    },
 
-  'Li-6': {
-    label: '⁶Li', color: '#fb923c',
-    desc: 'Lightest fermion in AMO. BEC-BCS crossover, broad Feshbach resonances. Requires 671 nm from a dye laser or tapered amplifier.',
-    beams: [
-      { label:'Cooling (D2)',       nm:671,  source:'ECDL + TA (Tapered Amplifier)', sourceType:'commercial', power:500, fiber:true,  aom:'2× AOM',       use:'Zeeman slower, MOT, imaging' },
-      { label:'Repumper',           nm:671,  source:'EOM sideband on cooling', sourceType:'commercial', power:30, fiber:true, aom:'—',                    use:'Recycles D1/D2 ground states (F=1/2 → F=3/2)' },
-      { label:'D1 dark SPOT',       nm:671,  source:'Shared 671 nm',   sourceType:'commercial', power:50,  fiber:true,  aom:'AOM',                        use:'D1 gray molasses for sub-Doppler cooling' },
-      { label:'ODT',                nm:1064, source:'Nd:YAG fiber laser', sourceType:'commercial', power:5000, fiber:true, aom:'AOM (servo)',              use:'Far-off-resonance trap (FORT) for evaporative cooling' },
-      { label:'Feshbach coil RF',   nm:null, source:'RF synthesizer (DC to 100 MHz)', sourceType:'commercial', power:null, fiber:false, aom:'—',          use:'Drive RF spin-flip transitions for evaporation' },
-    ],
-    nlo: [],
-    warnings: [
-      '671 nm is at the edge of what standard AlGaAs diode lasers can reach — linewidth and mode quality vary significantly across vendors. Verify single-mode operation before purchasing.',
-      'Li D1 and D2 are only about 10 GHz apart (versus about 7 THz for Rb) — repumper via EOM is standard, but the 228 MHz ground-state hyperfine offset must be placed on the correct transition. Small errors destroy MOT capture.',
-      'Zeeman slower is typically required (long capture velocity range). Add 671 nm TA budget for the Zeeman beam — you need ~200 mW in the slower arm alone.',
-      'High-field Feshbach imaging: at 800–1000 G, the absorption cross-section changes and the imaging transition must be re-identified via spectroscopy. Budget for magnetic field stability <1 mG at the atoms.',
-    ],
-    tips: 'Li is the hardest alkali to laser-cool due to the unresolved hyperfine structure. The Hulet group (Rice) and Zwierlein group (MIT) have optimized Li-6 cooling sequences — their thesis documents (publicly available) are the best technical references.',
-  },
+    'Li-6': {
+      label: '⁶Li', color: '#fb923c',
+      desc: 'Lightest fermion in AMO. BEC-BCS crossover, broad Feshbach resonances. Requires 671 nm from a dye laser or tapered amplifier.',
+      lockArch: '<strong>Master:</strong> 671 nm ECDL locked to a Li heat-pipe vapor cell via SAS. <strong>Derived:</strong> Amplification via one or more 671 nm TAs (Zeeman slower + MOT + imaging), with the 228 MHz hyperfine repump generated by an AOM or EOM. <strong>High-field imaging:</strong> Needs wide AOM/offset tuning (~GHz) to track Zeeman shifts at 800–1000 G.',
+      beams: [
+        { label:'Cooling (D2)', nm:671, cat:'cool', source:'ECDL + TA (Tapered Amplifier)', sourceType:'commercial', power:500, fiber:true, aom:'2× AOM', use:'Zeeman slower, MOT, imaging',
+          transition:'2S₁/₂ (F=3/2) → 2P₃/₂ (F′=5/2)', gamma:'2π × 5.87 MHz', lw:'<200 kHz', lock:'Heat-pipe SAS', fiberType:'PM630-HP (FC/APC)', iso:'≥60 dB (post-TA)', ext:'AOM + mech. shutter', rin:'<0.5% RMS', detuning:'−4Γ to −6Γ (MOT)',
+          notes:'Reserve ~200 mW strictly for the Zeeman slower arm because light ⁶Li atoms have high thermal velocities from the oven.' },
+        { label:'Repumper', nm:671, cat:'cool', source:'AOM/EOM shift on cooling', sourceType:'commercial', power:30, fiber:true, aom:'228 MHz AOM / EOM', use:'Recycles D1/D2 ground states (F=1/2 → F=3/2)',
+          transition:'2S₁/₂ (F=1/2) → 2P₃/₂ (F′=3/2)', gamma:'2π × 5.87 MHz', lw:'<200 kHz', lock:'Derived from 671 master', fiberType:'Shared PM630-HP', iso:'Shared', ext:'AOM switch', rin:'<1% RMS', detuning:'0Γ',
+          notes:'The 228 MHz ground-state splitting is small enough to reach directly with a single high-frequency AOM rather than a microwave EOM.' },
+        { label:'D1 gray molasses', nm:671, cat:'cool', source:'Shared 671 nm (+10 GHz shift)', sourceType:'commercial', power:50, fiber:true, aom:'AOM / offset lock', use:'D1 gray molasses for sub-Doppler cooling',
+          transition:'2S₁/₂ → 2P₁/₂ (D1)', gamma:'2π × 5.87 MHz', lw:'<100 kHz', lock:'Offset-locked to D2 master', fiberType:'PM630-HP', iso:'≥40 dB', ext:'AOM + shutter', rin:'<0.5% RMS', detuning:'+3Γ to +5Γ (blue of D1)',
+          notes:'Li D1 and D2 are only ~10 GHz apart (versus about 7 THz for Rb), enabling a single laser architecture with fast offset shifting or a second diode locked via beat note.' },
+        { label:'ODT (FORT)', nm:1064, cat:'trap', source:'Nd:YAG / Yb fiber laser', sourceType:'commercial', power:5000, fiber:true, aom:'AOM (servo)', use:'Far-off-resonance trap for evaporative cooling',
+          transition:'Far-off-resonant', gamma:'Negligible scatter', lw:'<100 MHz (free-run)', lock:'Free-running', fiberType:'LMA / PCF (end-capped)', iso:'≥35 dB', ext:'AOM (exponential ramp)', rin:'<0.05% RMS', detuning:'Δ ≈ −393 nm from D2',
+          notes:'6Li has a shallow trap depth per watt at 1064 nm compared with Rb/Cs, so multi-watt lasers (10–100 W for tight crossed traps) are common.' },
+        { label:'Feshbach coil RF', nm:null, cat:'quantum', source:'RF synthesizer (DC–100 MHz)', sourceType:'commercial', power:null, fiber:false, aom:'Direct RF switch', use:'Drive RF spin-flip transitions for evaporation & spectroscopy',
+          transition:'Zeeman hyperfine states |1⟩↔|2⟩↔|3⟩', gamma:'Hz–kHz Fourier-limited', lw:'<1 Hz (DDS/synth)', lock:'GPS / Rb 10 MHz ref', fiberType:'Coax + loop antenna', iso:'N/A', ext:'RF switch', rin:'<0.1% amp', detuning:'~76–84 MHz at 832 G',
+          notes:'Pair with low-noise bipolar current supplies (<1 mG field stability at the atoms) for high-field Feshbach imaging and RF spectroscopy.' }
+      ],
+      nlo: [],
+      warnings: [
+        '671 nm is at the edge of what standard AlGaAs diode lasers can reach — linewidth and mode quality vary significantly across vendors. Verify single-mode operation before purchasing.',
+        'Li D1 and D2 are only about 10 GHz apart (versus about 7 THz for Rb) — repumper via EOM is standard, but the 228 MHz ground-state hyperfine offset must be placed on the correct transition. Small errors destroy MOT capture.',
+        'Zeeman slower is typically required (long capture velocity range). Add 671 nm TA budget for the Zeeman beam — you need ~200 mW in the slower arm alone.',
+        'High-field Feshbach imaging: at 800–1000 G, the absorption cross-section changes and the imaging transition must be re-identified via spectroscopy. Budget for magnetic field stability <1 mG at the atoms.'
+      ],
+      tips: 'Li is the hardest alkali to laser-cool due to the unresolved hyperfine structure. The Hulet group (Rice) and Zwierlein group (MIT) have optimized Li-6 cooling sequences — their thesis documents (publicly available) are the best technical references.'
+    },
 
-  'Na-23': {
-    label: '²³Na', color: '#fbbf24',
-    desc: 'Ketterle\'s atom. MOT requires a Zeeman slower; 589 nm from dye laser or sum-frequency generation.',
-    beams: [
-      { label:'Cooling (D2)',       nm:589,  source:'SFG (1064+1319 nm) or dye laser', sourceType:'sfg', power:1000, fiber:true, aom:'2× AOM',            use:'Zeeman slower, MOT, imaging' },
-      { label:'Repumper',           nm:589,  source:'EOM sideband',    sourceType:'commercial', power:50,  fiber:true,  aom:'—',                          use:'Recycles F=1→F=2 pumping' },
-      { label:'ODT',                nm:1064, source:'Nd:YAG fiber laser', sourceType:'commercial', power:5000, fiber:true, aom:'AOM',                    use:'Crossed ODT for BEC; crossed geometry suppresses 3-body losses' },
-      { label:'Optical pumping',    nm:589,  source:'Shared MOT laser', sourceType:'sfg', power:1,  fiber:true,  aom:'AOM + shutter',                     use:'State preparation into |F=2, m_F=+2⟩ for magnetic trapping' },
-    ],
-    nlo: [
-      { title:'SFG: 1064 + 1319 nm → 589 nm', body:'Sum-frequency generation of two Nd:YAG lines (or fiber lasers at 1064 and 1319 nm) in PPLN or periodically poled KTP. This replaces the old dye laser approach and is now the standard. Commercially available from MPB Communications and NTT Electronics. ~1 W output typical.' },
-    ],
-    warnings: [
-      'Sodium requires a Zeeman slower — the D2 linewidth is 9.8 MHz (broadest stable alkali) giving a high Doppler limit (235 μK), so a slowing beam length of ~40 cm is typical.',
-      'SFG source at 589 nm requires two stabilized pump lasers. Phase-locking or tight frequency stabilization of both is necessary to maintain narrow sodium transition linewidth relative to laser linewidth.',
-      '589 nm is optically uncomfortable — at the edge of eye safety ranges for visible light, and many optical components (isolators, modulators) have reduced specifications at this wavelength. Check manufacturer specs.',
-    ],
-    tips: 'The Ketterle group at MIT pioneered the 1064+1319→589 SFG approach as an alternative to dye lasers. MIT thesis documents describe the exact crystal parameters and cavity design.',
-  },
+    'Na-23': {
+      label: '²³Na', color: '#fbbf24',
+      desc: 'Ketterle’s atom. MOT requires a Zeeman slower; 589 nm from sum-frequency generation (standard) or legacy dye laser.',
+      lockArch: '<strong>Master:</strong> 589 nm SFG output (from 1064 + 1319 nm pump lasers) locked to a Na vapor cell via SAS. <strong>Derived:</strong> Repumper at 1.77 GHz via EOM or double-pass AOM; Zeeman slower, MOT, optical pumping, and imaging split via AOMs.',
+      beams: [
+        { label:'Cooling (D2)', nm:589, cat:'cool', source:'SFG (1064+1319 nm) or dye laser', sourceType:'sfg', power:1000, fiber:true, aom:'2× AOM', use:'Zeeman slower, MOT, imaging',
+          transition:'3S₁/₂ (F=2) → 3P₃/₂ (F′=3)', gamma:'2π × 9.79 MHz', lw:'<200 kHz', lock:'Na cell SAS (via pump PZT)', fiberType:'PM460-HP / PM630-HP', iso:'≥40 dB', ext:'AOM + shutter', rin:'<0.5% RMS', detuning:'−1.5Γ to −2.5Γ',
+          notes:'SFG of two narrow-linewidth solid-state/fiber lines (1064 + 1319 nm) avoids the daily dye-jet alignment and maintenance of legacy ring dye lasers.' },
+        { label:'Repumper', nm:589, cat:'cool', source:'EOM sideband (1.77 GHz)', sourceType:'commercial', power:50, fiber:true, aom:'RF switch / EOM', use:'Recycles F=1→F=2 pumping',
+          transition:'3S₁/₂ (F=1) → 3P₃/₂ (F′=2)', gamma:'2π × 9.79 MHz', lw:'<200 kHz', lock:'Derived from 589 master', fiberType:'Shared PM fiber', iso:'Shared', ext:'RF switch', rin:'<1% RMS', detuning:'0Γ',
+          notes:'1.77 GHz hyperfine splitting is easily driven by a resonant EOM; use a dedicated repump beam for dark-SPOT MOT geometries to reach higher densities.' },
+        { label:'ODT', nm:1064, cat:'trap', source:'Nd:YAG / Yb fiber laser', sourceType:'commercial', power:5000, fiber:true, aom:'AOM (servo)', use:'Crossed ODT for BEC; suppresses 3-body losses',
+          transition:'Far-off-resonant', gamma:'Low scatter', lw:'<10 MHz', lock:'Free-running', fiberType:'PM1064-XP / LMA', iso:'≥35 dB', ext:'AOM (ramp)', rin:'<0.05% RMS', detuning:'Δ ≈ −475 nm from D2',
+          notes:'Keep beams cleanly crossed with orthogonal polarizations or ≥20 MHz frequency offset to eliminate standing-wave heating.' },
+        { label:'Optical pumping', nm:589, cat:'img', source:'Shared MOT laser', sourceType:'sfg', power:1, fiber:true, aom:'AOM + shutter', use:'State prep into |F=2, m_F=+2⟩ for magnetic trapping',
+          transition:'3S₁/₂ → 3P₃/₂ (σ⁺)', gamma:'2π × 9.79 MHz', lw:'<200 kHz', lock:'Shared 589 master', fiberType:'PM fiber + clean-up PBS', iso:'Shared', ext:'AOM + fast shutter', rin:'<1% RMS', detuning:'0Γ',
+          notes:'Requires a clean bias field and well-adjusted λ/4 plate after the fiber to minimize σ⁻ contamination.' }
+      ],
+      nlo: [
+        { title:'SFG: 1064 + 1319 nm → 589 nm', body:'Sum-frequency generation of two Nd:YAG lines (or fiber lasers at 1064 and 1319 nm) in PPLN or periodically poled KTP. This replaces the old dye laser approach and is now the standard. Commercially available from MPB Communications and NTT Electronics. ~1 W output typical.' }
+      ],
+      warnings: [
+        'Sodium requires a Zeeman slower — the D2 linewidth is 9.8 MHz (broadest stable alkali) giving a high Doppler limit (235 μK), so a slowing beam length of ~40 cm is typical.',
+        'SFG source at 589 nm requires two stabilized pump lasers. Phase-locking or tight frequency stabilization of both is necessary to maintain narrow sodium transition linewidth relative to laser linewidth.',
+        '589 nm is optically uncomfortable — at the edge of eye safety ranges for visible light, and many optical components (isolators, modulators) have reduced specifications at this wavelength. Check manufacturer specs.'
+      ],
+      tips: 'The Ketterle group at MIT pioneered the 1064+1319→589 SFG approach as an alternative to dye lasers. MIT thesis documents describe the exact crystal parameters and cavity design.'
+    },
 
-  'K-40': {
-    label: '⁴⁰K', color: '#a78bfa',
-    desc: 'Fermionic potassium. D2 MOT is near 766.7 nm; D1 gray molasses is near 770.1 nm. Keep D2 repumping and D1 molasses conceptually separate.',
-    beams: [
-      { label:'Cooling (D2)',       nm:767,  source:'ECDL + TA',       sourceType:'commercial', power:500, fiber:true,  aom:'2× AOM',                     use:'MOT, Zeeman slower (optional), imaging' },
-      { label:'Repumper (D2)',      nm:767,  source:'EOM sideband or second D2 ECDL', sourceType:'commercial', power:50, fiber:true,  aom:'AOM / EOM offset', use:'D2 MOT repump on the 4S₁/₂→4P₃/₂ manifold; not the 770 nm D1 line' },
-      { label:'D1 gray molasses',   nm:770,  source:'ECDL near D1', sourceType:'commercial', power:50, fiber:true, aom:'AOM / EOM for Λ frequencies',      use:'Raman gray molasses on 4S₁/₂→4P₁/₂ near 770.1 nm' },
-      { label:'ODT',                nm:1064, source:'Fiber laser',     sourceType:'commercial', power:5000, fiber:true, aom:'AOM',                        use:'Far-off-resonant trap; Feshbach evaporation' },
-    ],
-    nlo: [],
-    warnings: [
-      '⁴⁰K hyperfine structure: the upper hyperfine level F=7/2 is only 1.3 GHz above F=9/2 — both MOT beams must avoid off-resonant pumping into the wrong ground state.',
-      'The D1 (770.1 nm) and D2 (766.7 nm) lines are only 3.4 nm apart, but the MOT repumper is still on D2. Budget a D2 cooling/repump system plus a separate D1 system if you want gray molasses.',
-      'K is often co-trapped with Rb (KRb experiments, DeMarco/Jin) or Li (Fermi mixture experiments). If co-trapping, ensure both species have compatible ODT wavelengths and Feshbach coil configurations.',
-    ],
-    tips: 'Fermion experiments with ⁴⁰K almost always use sympathetic cooling with bosonic ⁸⁷Rb or ⁷Li. Pure ⁴⁰K MOTs are sparse due to low natural abundance (0.012%). Consider sourcing isotopically enriched K if single-species work is planned.',
-  },
+    'K-40': {
+      label: '⁴⁰K', color: '#a78bfa',
+      desc: 'Fermionic potassium. D2 MOT is near 766.7 nm; D1 gray molasses is near 770.1 nm. Keep D2 repumping and D1 molasses conceptually separate.',
+      lockArch: '<strong>Master:</strong> 766.7 nm D2 ECDL locked to a natural-abundance ³⁹K cell (SAS), then frequency-shifted via AOM/OPLL for ⁴⁰K (isotope shift ~129 MHz). <strong>Separate D1:</strong> 770.1 nm ECDL locked to K D1 cell for gray molasses.',
+      beams: [
+        { label:'Cooling (D2)', nm:767, cat:'cool', source:'ECDL + TA', sourceType:'commercial', power:500, fiber:true, aom:'2× AOM', use:'MOT, Zeeman slower (optional), imaging',
+          transition:'4S₁/₂ (F=9/2) → 4P₃/₂ (F′=11/2)', gamma:'2π × 6.04 MHz', lw:'<100 kHz', lock:'SAS on K cell + offset', fiberType:'PM780-HP (FC/APC)', iso:'≥60 dB (post-TA)', ext:'AOM + shutter', rin:'<0.5% RMS', detuning:'−2Γ to −4Γ',
+          notes:'Because natural abundance of ⁴⁰K is only 0.012%, lock the master laser to abundant ³⁹K and offset-lock or AOM-shift to ⁴⁰K.' },
+        { label:'Repumper (D2)', nm:767, cat:'cool', source:'EOM sideband or 2nd D2 ECDL', sourceType:'commercial', power:50, fiber:true, aom:'AOM / EOM offset', use:'D2 MOT repump on 4S₁/₂→4P₃/₂ (not 770 nm D1)',
+          transition:'4S₁/₂ (F=7/2) → 4P₃/₂ (F′=9/2)', gamma:'2π × 6.04 MHz', lw:'<150 kHz', lock:'Derived / OPLL to D2 master', fiberType:'PM780-HP', iso:'≥35 dB', ext:'AOM / RF switch', rin:'<1% RMS', detuning:'0Γ to −2Γ',
+          notes:'The ground hyperfine splitting is inverted (F=9/2 is lower than F=7/2 by 1.286 GHz). Often uses higher repump power than Rb/Cs because excited-state splittings are tight.' },
+        { label:'D1 gray molasses', nm:770, cat:'cool', source:'ECDL near D1', sourceType:'commercial', power:50, fiber:true, aom:'AOM / EOM for Λ freqs', use:'Raman gray molasses on 4S₁/₂→4P₁/₂ near 770.1 nm',
+          transition:'4S₁/₂ (F=7/2,9/2) → 4P₁/₂ (F′=9/2)', gamma:'2π × 5.96 MHz', lw:'<100 kHz', lock:'K D1 SAS', fiberType:'PM780-HP', iso:'≥40 dB', ext:'AOM + shutter', rin:'<0.5% RMS', detuning:'+3Γ to +5Γ (blue)',
+          notes:'D1 gray molasses cools ⁴⁰K directly to ~10–20 μK without relying on the unresolved D2 excited-state hyperfine manifold.' },
+        { label:'ODT', nm:1064, cat:'trap', source:'Yb fiber laser', sourceType:'commercial', power:5000, fiber:true, aom:'AOM (servo)', use:'Far-off-resonant trap; Feshbach evaporation',
+          transition:'Far-off-resonant', gamma:'Low scatter', lw:'<10 MHz', lock:'Free-running', fiberType:'PM1064-XP / LMA', iso:'≥35 dB', ext:'AOM (ramp)', rin:'<0.05% RMS', detuning:'Δ ≈ −297 nm from D2',
+          notes:'If co-trapping with ⁸⁷Rb for sympathetic cooling, verify differential gravitational sag and trap depths at 1064 nm.' }
+      ],
+      nlo: [],
+      warnings: [
+        '⁴⁰K hyperfine structure: the upper hyperfine level F=7/2 is only 1.3 GHz above F=9/2 — both MOT beams must avoid off-resonant pumping into the wrong ground state.',
+        'The D1 (770.1 nm) and D2 (766.7 nm) lines are only 3.4 nm apart, but the MOT repumper is still on D2. Budget a D2 cooling/repump system plus a separate D1 system if you want gray molasses.',
+        'K is often co-trapped with Rb (KRb experiments, DeMarco/Jin) or Li (Fermi mixture experiments). If co-trapping, ensure both species have compatible ODT wavelengths and Feshbach coil configurations.'
+      ],
+      tips: 'Fermion experiments with ⁴⁰K almost always use sympathetic cooling with bosonic ⁸⁷Rb or ⁷Li. Pure ⁴⁰K MOTs are sparse due to low natural abundance (0.012%). Consider sourcing isotopically enriched K if single-species work is planned.'
+    },
 
-  'Sr-88': {
-    label: '⁸⁸Sr', color: '#60a5fa',
-    desc: 'Bosonic strontium cooling stack. The same 461/689/679/707 nm infrastructure underlies Sr clock labs, but the standard 698 nm optical-clock transition is cleanly allowed in fermionic ⁸⁷Sr; ⁸⁸Sr needs magnetic-field-induced spectroscopy.',
-    beams: [
-      { label:'Blue MOT (¹S₀→¹P₁)', nm:461, source:'SHG from 922 nm ECDL+TA', sourceType:'shg', power:30, fiber:true, aom:'AOM',                        use:'Broad-line MOT (Γ/2π=32 MHz); primary slowing and capture' },
-      { label:'Red MOT (¹S₀→³P₁)',  nm:689, source:'ECDL (narrow-linewidth)', sourceType:'commercial', power:5, fiber:true, aom:'AOM + EOM sidebands',  use:'Narrow-line MOT (Γ/2π=7.6 kHz); T_D=180 nK; 2nd-stage cooling' },
-      { label:'Repumper 1 (³P₀→³S₁)',nm:679, source:'ECDL',                sourceType:'commercial', power:5,  fiber:true, aom:'AOM',                   use:'Repumps from metastable ³P₀ back to ground state via ³S₁' },
-      { label:'Repumper 2 (³P₂→³S₁)',nm:707, source:'ECDL',                sourceType:'commercial', power:5,  fiber:true, aom:'AOM',                   use:'Repumps from metastable ³P₂' },
-      { label:'Lattice (magic λ)',   nm:813, source:'Ti:Saph or fiber laser', sourceType:'commercial', power:1000, fiber:true, aom:'AOM (servo)',        use:'1D optical lattice at magic wavelength — light shift cancellation for clock' },
-      { label:'Clock probe (¹S₀→³P₀)', nm:698, source:'ECDL + optical cavity', sourceType:'commercial', power:1, fiber:true, aom:'AOM (freq scan)', use:'Standard for ⁸⁷Sr clocks; ⁸⁸Sr requires magnetic-field-induced clock spectroscopy' },
-      { label:'Imaging',             nm:461, source:'Shared blue MOT laser', sourceType:'shg', power:10, fiber:true, aom:'AOM + shutter',               use:'Fluorescence or absorption imaging on broad ¹S₀→¹P₁ transition' },
-    ],
-    nlo: [
-      { title:'SHG: 922 nm → 461 nm', body:'Single-pass or resonant SHG of 922 nm ECDL+TA in BBO or LBO crystal. Typically 30–100 mW at 461 nm is sufficient for the blue MOT. Toptica TA-SHG pro is a common commercial solution.' },
-      { title:'Clock laser requirements', body:'698 nm clock laser requires a ULE (Ultra-Low Expansion) glass Fabry-Pérot cavity at the Hz level or below. Commercial options: Stable Laser Systems, OEwaves. Cavity linewidth ~1 Hz achievable; fiber noise cancellation to the atoms is required.' },
-    ],
-    warnings: [
-      'The 689 nm red MOT has Γ/2π = 7.6 kHz — the natural linewidth is comparable to the Zeeman splitting in Earth\'s field. Requires <200 mG field control at the atoms during red MOT stage.',
-      'Three-stage cooling sequence (blue MOT → repump → red MOT) requires careful timing and frequency switching. A digital delay generator and AOM RF switch network is needed.',
-      'Magic wavelength 813 nm: small deviations from the magic condition shift the clock frequency. Must be experimentally verified with a spectroscopy measurement against a reference.',
-      'Isotope caveat: ⁸⁷Sr is the standard fermionic optical-clock isotope. In bosonic ⁸⁸Sr, the ¹S₀→³P₀ transition is strictly forbidden unless mixed by a magnetic field; do not design a normal Sr clock by copying a ⁸⁸Sr cooling-only setup.',
-      'Clock laser: thermal and acoustic noise couple into the cavity. Mount on an air-isolated optical table, use a temperature-controlled vacuum housing, and vibration-isolate both horizontally and vertically.',
-    ],
-    tips: 'The Ye group at JILA is one of the leading Sr optical lattice clock groups. Their published papers, supplementary materials, and thesis documents are among the most useful technical references for building intuition about real clock experiments.',
-  },
+    'Sr-88': {
+      label: '⁸⁸Sr', color: '#60a5fa',
+      desc: 'Bosonic strontium cooling stack. The same 461/689/679/707 nm infrastructure underlies Sr clock labs, but the standard 698 nm optical-clock transition is cleanly allowed in fermionic ⁸⁷Sr; ⁸⁸Sr needs magnetic-field-induced spectroscopy.',
+      lockArch: '<strong>Broad stage:</strong> 461 nm (922 nm → SHG) locked to a Sr atomic-beam fluorescence / hollow-cathode cell. <strong>Narrow &amp; clock stages:</strong> 689 nm red MOT and 698 nm clock laser PDH-locked to ULE Fabry-Pérot cavities (Hz-level for clock; ~kHz for red MOT). <strong>Repumpers:</strong> 679 nm &amp; 707 nm wavemeter-locked (broad effective widths).',
+      beams: [
+        { label:'Blue MOT (¹S₀→¹P₁)', nm:461, cat:'cool', source:'SHG from 922 nm ECDL+TA', sourceType:'shg', power:30, fiber:true, aom:'AOM', use:'Broad-line MOT (Γ/2π=32 MHz); primary slowing and capture',
+          transition:'5s² ¹S₀ → 5s5p ¹P₁', gamma:'2π × 30.5–32 MHz', lw:'<1 MHz', lock:'Atomic beam / HC lamp', fiberType:'PM460-HP (FC/APC)', iso:'≥40 dB (on 922)', ext:'AOM + shutter', rin:'<1% RMS', detuning:'−1Γ to −1.5Γ',
+          notes:'High Doppler limit (~750 μK) makes the 461 nm MOT purely a capture stage before transferring into the narrow-line 689 nm red MOT.' },
+        { label:'Red MOT (¹S₀→³P₁)', nm:689, cat:'cool', source:'ECDL (narrow-linewidth)', sourceType:'commercial', power:5, fiber:true, aom:'AOM + EOM modulation', use:'Narrow-line MOT (Γ/2π=7.6 kHz); T_D=180 nK; 2nd-stage cooling',
+          transition:'5s² ¹S₀ → 5s5p ³P₁', gamma:'2π × 7.6 kHz', lw:'<1–2 kHz', lock:'PDH to ULE cavity', fiberType:'PM630-HP (FC/APC)', iso:'≥60 dB', ext:'AOM + shutter', rin:'<0.5% RMS', detuning:'Broadband → single-freq',
+          notes:'Start with frequency-modulated comb (~1–3 MHz span) to catch atoms from the blue MOT, then narrow to single-frequency for final recoil-limited μK cooling.' },
+        { label:'Repumper 1 (³P₀→³S₁)', nm:679, cat:'cool', source:'ECDL', sourceType:'commercial', power:5, fiber:true, aom:'AOM', use:'Repumps from metastable ³P₀ back to ground state via ³S₁',
+          transition:'5s5p ³P₀ → 5s6s ³S₁', gamma:'MHz-scale', lw:'<1 MHz', lock:'Wavemeter lock', fiberType:'PM630-HP', iso:'≥35 dB', ext:'AOM / shutter', rin:'<2% RMS', detuning:'0Γ',
+          notes:'Combines with 707 nm to close the weak leak out of the ¹P₁ cooling cycle through ¹D₂ into ³P₂ and ³P₀.' },
+        { label:'Repumper 2 (³P₂→³S₁)', nm:707, cat:'cool', source:'ECDL', sourceType:'commercial', power:5, fiber:true, aom:'AOM', use:'Repumps from metastable ³P₂',
+          transition:'5s5p ³P₂ → 5s6s ³S₁', gamma:'MHz-scale', lw:'<1 MHz', lock:'Wavemeter lock', fiberType:'PM630-HP', iso:'≥35 dB', ext:'AOM / shutter', rin:'<2% RMS', detuning:'0Γ',
+          notes:'For fermionic ⁸⁷Sr, you often dither 707 nm across the hyperfine manifold to repump all F states with a single diode.' },
+        { label:'Lattice (magic λ)', nm:813, cat:'trap', source:'Ti:Saph or fiber/DBR laser', sourceType:'commercial', power:1000, fiber:true, aom:'AOM (servo)', use:'1D optical lattice at magic wavelength — light shift cancellation',
+          transition:'Magic wavelength for ¹S₀/³P₀', gamma:'Minimal scatter', lw:'<1 MHz (wavemeter)', lock:'Wavemeter / comb', fiberType:'PM780-HP (FC/APC)', iso:'≥40 dB', ext:'AOM (intensity servo)', rin:'<0.05% RMS', detuning:'~813.427 nm (verify)',
+          notes:'Eliminate ASE/broadband pedestal near 813 nm (e.g., volume Bragg grating filter) if using high-power tapered amplifiers to avoid excess lattice heating and scattering.' },
+        { label:'Clock probe (¹S₀→³P₀)', nm:698, cat:'quantum', source:'ECDL + high-finesse ULE cavity', sourceType:'commercial', power:1, fiber:true, aom:'AOM (freq scan)', use:'Standard for ⁸⁷Sr clocks; ⁸⁸Sr requires B-field-induced spectroscopy',
+          transition:'5s² ¹S₀ → 5s5p ³P₀', gamma:'~mHz (⁸⁷Sr)', lw:'<1 Hz (PDH ULE)', lock:'PDH to ULE + FNC', fiberType:'FNC PM630-HP', iso:'≥60 dB', ext:'AOM + shutter', rin:'<0.1% RMS', detuning:'Locked to clock ref',
+          notes:'Requires active fiber noise cancellation (FNC) all the way to the optical lattice retro-reflector mirror to suppress acoustic phase noise.' },
+        { label:'Imaging (461)', nm:461, cat:'img', source:'Shared blue MOT laser', sourceType:'shg', power:10, fiber:true, aom:'AOM + shutter', use:'Fluorescence or absorption imaging on broad ¹S₀→¹P₁ transition',
+          transition:'5s² ¹S₀ → 5s5p ¹P₁', gamma:'2π × 32 MHz', lw:'<1 MHz', lock:'Shared 461 master', fiberType:'PM460-HP', iso:'Shared', ext:'AOM + shutter', rin:'<1% RMS', detuning:'0Γ',
+          notes:'In tweezer arrays, combine 461 nm imaging with 689 nm Sisyphus cooling so atoms remain trapped during single-atom fluorescence readout.' }
+      ],
+      nlo: [
+        { title:'SHG: 922 nm → 461 nm', body:'Single-pass or resonant SHG of 922 nm ECDL+TA in BBO or LBO crystal. Typically 30–100 mW at 461 nm is sufficient for the blue MOT. Toptica TA-SHG pro is a common commercial solution.' },
+        { title:'Clock laser requirements', body:'698 nm clock laser requires a ULE (Ultra-Low Expansion) glass Fabry-Pérot cavity at the Hz level or below. Commercial options: Stable Laser Systems, OEwaves. Cavity linewidth ~1 Hz achievable; fiber noise cancellation to the atoms is required.' }
+      ],
+      warnings: [
+        'The 689 nm red MOT has Γ/2π = 7.6 kHz — the natural linewidth is comparable to the Zeeman splitting in Earth\'s field. Requires <200 mG field control at the atoms during red MOT stage.',
+        'Three-stage cooling sequence (blue MOT → repump → red MOT) requires careful timing and frequency switching. A digital delay generator and AOM RF switch network is needed.',
+        'Magic wavelength 813 nm: small deviations from the magic condition shift the clock frequency. Must be experimentally verified with a spectroscopy measurement against a reference.',
+        'Isotope caveat: ⁸⁷Sr is the standard fermionic optical-clock isotope. In bosonic ⁸⁸Sr, the ¹S₀→³P₀ transition is strictly forbidden unless mixed by a magnetic field; do not design a normal Sr clock by copying a ⁸⁸Sr cooling-only setup.',
+        'Clock laser: thermal and acoustic noise couple into the cavity. Mount on an air-isolated optical table, use a temperature-controlled vacuum housing, and vibration-isolate both horizontally and vertically.'
+      ],
+      tips: 'The Ye group at JILA is one of the leading Sr optical lattice clock groups. Their published papers, supplementary materials, and thesis documents are among the most useful technical references for building intuition about real clock experiments.'
+    },
 
-  'Yb-171': {
-    label: '¹⁷¹Yb', color: '#2dd4bf',
-    desc: 'Fermionic ytterbium with I=1/2 nuclear spin qubit. Clock at 578 nm; current tweezer-gate work uses 302 nm excitation from ³P₀ to Rydberg states.',
-    beams: [
-      { label:'Blue MOT (¹S₀→¹P₁)', nm:399, source:'SHG from 798 nm ECDL+TA', sourceType:'shg', power:30, fiber:true, aom:'AOM',                        use:'Broad-line MOT (Γ/2π=28 MHz); primary capture from oven beam' },
-      { label:'Green MOT (¹S₀→³P₁)',nm:556,  source:'DPSS or fiber laser (SHG 1112 nm)', sourceType:'shg', power:15, fiber:true, aom:'AOM',             use:'Narrow intercombination MOT (Γ/2π=182 kHz); T_D=4.4 μK' },
-      { label:'Repumper (³P₀→³S₁)', nm:649, source:'ECDL',                 sourceType:'commercial', power:5,  fiber:true,  aom:'AOM',                  use:'Repumps from dark ³P₀ metastable state through ³S₁' },
-      { label:'Repumper (³P₂→³S₁)', nm:770,  source:'ECDL',                sourceType:'commercial', power:5,  fiber:true,  aom:'AOM',                   use:'Repumps from ³P₂ metastable state through ³S₁ to recover trapped atoms' },
-      { label:'Optical trap (ODT)', nm:1064,  source:'Fiber laser (Yb:fiber)', sourceType:'commercial', power:5000, fiber:true, aom:'AOM',               use:'Far-off-resonance dipole trap for fermionic Yb' },
-      { label:'Clock probe (¹S₀→³P₀)', nm:578, source:'SHG from 1156 nm fiber laser', sourceType:'shg', power:1, fiber:true, aom:'AOM',                 use:'Optical clock interrogation at ≈518,295,836,590,864 Hz; natural linewidth ~10 mHz' },
-      { label:'Rydberg excitation', nm:302, source:'SHG from ~604 nm', sourceType:'shg', power:20, fiber:false, aom:'AOM / fast switch',                use:'Atom Computing/Muniz-style gate: ³P₀→Rydberg ³S₁ after 578 nm clock shelving' },
-      { label:'Optical pumping',    nm:556,   source:'Shared green MOT', sourceType:'shg', power:1, fiber:true, aom:'AOM + σ± polarization control',      use:'Nuclear spin state preparation: select m_I = ±1/2' },
-      { label:'Lattice (magic λ)',  nm:759,   source:'Ti:Saph or 759 nm diode', sourceType:'commercial', power:500, fiber:true, aom:'AOM (servo)',       use:'1D/3D magic lattice at λ_magic=759.35 nm (Barber 2008, PRL 100, 103002)' },
-    ],
-    nlo: [
-      { title:'SHG: 798 nm → 399 nm', body:'798 nm ECDL + tapered amplifier (500 mW) doubled in BBO or PPKTP. 399 nm is UV — requires UV-grade optics and coatings throughout the beam path. Toptica TA-SHG or equivalent; ~30–50 mW at 399 nm typically.' },
-      { title:'SHG: 1112 nm → 556 nm', body:'1112 nm fiber laser or ECDL doubled in PPLN waveguide or resonant cavity. 556 nm green intercombination line. Alternatively, use a DPSS green laser (Coherent Verdi, M-Squared SolsTiS) tuned to 556 nm — but these are expensive.' },
-      { title:'SHG: 1156 nm → 578 nm', body:'The most challenging: 1156 nm fiber laser (telecoms edge) doubled in PPLN. Requires an ultra-narrow 1156 nm laser source (Redfern or NKT) + high-finesse ULE cavity at 578 nm for sub-Hz linewidth. Clock laser systems cost ~$200k. Alternatively, reference directly to an optical frequency comb.' },
-      { title:'SHG: ~604 nm → 302 nm', body:'For current ¹⁷¹Yb neutral-atom Rydberg-gate demonstrations, atoms are first shelved to ³P₀ with 578 nm light, then excited to Rydberg states with ~302 nm UV. This beam is a research-grade free-space UV system, not a standard catalog cooling laser.' },
-    ],
-    warnings: [
-      '399 nm UV beam: standard fiber FC/APC connectors degrade over weeks–months due to UV photodarkening. Use free-space propagation or UV-grade fibers (custom-annealed) for the 399 nm arm.',
-      'Clock laser at 578 nm: clock-state coherence time T₂* > 30 s (Ma et al. 2022) — any mechanical vibration or drift in the beam path during interrogation destroys the signal. Actively stabilize path length with fiber noise cancellation.',
-      '¹⁷¹Yb requires isotopic selectivity: natural Yb has 7 isotopes; the 399 nm oven beam contains all. Use a Zeeman slower + velocity-selective optical pumping at 556 nm to enrich for ¹⁷¹Yb before loading the MOT.',
-      'Rydberg excitation in tweezer-based ¹⁷¹Yb gate demonstrations is currently built around 578 nm clock shelving to ³P₀ followed by ~302 nm excitation to a Rydberg state. Do not use the older generic “394 nm + IR” sketch as the default gate design.',
-    ],
-    tips: 'Atom Computing and academic Yb tweezer groups now use Yb nuclear-spin/clock-state structure for scalable neutral-atom gates. The green MOT at 556 nm is the workhorse cooling stage; the 578 nm clock laser and 302 nm UV Rydberg beam are the hard quantum-computing-specific additions.',
-  },
+    'Yb-171': {
+      label: '¹⁷¹Yb', color: '#2dd4bf',
+      desc: 'Fermionic ytterbium with I=1/2 nuclear spin qubit. Clock at 578 nm; current tweezer-gate work uses 302 nm excitation from ³P₀ to Rydberg states.',
+      lockArch: '<strong>Broad &amp; narrow cooling:</strong> 399 nm (798→SHG) locked to Yb atomic beam; 556 nm (1112→SHG) PDH-locked to a moderate-finesse ULE cavity (~kHz). <strong>Repumpers:</strong> 649 &amp; 770 nm wavemeter-locked. <strong>Quantum stack:</strong> 578 nm clock laser (1156→SHG) locked to sub-Hz ULE cavity with FNC; 302 nm UV Rydberg (604→SHG) cavity-locked and free-space delivered.',
+      beams: [
+        { label:'Blue MOT (¹S₀→¹P₁)', nm:399, cat:'cool', source:'SHG from 798 nm ECDL+TA', sourceType:'shg', power:30, fiber:true, aom:'AOM', use:'Broad-line MOT (Γ/2π=28 MHz); primary capture from oven beam',
+          transition:'6s² ¹S₀ → 6s6p ¹P₁', gamma:'2π × 28 MHz', lw:'<1 MHz', lock:'Atomic beam fluorescence', fiberType:'UV-grade PM405 / free-space', iso:'≥40 dB (on 798)', ext:'AOM + shutter', rin:'<1% RMS', detuning:'−1Γ to −1.5Γ',
+          notes:'Expect gradual photodarkening of standard FC/APC connectors at 399 nm; keep fiber input power conservative and inspect end-faces regularly.' },
+        { label:'Green MOT (¹S₀→³P₁)', nm:556, cat:'cool', source:'DPSS or fiber laser (SHG 1112 nm)', sourceType:'shg', power:15, fiber:true, aom:'AOM', use:'Narrow intercombination MOT (Γ/2π=182 kHz); T_D=4.4 μK',
+          transition:'6s² ¹S₀ → 6s6p ³P₁', gamma:'2π × 182 kHz', lw:'<10 kHz', lock:'PDH to ULE cavity', fiberType:'PM460-HP / PM530', iso:'≥40 dB (on 1112)', ext:'AOM + shutter', rin:'<0.5% RMS', detuning:'−5Γ to −20Γ (capture)',
+          notes:'Workhorse cooling, state-prep, and tweezer-imaging cooling line; broad enough to be far easier to lock than Sr 689 nm while still reaching μK temperatures.' },
+        { label:'Repumper (³P₀→³S₁)', nm:649, cat:'cool', source:'ECDL', sourceType:'commercial', power:5, fiber:true, aom:'AOM', use:'Repumps from dark ³P₀ metastable state through ³S₁',
+          transition:'6s6p ³P₀ → 6s7s ³S₁', gamma:'MHz-scale', lw:'<1 MHz', lock:'Wavemeter lock', fiberType:'PM630-HP', iso:'≥35 dB', ext:'AOM / shutter', rin:'<2% RMS', detuning:'0Γ',
+          notes:'Also essential for resetting/mid-circuit erasure-converted qubits from the metastable ³P₀ manifold.' },
+        { label:'Repumper (³P₂→³S₁)', nm:770, cat:'cool', source:'ECDL', sourceType:'commercial', power:5, fiber:true, aom:'AOM', use:'Repumps from ³P₂ metastable state through ³S₁',
+          transition:'6s6p ³P₂ → 6s7s ³S₁', gamma:'MHz-scale', lw:'<1 MHz', lock:'Wavemeter lock', fiberType:'PM780-HP', iso:'≥35 dB', ext:'AOM / shutter', rin:'<2% RMS', detuning:'0Γ',
+          notes:'Recovers atoms leaking out of the ³P₁ / ¹P₁ cooling cycles into the long-lived ³P₂ state.' },
+        { label:'Optical trap (ODT)', nm:1064, cat:'trap', source:'Yb fiber laser', sourceType:'commercial', power:5000, fiber:true, aom:'AOM (servo)', use:'Far-off-resonance dipole trap for fermionic Yb',
+          transition:'Far-off-resonant', gamma:'Very low scatter', lw:'<10 MHz', lock:'Free-running', fiberType:'PM1064-XP / LMA', iso:'≥35 dB', ext:'AOM (ramp)', rin:'<0.05% RMS', detuning:'Far red of 556 nm',
+          notes:'For ¹⁷¹Yb tweezer arrays, 532 nm or 759 nm magic wavelengths are commonly chosen instead of 1064 nm depending on whether magic ground-state or clock-state trapping is desired.' },
+        { label:'Clock probe (¹S₀→³P₀)', nm:578, cat:'quantum', source:'SHG from 1156 nm fiber laser', sourceType:'shg', power:1, fiber:true, aom:'AOM', use:'Optical clock interrogation at ≈518,295,836,590,864 Hz; natural linewidth ~10 mHz',
+          transition:'6s² ¹S₀ → 6s6p ³P₀', gamma:'~10 mHz', lw:'<1 Hz (PDH ULE)', lock:'PDH to ULE + FNC', fiberType:'FNC PM460/PM630', iso:'≥60 dB (on 1156)', ext:'AOM + shutter', rin:'<0.1% RMS', detuning:'Locked to clock ref',
+          notes:'Shelves nuclear-spin qubits between ¹S₀ and ³P₀ for ultra-long coherence, mid-circuit readout, and Rydberg gate initialization.' },
+        { label:'Rydberg excitation', nm:302, cat:'quantum', source:'SHG from ~604 nm', sourceType:'shg', power:20, fiber:false, aom:'AOM / fast switch', use:'Atom Computing/Muniz-style gate: ³P₀→Rydberg ³S₁ after 578 nm shelving',
+          transition:'6s6p ³P₀ → 6s n s ³S₁', gamma:'kHz-scale Rydberg width', lw:'<1–10 kHz (ULE)', lock:'604 nm PDH to ULE', fiberType:'Free-space UV only', iso:'≥60 dB (on 604)', ext:'Fast UV AOM / pulse', rin:'<0.2% RMS', detuning:'Single-photon resonant',
+          notes:'Single-photon UV excitation eliminates the intermediate-state scattering of two-photon alkali schemes, but demands UV fused-silica optics, enclosed beam paths, and strict OD 5+ UV eyewear.' },
+        { label:'Optical pumping (556)', nm:556, cat:'img', source:'Shared green MOT', sourceType:'shg', power:1, fiber:true, aom:'AOM + σ± pol. control', use:'Nuclear spin state preparation: select m_I = ±1/2',
+          transition:'6s² ¹S₀ → 6s6p ³P₁ (F′=1/2)', gamma:'2π × 182 kHz', lw:'<10 kHz', lock:'Shared 556 master', fiberType:'PM fiber + clean-up PBS', iso:'Shared', ext:'AOM + shutter', rin:'<0.5% RMS', detuning:'Resolved F′=1/2',
+          notes:'Clean σ± circular polarization after the fiber is critical for >99% nuclear-spin initialization.' },
+        { label:'Lattice / tweezer (magic λ)', nm:759, cat:'trap', source:'Ti:Saph or 759 nm diode/TA', sourceType:'commercial', power:500, fiber:true, aom:'AOM (servo)', use:'1D/3D magic lattice at λ_magic=759.35 nm (Barber 2008, PRL 100, 103002)',
+          transition:'Magic λ for ¹S₀/³P₀', gamma:'Low scatter', lw:'<1 MHz', lock:'Wavemeter / comb', fiberType:'PM780-HP (FC/APC)', iso:'≥40 dB', ext:'AOM (intensity servo)', rin:'<0.05% RMS', detuning:'759.35 nm (magic)',
+          notes:'Cancels the differential AC Stark shift between the ¹S₀ and ³P₀ clock states to first order.' }
+      ],
+      nlo: [
+        { title:'SHG: 798 nm → 399 nm', body:'798 nm ECDL + tapered amplifier (500 mW) doubled in BBO or PPKTP. 399 nm is UV — requires UV-grade optics and coatings throughout the beam path. Toptica TA-SHG or equivalent; ~30–50 mW at 399 nm typically.' },
+        { title:'SHG: 1112 nm → 556 nm', body:'1112 nm fiber laser or ECDL doubled in PPLN waveguide or resonant cavity. 556 nm green intercombination line. Alternatively, use a DPSS green laser (Coherent Verdi, M-Squared SolsTiS) tuned to 556 nm — but these are expensive.' },
+        { title:'SHG: 1156 nm → 578 nm', body:'The most challenging: 1156 nm fiber laser (telecoms edge) doubled in PPLN. Requires an ultra-narrow 1156 nm laser source (Redfern or NKT) + high-finesse ULE cavity at 578 nm for sub-Hz linewidth. Clock laser systems cost ~$200k. Alternatively, reference directly to an optical frequency comb.' },
+        { title:'SHG: ~604 nm → 302 nm', body:'For current ¹⁷¹Yb neutral-atom Rydberg-gate demonstrations, atoms are first shelved to ³P₀ with 578 nm light, then excited to Rydberg states with ~302 nm UV. This beam is a research-grade free-space UV system, not a standard catalog cooling laser.' }
+      ],
+      warnings: [
+        '399 nm UV beam: standard fiber FC/APC connectors degrade over weeks–months due to UV photodarkening. Use free-space propagation or UV-grade fibers (custom-annealed) for the 399 nm arm.',
+        'Clock laser at 578 nm: clock-state coherence time T₂* > 30 s (Ma et al. 2022) — any mechanical vibration or drift in the beam path during interrogation destroys the signal. Actively stabilize path length with fiber noise cancellation.',
+        '¹⁷¹Yb requires isotopic selectivity: natural Yb has 7 isotopes; the 399 nm oven beam contains all. Use a Zeeman slower + velocity-selective optical pumping at 556 nm to enrich for ¹⁷¹Yb before loading the MOT.',
+        'Rydberg excitation in tweezer-based ¹⁷¹Yb gate demonstrations is currently built around 578 nm clock shelving to ³P₀ followed by ~302 nm excitation to a Rydberg state. Do not use the older generic “394 nm + IR” sketch as the default gate design.'
+      ],
+      tips: 'Atom Computing and academic Yb tweezer groups now use Yb nuclear-spin/clock-state structure for scalable neutral-atom gates. The green MOT at 556 nm is the workhorse cooling stage; the 578 nm clock laser and 302 nm UV Rydberg beam are the hard quantum-computing-specific additions.'
+    },
 
-  'Dy-164': {
-    label: '¹⁶⁴Dy', color: '#f472b6',
-    desc: 'Highest magnetic moment (μ=10 μ_B) of any laser-cooled atom. Used for dipolar quantum gases, supersolids, and quantum droplets.',
-    beams: [
-      { label:'MOT cooling (broad)', nm:421, source:'ECDL + TA (blue diode)', sourceType:'commercial', power:200, fiber:true, aom:'AOM',                use:'Broad-line MOT at 421 nm (Γ/2π ≈ 32 MHz); initial capture' },
-      { label:'Narrow-line MOT',     nm:626, source:'ECDL',                  sourceType:'commercial', power:50,  fiber:true, aom:'AOM / EOM broadening', use:'Common narrow-line Dy MOT (Γ/2π ≈ 136 kHz) for direct ODT loading' },
-      { label:'Optical trap (ODT)', nm:1064, source:'Fiber laser',          sourceType:'commercial', power:5000, fiber:true, aom:'AOM',                 use:'Cross-beam optical trap; DDI (dipolar) physics requires pancake geometry' },
-      { label:'Imaging',             nm:421, source:'Shared MOT laser',     sourceType:'commercial', power:10,  fiber:true, aom:'AOM + shutter',        use:'Absorption imaging on broad blue transition' },
-    ],
-    nlo: [],
-    warnings: [
-      '421 nm blue: similar UV handling as Sr/Yb blue MOTs. Photodarkening in fibers, UV-grade optics required.',
-      'Dy has an extremely complex level structure (>10,000 levels below 50,000 cm⁻¹). The 421 nm transition is broad and useful for slowing/capture; 626 nm is the common narrow-line MOT transition. The 741 nm line exists and has been studied, but it is not the default modern Dy narrow-line MOT choice.',
-      'Dipolar anisotropy: Dy interactions depend on the relative orientation of the magnetic dipoles. The ODT geometry (aspect ratio, orientation relative to bias field) strongly affects what phase you access. Consult Pfau group (Stuttgart) publications before designing the trap.',
-    ],
-    tips: 'Pfau group (Stuttgart), Ferlaino group (Innsbruck), and Lev group (Stanford) are the three main Dy labs. The Pfau group discovered quantum droplets (2016) and the Ferlaino group observed supersolid phases (2019). Their supplementary materials are the best practical reference.',
-  },
-};
-
-/* ─── wavelength → visible color mapping ─── */
-function nmToColor(nm) {
-  if (!nm) return '#8c8066';
-  if (nm < 400) return '#7c3aed';
-  if (nm < 450) return '#6366f1';
-  if (nm < 490) return '#3b82f6';
-  if (nm < 530) return '#06b6d4';
-  if (nm < 570) return '#22c55e';
-  if (nm < 600) return '#eab308';
-  if (nm < 640) return '#f97316';
-  if (nm < 700) return '#ef4444';
-  if (nm < 810) return '#b91c1c';
-  return '#78350f';
-}
-
-/* ─── Build SVG block diagram ─── */
-function buildDiagram(beams, accentColor) {
-  const ROW = 60, TOP = 44, W = 780;
-  const H = TOP + beams.length * ROW + 16;
-  const C = { src:[10,105], aom:[130,100], del:[255,100], use:[380,180], pw:[590,60] };
-
-  let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="font-family:Inter,sans-serif;font-size:11px">
-  <defs>
-    <marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
-      <path d="M0,1 L0,6 L6,3.5 z" fill="var(--text-secondary)"/>
-    </marker>
-  </defs>`;
-
-  // Column headers
-  const headers = [['Source / Laser', 57], ['AOM / Control', 180], ['Delivery', 305], ['Chamber Use', 480], ['Power', 597]];
-  headers.forEach(([t, x]) => {
-    svg += `<text x="${x}" y="20" fill="var(--text-muted)" font-size="10" text-anchor="middle" font-weight="700" letter-spacing="0.06em">${t.toUpperCase()}</text>`;
-    svg += `<line x1="${x - 52}" y1="27" x2="${x + 52}" y2="27" stroke="var(--border-med)" stroke-width="1"/>`;
-  });
-
-  beams.forEach((b, i) => {
-    const y = TOP + i * ROW;
-    const cy = y + 20;
-    const col = nmToColor(b.nm);
-    const srcW = 110, boxH = 36;
-
-    // Source box
-    svg += `<rect x="8" y="${y}" width="${srcW}" height="${boxH}" rx="6" fill="${col}18" stroke="${col}55" stroke-width="1.2"/>`;
-    if (b.nm) {
-      svg += `<text x="${8 + srcW/2}" y="${y + 15}" fill="${col}" font-weight="700" font-size="12" text-anchor="middle">${b.nm} nm</text>`;
+    'Dy-164': {
+      label: '¹⁶⁴Dy', color: '#f472b6',
+      desc: 'Highest magnetic moment (μ=10 μ_B) of any laser-cooled atom. Used for dipolar quantum gases, supersolids, and quantum droplets.',
+      lockArch: '<strong>Broad stage:</strong> 421 nm blue ECDL+TA locked to a Dy hollow-cathode or atomic-beam fluorescence cell. <strong>Narrow stage:</strong> 626 nm ECDL locked to a moderate-finesse ULE cavity (~kHz) with EOM/AOM modulation to match the 136 kHz transition. <strong>Trap:</strong> Multi-watt 1064 nm (or 532/1064) crossed ODT.',
+      beams: [
+        { label:'MOT cooling (broad)', nm:421, cat:'cool', source:'ECDL + TA (blue diode)', sourceType:'commercial', power:200, fiber:true, aom:'AOM', use:'Broad-line MOT at 421 nm (Γ/2π ≈ 32 MHz); initial capture',
+          transition:'4f¹⁰6s² → 4f¹⁰6s6p (J=8→J′=9)', gamma:'2π × 32 MHz', lw:'<1 MHz', lock:'Atomic beam / HC lamp', fiberType:'PM405-XP / PM460-HP', iso:'≥40 dB', ext:'AOM + shutter', rin:'<1% RMS', detuning:'−1Γ to −2Γ',
+          notes:'High optical power at 421 nm accelerates fiber photodarkening; keep fibers short and inspect collimators periodically.' },
+        { label:'Narrow-line MOT', nm:626, cat:'cool', source:'ECDL / SHG option', sourceType:'commercial', power:50, fiber:true, aom:'AOM / EOM broadening', use:'Common narrow-line Dy MOT (Γ/2π ≈ 136 kHz) for direct ODT loading',
+          transition:'4f¹⁰6s² → intercombination (626 nm)', gamma:'2π × 136 kHz', lw:'<10–30 kHz', lock:'PDH to ULE cavity', fiberType:'PM630-HP (FC/APC)', iso:'≥40 dB', ext:'AOM + shutter', rin:'<0.5% RMS', detuning:'−10Γ to −30Γ',
+          notes:'Broadening via EOM/AOM helps capture from the 421 nm stage before narrowing down for final μK temperature.' },
+        { label:'Optical trap (ODT)', nm:1064, cat:'trap', source:'Yb fiber laser', sourceType:'commercial', power:5000, fiber:true, aom:'AOM (servo)', use:'Cross-beam optical trap; DDI physics requires pancake/tube geometry',
+          transition:'Far-off-resonant', gamma:'Low scatter', lw:'<10 MHz', lock:'Free-running', fiberType:'PM1064-XP / LMA', iso:'≥35 dB', ext:'AOM (intensity ramp)', rin:'<0.05% RMS', detuning:'Far red of 626 nm',
+          notes:'Verify orientation of the quantization magnetic field relative to the trap axes because dipolar interactions are strongly anisotropic.' },
+        { label:'Imaging (421)', nm:421, cat:'img', source:'Shared MOT laser', sourceType:'commercial', power:10, fiber:true, aom:'AOM + shutter', use:'Absorption imaging on broad blue transition',
+          transition:'421 nm cycling line', gamma:'2π × 32 MHz', lw:'<1 MHz', lock:'Shared 421 master', fiberType:'PM405-XP / free-space', iso:'Shared', ext:'AOM + shutter', rin:'<1% RMS', detuning:'0Γ',
+          notes:'High sensitivity to stray 421 nm leakage during evaporation; use a dedicated mechanical shutter in addition to the AOM.' }
+      ],
+      nlo: [],
+      warnings: [
+        '421 nm blue: similar UV handling as Sr/Yb blue MOTs. Photodarkening in fibers, UV-grade optics required.',
+        'Dy has an extremely complex level structure (>10,000 levels below 50,000 cm⁻¹). The 421 nm transition is broad and useful for slowing/capture; 626 nm is the common narrow-line MOT transition. The 741 nm line exists and has been studied, but it is not the default modern Dy narrow-line MOT choice.',
+        'Dipolar anisotropy: Dy interactions depend on the relative orientation of the magnetic dipoles. The ODT geometry (aspect ratio, orientation relative to bias field) strongly affects what phase you access. Consult Pfau group (Stuttgart) publications before designing the trap.'
+      ],
+      tips: 'Pfau group (Stuttgart), Ferlaino group (Innsbruck), and Lev group (Stanford) are the three main Dy labs. The Pfau group discovered quantum droplets (2016) and the Ferlaino group observed supersolid phases (2019). Their supplementary materials are the best practical reference.'
     }
-    svg += `<text x="${8 + srcW/2}" y="${y + 28}" fill="#5c503c" font-size="8.5" text-anchor="middle">${b.source.length > 22 ? b.source.slice(0,22)+'…' : b.source}</text>`;
-
-    // Arrow 1
-    svg += `<line x1="${8+srcW}" y1="${cy}" x2="128" y2="${cy}" stroke="var(--border-strong)" stroke-width="1.5" marker-end="url(#arr)"/>`;
-
-    // AOM box
-    svg += `<rect x="130" y="${y}" width="118" height="${boxH}" rx="6" fill="var(--bg-card)" stroke="#1e3a5f" stroke-width="1"/>`;
-    svg += `<text x="189" y="${y+15}" fill="var(--bg-card)" font-size="9.5" text-anchor="middle" font-weight="600">${b.aom && b.aom !== '—' ? (b.aom.length>18?b.aom.slice(0,18)+'…':b.aom) : 'Direct'}</text>`;
-    svg += `<text x="189" y="${y+28}" fill="#8c8066" font-size="8.5" text-anchor="middle">freq / intensity</text>`;
-
-    // Arrow 2
-    svg += `<line x1="249" y1="${cy}" x2="253" y2="${cy}" stroke="var(--border-strong)" stroke-width="1.5" marker-end="url(#arr)"/>`;
-
-    // Delivery box
-    const fibColor = b.fiber ? '#34d399' : '#f87171';
-    svg += `<rect x="255" y="${y}" width="108" height="${boxH}" rx="6" fill="var(--bg-card)" stroke="#1e3a5f" stroke-width="1"/>`;
-    svg += `<text x="309" y="${y+15}" fill="${fibColor}" font-size="9.5" text-anchor="middle" font-weight="600">${b.fiber ? 'Fiber (FC/APC)' : 'Free-space'}</text>`;
-    svg += `<text x="309" y="${y+28}" fill="#8c8066" font-size="8.5" text-anchor="middle">${b.fiber ? 'noise-cancelled' : 'alignment req.'}</text>`;
-
-    // Arrow 3
-    svg += `<line x1="364" y1="${cy}" x2="378" y2="${cy}" stroke="var(--border-strong)" stroke-width="1.5" marker-end="url(#arr)"/>`;
-
-    // Use box
-    const useText = b.use;
-    const words = useText.split(';')[0];
-    svg += `<rect x="380" y="${y}" width="188" height="${boxH}" rx="6" fill="var(--bg-card)" stroke="#1e3a5f" stroke-width="1"/>`;
-    svg += `<text x="474" y="${y+15}" fill="#5c503c" font-size="8.5" text-anchor="middle">${words.length>30?words.slice(0,30)+'…':words}</text>`;
-    svg += `<text x="474" y="${y+28}" fill="#8c8066" font-size="8" text-anchor="middle">${b.label}</text>`;
-
-    // Power
-    if (b.power) {
-      const pw = b.power >= 1000 ? (b.power/1000).toFixed(1)+' W' : b.power+' mW';
-      svg += `<text x="600" y="${cy + 5}" fill="#926a03" font-size="11" text-anchor="middle" font-weight="700">${pw}</text>`;
-    }
-  });
-
-  // Legend
-  const ly = H - 14;
-  svg += `<circle cx="12" cy="${ly}" r="5" fill="#1c805b"/><text x="20" y="${ly+4}" fill="var(--text-muted)" font-size="9">Fiber-coupled</text>`;
-  svg += `<circle cx="112" cy="${ly}" r="5" fill="#e20b0b"/><text x="120" y="${ly+4}" fill="var(--text-muted)" font-size="9">Free-space</text>`;
-
-  svg += '</svg>';
-  return svg;
-}
-
-/* ─── Source badge HTML ─── */
-function srcBadge(t) {
-  const map = { commercial:'<span class="source-badge src-commercial">Commercial</span>', shg:'<span class="source-badge src-shg">SHG</span>', sfg:'<span class="source-badge src-sfg">SFG</span>', thg:'<span class="source-badge src-thg">THG</span>' };
-  return map[t] || '';
-}
-
-/* ─── Render full planner output ─── */
-function renderAtom(key) {
-  const d = LASER_DB[key];
-  if (!d) return;
-
-  document.getElementById('planner-output').innerHTML = `
-    <div style="background:rgba(${hexToRgb(d.color)},0.06);border:1px solid rgba(${hexToRgb(d.color)},0.18);border-radius:var(--r-lg);padding:var(--sp-3) var(--sp-5);margin-bottom:var(--sp-5);display:flex;align-items:center;gap:var(--sp-3)">
-      <span style="font-size:1.5rem;font-weight:800;color:${d.color}">${d.label}</span>
-      <p style="margin:0;color:var(--text-secondary);font-size:.875rem">${d.desc}</p>
-    </div>
-
-    <h2 class="section-title"><span class="accent">02</span> Required Laser Beams</h2>
-    <div class="beam-table-wrap">
-      <table class="beam-table">
-        <thead>
-          <tr>
-            <th scope="col">Beam Purpose</th><th scope="col">Wavelength</th><th scope="col">Source Type</th><th scope="col">Typical Power</th><th scope="col">Fiber?</th><th scope="col">AOM / Control</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${d.beams.map(b => `
-            <tr>
-              <td style="color:var(--text-primary);font-weight:500">${b.label}</td>
-              <td>${b.nm ? `<span class="nm-badge" style="background:${nmToColor(b.nm)}22;color:${nmToColor(b.nm)};border:1px solid ${nmToColor(b.nm)}55">${b.nm} nm</span>` : '<span style="color:var(--text-muted)">RF/DC</span>'}</td>
-              <td>${srcBadge(b.sourceType)} <span style="font-size:.8rem;color:var(--text-muted);margin-left:4px">${b.source}</span></td>
-              <td style="font-weight:600;color:#926a03;font-family:var(--font-mono)">${b.power ? (b.power>=1000?(b.power/1000).toFixed(1)+' W':b.power+' mW') : '—'}</td>
-              <td class="${b.fiber?'fiber-ok':'fiber-no'}">${b.fiber?'Yes ✓':'Free-space'}</td>
-              <td style="color:var(--text-muted);font-size:.8rem">${b.aom||'—'}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
-
-    <h2 class="section-title"><span class="accent">03</span> System Block Diagram</h2>
-    <div class="diagram-wrap">${buildDiagram(d.beams, d.color)}</div>
-
-    ${d.nlo.length ? `
-    <h2 class="section-title"><span class="accent">04</span> Nonlinear Optics Required</h2>
-    <div class="nlo-grid">
-      ${d.nlo.map(n => `<div class="nlo-card"><h4>${n.title}</h4><p>${n.body}</p></div>`).join('')}
-    </div>` : ''}
-
-    <h2 class="section-title"><span class="accent">${d.nlo.length?'05':'04'}</span> Practical Warnings</h2>
-    <ul class="warn-list">
-      ${d.warnings.map(w => `<li class="warn-item"><span class="warn-icon">⚠️</span><span>${w}</span></li>`).join('')}
-    </ul>
-
-    <div style="background:rgba(56,189,248,0.06);border:1px solid rgba(56,189,248,0.18);border-radius:var(--r-lg);padding:var(--sp-4) var(--sp-5);margin-top:var(--sp-5)">
-      <div style="font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0678ab;margin-bottom:6px">Expert tip</div>
-      <p style="margin:0;font-size:.875rem;color:var(--text-secondary);line-height:1.7">${d.tips}</p>
-    </div>
-
-  `;
-}
-
-function hexToRgb(hex) {
-  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
-  return `${r},${g},${b}`;
-}
-
-/* ─── Init atom selector ─── */
-const sel = document.getElementById('atom-selector');
-Object.entries(LASER_DB).forEach(([key, d]) => {
-  const btn = document.createElement('button');
-  btn.className = 'atom-btn';
-  btn.textContent = d.label;
-  btn.title = d.desc;
-  btn.onclick = () => {
-    document.querySelectorAll('.atom-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    renderAtom(key);
   };
-  sel.appendChild(btn);
-});
+
+  var CAT_LABELS = {
+    all: 'All beams',
+    cool: 'Cooling & repump',
+    trap: 'Trap / lattice',
+    quantum: 'Rydberg / clock',
+    img: 'Imaging / OP'
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function hexToRgb(hex) {
+    var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    return r + ',' + g + ',' + b;
+  }
+  function fmtPower(mw) {
+    if (!mw) return '—';
+    return mw >= 1000 ? (mw / 1000).toFixed(mw >= 10000 ? 0 : 1) + ' W' : Math.round(mw) + ' mW';
+  }
+  function nmToColor(nm) {
+    if (!nm) return '#64748b';
+    if (nm < 400) return '#7c3aed';
+    if (nm < 450) return '#4f46e5';
+    if (nm < 490) return '#2563eb';
+    if (nm < 530) return '#0891b2';
+    if (nm < 570) return '#16a34a';
+    if (nm < 600) return '#ca8a04';
+    if (nm < 640) return '#ea580c';
+    if (nm < 700) return '#dc2626';
+    if (nm < 810) return '#991b1b';
+    return '#7c2d12';
+  }
+  function srcBadge(t) {
+    var map = {
+      commercial: '<span class="source-badge src-commercial">Commercial</span>',
+      shg: '<span class="source-badge src-shg">SHG</span>',
+      sfg: '<span class="source-badge src-sfg">SFG</span>',
+      thg: '<span class="source-badge src-thg">THG</span>'
+    };
+    return map[t] || '';
+  }
+
+  /* ── Clean white-background 2D wavelength color-coded SVG schematic ── */
+  function buildDiagram(beams) {
+    var ROW = 58, TOP = 46, W = 820;
+    var H = TOP + beams.length * ROW + 28;
+    var svg = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Laser delivery schematic from source through AOM, fiber or free-space delivery, to chamber use" style="font-family:Inter,sans-serif;font-size:11px;background:#ffffff">';
+    svg += '<defs><marker id="lpArr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0.5 L6,3 L0,5.5 z" fill="#475569"/></marker></defs>';
+
+    var headers = [['Source / Laser', 76], ['AOM & Lock', 238], ['Delivery', 382], ['Chamber Use', 562], ['Budget', 736]];
+    headers.forEach(function (h) {
+      svg += '<text x="' + h[1] + '" y="22" fill="#334155" font-size="9.5" text-anchor="middle" font-weight="700" letter-spacing="0.06em">' + h[0].toUpperCase() + '</text>';
+      svg += '<line x1="' + (h[1] - 58) + '" y1="30" x2="' + (h[1] + 58) + '" y2="30" stroke="#cbd5e1" stroke-width="1"/>';
+    });
+
+    beams.forEach(function (b, i) {
+      var y = TOP + i * ROW;
+      var cy = y + 20;
+      var col = nmToColor(b.nm);
+      var boxH = 40;
+
+      // Source box (wavelength color-coded)
+      svg += '<rect x="10" y="' + y + '" width="132" height="' + boxH + '" rx="6" fill="' + col + '14" stroke="' + col + '" stroke-width="1.4"/>';
+      svg += '<text x="76" y="' + (y + 16) + '" fill="' + col + '" font-weight="700" font-size="11.5" text-anchor="middle">' + (b.nm ? b.nm + ' nm' : 'RF / DC') + '</text>';
+      var srcTxt = b.source.length > 22 ? b.source.slice(0, 21) + '…' : b.source;
+      svg += '<text x="76" y="' + (y + 30) + '" fill="#334155" font-size="8.5" text-anchor="middle">' + esc(srcTxt) + '</text>';
+
+      // Arrow 1
+      svg += '<line x1="142" y1="' + cy + '" x2="164" y2="' + cy + '" stroke="#475569" stroke-width="1.3" marker-end="url(#lpArr)"/>';
+
+      // AOM & Lock box
+      svg += '<rect x="166" y="' + y + '" width="144" height="' + boxH + '" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>';
+      var aomTxt = b.aom && b.aom !== '—' ? (b.aom.length > 22 ? b.aom.slice(0, 21) + '…' : b.aom) : 'Direct / RF';
+      var lwTxt = b.lw || '—';
+      svg += '<text x="238" y="' + (y + 16) + '" fill="#0f172a" font-size="9.2" text-anchor="middle" font-weight="600">' + esc(aomTxt) + '</text>';
+      svg += '<text x="238" y="' + (y + 30) + '" fill="#475569" font-size="8.3" text-anchor="middle">Δν: ' + esc(lwTxt) + '</text>';
+
+      // Arrow 2
+      svg += '<line x1="310" y1="' + cy + '" x2="328" y2="' + cy + '" stroke="#475569" stroke-width="1.3" marker-end="url(#lpArr)"/>';
+
+      // Delivery box
+      var fibCol = b.fiber ? '#047857' : '#b91c1c';
+      svg += '<rect x="330" y="' + y + '" width="104" height="' + boxH + '" rx="6" fill="' + (b.fiber ? '#ecfdf5' : '#fef2f2') + '" stroke="' + fibCol + '" stroke-width="1"/>';
+      svg += '<text x="382" y="' + (y + 16) + '" fill="' + fibCol + '" font-size="9.2" text-anchor="middle" font-weight="700">' + (b.fiber ? 'PM Fiber' : 'Free-space') + '</text>';
+      var ft = b.fiberType ? (b.fiberType.length > 18 ? b.fiberType.slice(0, 17) + '…' : b.fiberType) : (b.fiber ? 'FC/APC' : 'Enclosed');
+      svg += '<text x="382" y="' + (y + 30) + '" fill="#334155" font-size="8" text-anchor="middle">' + esc(ft) + '</text>';
+
+      // Arrow 3
+      svg += '<line x1="434" y1="' + cy + '" x2="452" y2="' + cy + '" stroke="#475569" stroke-width="1.3" marker-end="url(#lpArr)"/>';
+
+      // Chamber Use box
+      svg += '<rect x="454" y="' + y + '" width="216" height="' + boxH + '" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>';
+      var useShort = b.use.split(';')[0];
+      if (useShort.length > 34) useShort = useShort.slice(0, 33) + '…';
+      svg += '<text x="562" y="' + (y + 16) + '" fill="#0f172a" font-size="9" text-anchor="middle" font-weight="600">' + esc(b.label) + '</text>';
+      svg += '<text x="562" y="' + (y + 30) + '" fill="#475569" font-size="8.2" text-anchor="middle">' + esc(useShort) + '</text>';
+
+      // Arrow 4 + Power
+      svg += '<line x1="670" y1="' + cy + '" x2="688" y2="' + cy + '" stroke="#475569" stroke-width="1.3" marker-end="url(#lpArr)"/>';
+      svg += '<rect x="690" y="' + (y + 4) + '" width="92" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1"/>';
+      svg += '<text x="736" y="' + (cy + 4) + '" fill="#92400e" font-size="10.5" text-anchor="middle" font-weight="700" font-family="JetBrains Mono,monospace">' + fmtPower(b.power) + '</text>';
+    });
+
+    var ly = H - 10;
+    svg += '<circle cx="18" cy="' + (ly - 3) + '" r="4.5" fill="#047857"/><text x="27" y="' + ly + '" fill="#334155" font-size="9">PM fiber-coupled (FC/APC)</text>';
+    svg += '<circle cx="182" cy="' + (ly - 3) + '" r="4.5" fill="#b91c1c"/><text x="191" y="' + ly + '" fill="#334155" font-size="9">Free-space preferred (UV / high peak intensity)</text>';
+    svg += '<text x="782" y="' + ly + '" fill="#64748b" font-size="8.5" text-anchor="end">Typical source budget (incl. loss margin)</text>';
+    svg += '</svg>';
+    return svg;
+  }
+
+  var state = { atom: null, cat: 'all', openIdx: 0 };
+
+  function updateBudgetCalc(d) {
+    var beamSel = document.getElementById('lpBudgetBeam');
+    var pAtomsEl = document.getElementById('lpBudgetTarget');
+    if (!beamSel || !pAtomsEl) return;
+    var bIdx = parseInt(beamSel.value, 10) || 0;
+    var beam = d.beams[bIdx] || d.beams[0];
+    var pAtoms = Math.max(0.1, parseFloat(pAtomsEl.value) || 10);
+
+    var isoLoss = parseFloat(document.getElementById('lpIsoLoss').value) || 0; // %
+    var aomEff = parseFloat(document.getElementById('lpAomEff').value) || 65; // %
+    var fibEff = parseFloat(document.getElementById('lpFibEff').value) || 100; // %
+    var miscEff = parseFloat(document.getElementById('lpMiscEff').value) || 90; // %
+    var margin = parseFloat(document.getElementById('lpMargin').value) || 25; // %
+
+    document.getElementById('lpIsoVal').textContent = (100 - isoLoss) + '% (' + isoLoss + '% loss)';
+    document.getElementById('lpAomVal').textContent = aomEff + '%';
+    document.getElementById('lpFibVal').textContent = fibEff + '%';
+    document.getElementById('lpMiscVal').textContent = miscEff + '%';
+    document.getElementById('lpMarginVal').textContent = '+' + margin + '%';
+
+    var eta = ((100 - isoLoss) / 100) * (aomEff / 100) * (fibEff / 100) * (miscEff / 100);
+    var rawSrc = pAtoms / Math.max(0.01, eta);
+    var reqSrc = rawSrc * (1 + margin / 100);
+
+    document.getElementById('lpEtaOut').textContent = (eta * 100).toFixed(1) + '%';
+    document.getElementById('lpLossDbOut').textContent = (-10 * Math.log10(Math.max(0.001, eta))).toFixed(2) + ' dB';
+    document.getElementById('lpReqOut').textContent = fmtPower(reqSrc);
+
+    var verdictEl = document.getElementById('lpVerdictOut');
+    if (beam && beam.power) {
+      if (beam.power >= reqSrc) {
+        verdictEl.className = 'lp-verdict ok';
+        verdictEl.textContent = 'Fits typical ' + fmtPower(beam.power) + ' budget (' + ((beam.power / reqSrc - 1) * 100).toFixed(0) + '% spare headroom)';
+      } else {
+        verdictEl.className = 'lp-verdict warn';
+        verdictEl.textContent = 'Above typical ' + fmtPower(beam.power) + ' budget — need TA/amp, fewer splits, or higher coupling η';
+      }
+    } else {
+      verdictEl.className = 'lp-verdict ok';
+      verdictEl.textContent = 'RF/synthesizer channel — optical loss budget does not apply.';
+    }
+
+    // Visual stacked bar of delivered vs lost power fractions
+    var fDeliv = eta * 100;
+    var fIso = (isoLoss / 100) * 100;
+    var fAom = ((100 - isoLoss) / 100) * (1 - aomEff / 100) * 100;
+    var fFib = ((100 - isoLoss) / 100) * (aomEff / 100) * (1 - fibEff / 100) * 100;
+    var fMisc = Math.max(0, 100 - fDeliv - fIso - fAom - fFib);
+    var bar = document.getElementById('lpLossBar');
+    if (bar) {
+      bar.innerHTML =
+        '<span class="lp-loss-seg" style="width:' + fDeliv.toFixed(1) + '%;background:#10b981" title="At atoms"></span>' +
+        '<span class="lp-loss-seg" style="width:' + fIso.toFixed(1) + '%;background:#6366f1" title="Isolator loss"></span>' +
+        '<span class="lp-loss-seg" style="width:' + fAom.toFixed(1) + '%;background:#f59e0b" title="AOM loss"></span>' +
+        '<span class="lp-loss-seg" style="width:' + fFib.toFixed(1) + '%;background:#ec4899" title="Fiber loss"></span>' +
+        '<span class="lp-loss-seg" style="width:' + fMisc.toFixed(1) + '%;background:#64748b" title="Mirrors/EOM/window loss"></span>';
+    }
+  }
+
+  function renderAtom(key) {
+    var d = LASER_DB[key];
+    if (!d) return;
+    if (state.atom !== key) { state.atom = key; state.cat = 'all'; state.openIdx = 0; }
+
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set('atom', key);
+      history.replaceState(null, '', u);
+    } catch (e) {}
+
+    var filtered = d.beams.map(function (b, idx) { return { b: b, idx: idx }; }).filter(function (x) {
+      return state.cat === 'all' || x.b.cat === state.cat;
+    });
+    var nloCount = d.beams.filter(function (b) { return b.sourceType === 'shg' || b.sourceType === 'sfg' || b.sourceType === 'thg'; }).length;
+    var fibCount = d.beams.filter(function (b) { return b.fiber; }).length;
+    var fsCount = d.beams.length - fibCount;
+    var tightest = d.beams.some(function (b) { return (b.lw || '').indexOf('<1 Hz') >= 0; }) ? '<1 Hz (ULE clock)'
+      : (d.beams.some(function (b) { return (b.lw || '').indexOf('<1 kHz') >= 0 || (b.lw || '').indexOf('<10 kHz') >= 0; }) ? '1–10 kHz (ULE)' : '100–200 kHz (SAS)');
+
+    var catCounts = { all: d.beams.length, cool: 0, trap: 0, quantum: 0, img: 0 };
+    d.beams.forEach(function (b) { if (catCounts[b.cat] !== undefined) catCounts[b.cat]++; });
+
+    var optBeams = d.beams.map(function (b, i) { return { b: b, i: i }; }).filter(function (x) { return !!x.b.power; });
+    var defBeam = optBeams[0] || { b: d.beams[0], i: 0 };
+    var defAtAtoms = Math.max(1, Math.round((defBeam.b.power || 50) * 0.35));
+    var defFibEff = defBeam.b.fiber ? 65 : 100;
+
+    var secNum = 2;
+    function nextSec() { var s = secNum < 10 ? '0' + secNum : String(secNum); secNum++; return s; }
+
+    var rowsHtml = filtered.map(function (x) {
+      var b = x.b, idx = x.idx, isOpen = state.openIdx === idx;
+      var mainRow = '<tr class="lp-row' + (isOpen ? ' is-open' : '') + '" data-row="' + idx + '">' +
+        '<td><button type="button" class="lp-row-btn" aria-expanded="' + (isOpen ? 'true' : 'false') + '" data-toggle="' + idx + '"><span class="lp-caret">▸</span><span>' + esc(b.label) + '<span class="lp-submeta">' + esc(b.transition || '') + '</span></span></button></td>' +
+        '<td>' + (b.nm ? '<span class="nm-badge" style="background:' + nmToColor(b.nm) + '1f;color:' + nmToColor(b.nm) + ';border:1px solid ' + nmToColor(b.nm) + '55">' + b.nm + ' nm</span>' : '<span style="color:var(--text-muted)">RF/DC</span>') + '</td>' +
+        '<td>' + srcBadge(b.sourceType) + '<span class="lp-submeta">' + esc(b.source) + '</span></td>' +
+        '<td style="font-family:var(--font-mono);font-size:.77rem;white-space:nowrap">' + esc(b.lw || '—') + '</td>' +
+        '<td style="font-size:.77rem">' + esc(b.lock || '—') + '</td>' +
+        '<td style="font-weight:700;color:#926a03;font-family:var(--font-mono);white-space:nowrap">' + fmtPower(b.power) + '</td>' +
+        '<td class="' + (b.fiber ? 'fiber-ok' : 'fiber-no') + '">' + (b.fiber ? 'PM fiber ✓' : 'Free-space') + '</td>' +
+        '</tr>';
+      if (!isOpen) return mainRow;
+      return mainRow + '<tr class="lp-detail-row"><td colspan="7"><div class="lp-detail-grid">' +
+        '<div class="lp-detail-item"><b>Natural linewidth Γ/2π</b><span>' + esc(b.gamma || '—') + '</span></div>' +
+        '<div class="lp-detail-item"><b>Operating detuning</b><span>' + esc(b.detuning || '—') + '</span></div>' +
+        '<div class="lp-detail-item"><b>AOM / Modulation</b><span>' + esc(b.aom || '—') + '</span></div>' +
+        '<div class="lp-detail-item"><b>Fiber / Path</b><span>' + esc(b.fiberType || '—') + '</span></div>' +
+        '<div class="lp-detail-item"><b>Faraday isolator</b><span>' + esc(b.iso || '—') + '</span></div>' +
+        '<div class="lp-detail-item"><b>Extinction / Shutter</b><span>' + esc(b.ext || '—') + '</span></div>' +
+        '<div class="lp-detail-item"><b>Intensity stability (RIN)</b><span>' + esc(b.rin || '—') + '</span></div>' +
+        '<div class="lp-detail-item"><b>Primary use</b><span>' + esc(b.use || '—') + '</span></div>' +
+        '<div class="lp-detail-note"><b>Experimentalist note:</b> ' + esc(b.notes || '') + '</div>' +
+        '</div></td></tr>';
+    }).join('');
+
+    var filterHtml = Object.keys(CAT_LABELS).filter(function (k) { return k === 'all' || catCounts[k] > 0; }).map(function (k) {
+      return '<button type="button" class="lp-filter-btn" data-cat="' + k + '" aria-pressed="' + (state.cat === k ? 'true' : 'false') + '">' + CAT_LABELS[k] + ' (' + catCounts[k] + ')</button>';
+    }).join('');
+
+    document.getElementById('planner-output').innerHTML =
+      '<div style="background:rgba(' + hexToRgb(d.color) + ',0.07);border:1px solid rgba(' + hexToRgb(d.color) + ',0.24);border-radius:var(--r-lg);padding:var(--sp-3) var(--sp-5);margin-bottom:var(--sp-4);display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap">' +
+        '<span style="font-size:1.6rem;font-weight:800;color:' + d.color + '">' + d.label + '</span>' +
+        '<p style="margin:0;color:var(--text-secondary);font-size:.875rem;flex:1 1 320px;line-height:1.55">' + esc(d.desc) + '</p>' +
+      '</div>' +
+
+      '<div class="lp-kpi-grid">' +
+        '<div class="lp-kpi"><div class="lp-kpi-lbl">Laser lines / arms</div><div class="lp-kpi-val">' + d.beams.length + ' channels</div><div class="lp-kpi-sub">' + catCounts.cool + ' cool/repump · ' + catCounts.quantum + ' Rydberg/clock</div></div>' +
+        '<div class="lp-kpi"><div class="lp-kpi-lbl">Source complexity</div><div class="lp-kpi-val">' + (d.beams.length - nloCount) + ' commercial · ' + nloCount + ' NLO</div><div class="lp-kpi-sub">' + (nloCount ? 'Includes SHG/SFG stages' : 'No nonlinear doubling') + '</div></div>' +
+        '<div class="lp-kpi"><div class="lp-kpi-lbl">Delivery split</div><div class="lp-kpi-val">' + fibCount + ' fiber · ' + fsCount + ' free-space</div><div class="lp-kpi-sub">Free-space for UV / peak power</div></div>' +
+        '<div class="lp-kpi"><div class="lp-kpi-lbl">Tightest linewidth</div><div class="lp-kpi-val">' + tightest + '</div><div class="lp-kpi-sub">Locking master sets table complexity</div></div>' +
+      '</div>' +
+
+      '<div class="lp-hier"><strong>Locking &amp; frequency hierarchy:</strong> ' + d.lockArch + '</div>' +
+
+      '<div class="lp-dyn-h" role="heading" aria-level="2"><span class="accent">' + nextSec() + '</span> Required Laser Beams &amp; Specs</div>' +
+      '<div class="lp-filters" role="group" aria-label="Filter beams by subsystem">' + filterHtml + '<span class="lp-hint">Click any row to inspect Γ, detuning, isolator, fiber &amp; extinction specs</span></div>' +
+      '<div class="beam-table-wrap"><table class="beam-table"><thead><tr>' +
+        '<th scope="col">Beam / Transition</th><th scope="col">Wavelength</th><th scope="col">Source</th><th scope="col">Linewidth Δν</th><th scope="col">Freq. Lock</th><th scope="col">Typical Power</th><th scope="col">Delivery</th>' +
+      '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+
+      '<div class="lp-dyn-h" role="heading" aria-level="2"><span class="accent">' + nextSec() + '</span> Optical Power-Loss Budget Calculator</div>' +
+      '<div class="lp-budget">' +
+        '<div class="lp-budget-top">' +
+          '<div class="lp-field"><label for="lpBudgetBeam">Select beam</label><select id="lpBudgetBeam">' +
+            optBeams.map(function (x) { return '<option value="' + x.i + '">' + esc(x.b.label) + (x.b.nm ? ' (' + x.b.nm + ' nm)' : '') + ' — typ. ' + fmtPower(x.b.power) + '</option>'; }).join('') +
+          '</select></div>' +
+          '<div class="lp-field" style="max-width:210px"><label for="lpBudgetTarget">Target power at atoms (mW)</label><input id="lpBudgetTarget" type="number" min="0.1" step="0.5" value="' + defAtAtoms + '"></div>' +
+        '</div>' +
+        '<div class="lp-sliders">' +
+          '<div class="lp-slider-box"><div class="lp-slider-head"><span>Faraday isolator</span><b id="lpIsoVal">90% (10% loss)</b></div><input id="lpIsoLoss" type="range" min="0" max="25" step="1" value="10"></div>' +
+          '<div class="lp-slider-box"><div class="lp-slider-head"><span>AOM efficiency (1× or 2×)</span><b id="lpAomVal">62%</b></div><input id="lpAomEff" type="range" min="35" max="90" step="1" value="62"></div>' +
+          '<div class="lp-slider-box"><div class="lp-slider-head"><span>Fiber coupling (100% = free-space)</span><b id="lpFibVal">' + defFibEff + '%</b></div><input id="lpFibEff" type="range" min="40" max="100" step="1" value="' + defFibEff + '"></div>' +
+          '<div class="lp-slider-box"><div class="lp-slider-head"><span>Splitters, EOM &amp; windows</span><b id="lpMiscVal">88%</b></div><input id="lpMiscEff" type="range" min="50" max="100" step="1" value="88"></div>' +
+          '<div class="lp-slider-box"><div class="lp-slider-head"><span>Aging / alignment headroom</span><b id="lpMarginVal">+30%</b></div><input id="lpMargin" type="range" min="0" max="60" step="5" value="30"></div>' +
+        '</div>' +
+        '<div class="lp-budget-out">' +
+          '<div><div class="lp-out-lbl">End-to-end η</div><div class="lp-out-val" id="lpEtaOut">—</div></div>' +
+          '<div><div class="lp-out-lbl">Total insertion loss</div><div class="lp-out-val" id="lpLossDbOut">—</div></div>' +
+          '<div><div class="lp-out-lbl">Required source power</div><div class="lp-out-val" id="lpReqOut">—</div></div>' +
+          '<div id="lpVerdictOut" class="lp-verdict ok"></div>' +
+        '</div>' +
+        '<div class="lp-loss-bar" id="lpLossBar"></div>' +
+        '<div class="lp-loss-legend">' +
+          '<span><i style="background:#10b981"></i>Delivered to atoms</span>' +
+          '<span><i style="background:#6366f1"></i>Isolator loss</span>' +
+          '<span><i style="background:#f59e0b"></i>AOM diffraction loss</span>' +
+          '<span><i style="background:#ec4899"></i>Fiber coupling loss</span>' +
+          '<span><i style="background:#64748b"></i>Mirrors / EOM / windows</span>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="lp-dyn-h" role="heading" aria-level="2"><span class="accent">' + nextSec() + '</span> System Block Diagram (Wavelength-Coded)</div>' +
+      '<div class="diagram-wrap">' + buildDiagram(d.beams) + '</div>' +
+
+      (d.nlo.length ? (
+        '<div class="lp-dyn-h" role="heading" aria-level="2"><span class="accent">' + nextSec() + '</span> Nonlinear Optics Required</div>' +
+        '<div class="nlo-grid">' + d.nlo.map(function (n) { return '<div class="nlo-card"><div class="lp-card-h">' + esc(n.title) + '</div><p>' + esc(n.body) + '</p></div>'; }).join('') + '</div>'
+      ) : '') +
+
+      '<div class="lp-dyn-h" role="heading" aria-level="2"><span class="accent">' + nextSec() + '</span> Practical Warnings &amp; Gotchas</div>' +
+      '<ul class="warn-list">' + d.warnings.map(function (w) { return '<li class="warn-item"><span class="warn-icon">⚠️</span><span>' + esc(w) + '</span></li>'; }).join('') + '</ul>' +
+
+      '<div class="lp-callout"><div class="lp-callout-h">Experimentalist tip</div><p>' + esc(d.tips) + '</p></div>';
+
+    // Bind category filters
+    document.querySelectorAll('.lp-filter-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.cat = btn.getAttribute('data-cat');
+        state.openIdx = -1;
+        renderAtom(key);
+      });
+    });
+
+    // Bind expandable beam rows
+    document.querySelectorAll('.lp-row').forEach(function (tr) {
+      tr.addEventListener('click', function () {
+        var idx = parseInt(tr.getAttribute('data-row'), 10);
+        state.openIdx = (state.openIdx === idx) ? -1 : idx;
+        renderAtom(key);
+      });
+    });
+
+    // Bind budget calculator
+    var bSel = document.getElementById('lpBudgetBeam');
+    if (bSel) {
+      bSel.addEventListener('change', function () {
+        var beam = d.beams[parseInt(bSel.value, 10) || 0];
+        if (beam) {
+          document.getElementById('lpBudgetTarget').value = Math.max(1, Math.round((beam.power || 20) * 0.35));
+          document.getElementById('lpFibEff').value = beam.fiber ? 65 : 100;
+        }
+        updateBudgetCalc(d);
+      });
+    }
+    ['lpBudgetTarget', 'lpIsoLoss', 'lpAomEff', 'lpFibEff', 'lpMiscEff', 'lpMargin'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('input', function () { updateBudgetCalc(d); });
+    });
+    updateBudgetCalc(d);
+  }
+
+  /* ── Init atom selector ── */
+  var sel = document.getElementById('atom-selector');
+  var q = new URLSearchParams(location.search);
+  var initialKey = q.get('atom');
+  if (!initialKey || !LASER_DB[initialKey]) initialKey = 'Rb-87';
+
+  Object.keys(LASER_DB).forEach(function (key) {
+    var d = LASER_DB[key];
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'atom-btn' + (key === initialKey ? ' active' : '');
+    btn.textContent = d.label;
+    btn.title = d.desc;
+    btn.setAttribute('data-atom', key);
+    btn.setAttribute('aria-pressed', String(key === initialKey));
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.atom-btn').forEach(function (b) {
+        var active = b.getAttribute('data-atom') === key;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      renderAtom(key);
+    });
+    sel.appendChild(btn);
+  });
+
+  renderAtom(initialKey);
+})();
 </script>
 
 <script src="../js/main.js?v=66"></script>

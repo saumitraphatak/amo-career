@@ -44,51 +44,130 @@
 
   <style>
     /* ── Learning map ── */
-    :root { --lm: #3d3f8f; --lm-soft: rgba(61,63,143,.07); --lm-line: rgba(61,63,143,.24);
-            --ln-build: #a13c1c; --ln-trap: #2c4a63; --ln-qc: #0f6b5f; --ln-career: #7a5a12; --lm-edge: rgba(60,50,30,.22); }
-    [data-theme="dark"] { --lm: #a5b4fc; --lm-soft: rgba(165,180,252,.07); --lm-line: rgba(165,180,252,.24);
-            --ln-build: #f0916b; --ln-trap: #8fbde0; --ln-qc: #5eead4; --ln-career: #fbbf24; --lm-edge: rgba(226,232,240,.16); }
+    :root {
+      --lm: #3d3f8f; --lm-ink: #ffffff; --lm-soft: rgba(61,63,143,.07); --lm-soft-strong: rgba(61,63,143,.14); --lm-line: rgba(61,63,143,.24);
+      --ln-build: #a13c1c; --ln-trap: #2c4a63; --ln-qc: #0f6b5f; --ln-career: #7a5a12;
+      --lm-edge: rgba(60,50,30,.19); --lm-next: #047857;
+    }
+    [data-theme="dark"] {
+      --lm: #a5b4fc; --lm-ink: #0f1330; --lm-soft: rgba(165,180,252,.08); --lm-soft-strong: rgba(165,180,252,.17); --lm-line: rgba(165,180,252,.26);
+      --ln-build: #f0916b; --ln-trap: #8fbde0; --ln-qc: #5eead4; --ln-career: #fbbf24;
+      --lm-edge: rgba(226,232,240,.14); --lm-next: #34d399;
+    }
     .page-hero .page-hero-eyebrow { color: #2e3070 !important; } [data-theme="dark"] .page-hero .page-hero-eyebrow { color: #c7d2fe !important; }
-    .lm-bar { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; padding: .8rem 1rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; margin: 0 0 1rem; }
-    .lm-bar label, .lm-bar .lm-fl { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
-    .lm-bar select { font: inherit; font-size: .9rem; padding: .3rem .5rem; border-radius: 8px; border: 1px solid var(--border-med); background: var(--bg-surface); color: var(--text-primary); max-width: 100%; }
-    .lm-roles { display: flex; flex-wrap: wrap; gap: .35rem; }
-    .lm-roles button, .lm-clear { font: inherit; font-size: .8rem; cursor: pointer; border-radius: 999px; padding: .22rem .65rem; color: var(--text-primary); background: transparent; border: 1px solid var(--border-med); }
-    .lm-roles button[aria-pressed="true"] { border-color: var(--lm); background: var(--lm-soft); color: var(--lm); }
+
+    /* Quick 3-step explainer strip */
+    .lm-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin: 0 0 1rem; }
+    .lm-step { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: .68rem .85rem; display: flex; gap: .6rem; align-items: flex-start; min-width: 0; }
+    .lm-step-n { flex-shrink: 0; width: 1.45rem; height: 1.45rem; border-radius: 999px; background: var(--lm-soft-strong); color: var(--lm); font-family: var(--font-mono); font-size: .74rem; font-weight: 700; display: grid; place-items: center; }
+    .lm-step strong { display: block; font-size: .86rem; color: var(--text-primary); line-height: 1.3; }
+    .lm-step span { display: block; font-size: .79rem; color: var(--text-muted); line-height: 1.4; margin-top: .12rem; }
+
+    /* Control toolbar */
+    .lm-bar { display: flex; flex-direction: column; gap: .65rem; padding: .85rem 1rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; margin: 0 0 1rem; }
+    .lm-bar-row { display: flex; flex-wrap: wrap; gap: .55rem .9rem; align-items: center; min-width: 0; }
+    .lm-bar-group { display: inline-flex; flex-wrap: wrap; gap: .45rem; align-items: center; min-width: 0; }
+    .lm-bar label, .lm-bar .lm-fl { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
+    .lm-bar select { font: inherit; font-size: .88rem; padding: .3rem .55rem; border-radius: 8px; border: 1px solid var(--border-med); background: var(--bg-surface); color: var(--text-primary); max-width: 100%; }
+    .lm-roles { display: flex; flex-wrap: wrap; gap: .35rem; min-width: 0; }
+    .lm-roles button, .lm-clear, .lm-chip-btn { font: inherit; font-size: .79rem; cursor: pointer; border-radius: 999px; padding: .24rem .66rem; color: var(--text-primary); background: transparent; border: 1px solid var(--border-med); transition: border-color .15s, background .15s, color .15s; line-height: 1.3; }
+    .lm-roles button:hover, .lm-chip-btn:hover { border-color: var(--lm); }
+    .lm-roles button[aria-pressed="true"] { border-color: var(--lm); background: var(--lm-soft-strong); color: var(--lm); font-weight: 600; }
+    .lm-clear { border-color: transparent; color: var(--text-muted); text-decoration: underline; padding: .2rem .45rem; font-size: .77rem; }
+    .lm-clear:hover { color: var(--text-primary); }
+    .lm-mode-toggle { margin-left: auto; display: inline-flex; border: 1px solid var(--border-med); border-radius: 999px; padding: 2px; background: var(--bg-surface); }
+    .lm-mode-toggle button { font: inherit; font-size: .76rem; border: 0; border-radius: 999px; padding: .2rem .66rem; background: transparent; color: var(--text-muted); cursor: pointer; font-weight: 500; }
+    .lm-mode-toggle button[aria-pressed="true"] { background: var(--lm); color: var(--lm-ink); }
+    .lm-overall { font-family: var(--font-mono); font-size: .73rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: .4rem; }
+    .lm-overall b { color: var(--lm); }
+
+    /* Main layout */
     .lm-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-    .lm-mapwrap { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: .6rem; overflow-x: auto; }
-    #lmSvg { display: block; width: 100%; min-width: 900px; height: auto; max-height: none !important; }
-    #lmSvg .lane-h { font: 600 12px Inter, sans-serif; }
-    #lmSvg .lane-bg { opacity: .05; }
-    #lmSvg .edge { fill: none; stroke: var(--lm-edge); stroke-width: 1.2; transition: opacity .2s; }
-    #lmSvg .edge.on { stroke: var(--lm); stroke-width: 2.2; opacity: 1; }
-    #lmSvg .node { cursor: pointer; transition: opacity .2s; }
-    #lmSvg .node rect { fill: var(--bg-surface); stroke-width: 1.6; }
-    #lmSvg .node text { font: 11.5px Inter, sans-serif; fill: var(--text-primary); pointer-events: none; }
-    #lmSvg .node .ch { font: 9.5px var(--font-mono); fill: var(--text-muted); }
-    #lmSvg .node.extra rect { stroke-dasharray: 4 3; }
-    #lmSvg .node:hover rect, #lmSvg .node:focus rect { stroke-width: 3; }
-    #lmSvg .node:focus { outline: none; }
-    #lmSvg .node:focus-visible rect { stroke: var(--lm); stroke-width: 3.5; }
-    #lmSvg.sel .node { opacity: .28; } #lmSvg.sel .edge { opacity: .25; }
-    #lmSvg.sel .node.on, #lmSvg.sel .node.tgt { opacity: 1; }
-    #lmSvg.sel .node.next { opacity: .7; }
-    #lmSvg .node.tgt rect { stroke-width: 3.4; }
-    #lmSvg .node.tgt text:not(.ch) { font-weight: 600; }
-    .lm-panel { background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid var(--lm); border-radius: 16px; padding: 1rem 1.1rem; order: -1; }
-    .lm-panel .lm-h { font: 600 1.05rem/1.35 var(--font-sans); margin: 0 0 .3rem; color: var(--text-primary); }
-    .lm-panel p { font-size: .88rem; color: var(--text-secondary); line-height: 1.6; margin: 0 0 .6rem; }
-    .lm-path { list-style: none; padding: 0; margin: .4rem 0 .6rem; counter-reset: st; columns: 3 260px; column-gap: 1.4rem; }
-    .lm-path li { break-inside: avoid; counter-increment: st; display: grid; grid-template-columns: 1.6rem 1fr; gap: .4rem; align-items: start; padding: .35rem 0; border-bottom: 1px solid var(--border); font-size: .88rem; line-height: 1.4; }
-    .lm-path li::before { content: counter(st); font-family: var(--font-mono); font-size: .74rem; color: var(--text-muted); padding-top: .1rem; }
-    .lm-path a { color: var(--text-primary); text-decoration: none; }
+    .lm-panel { background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--lm); border-radius: 14px; padding: 1rem 1.15rem; }
+    .lm-panel-head { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: baseline; justify-content: space-between; margin-bottom: .3rem; }
+    .lm-panel .lm-h { font: 600 1.12rem/1.3 var(--font-serif, 'Source Serif 4', Georgia, serif); margin: 0; color: var(--text-primary); }
+    .lm-panel p { font-size: .89rem; color: var(--text-secondary); line-height: 1.6; margin: 0 0 .55rem; }
+    .lm-quick { display: flex; flex-wrap: wrap; gap: .38rem; margin-top: .35rem; align-items: center; }
+    .lm-quick-lbl { font-family: var(--font-mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); margin-right: .15rem; }
+    .lm-chip-btn { background: var(--lm-soft); border-color: var(--lm-line); color: var(--lm); font-weight: 500; }
+    .lm-prog-wrap { display: inline-flex; align-items: center; gap: .5rem; font-family: var(--font-mono); font-size: .72rem; color: var(--text-muted); }
+    .lm-prog-bar { width: 96px; height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .lm-prog-fill { height: 100%; background: var(--lm); border-radius: 999px; transition: width .25s ease; }
+
+    /* Ordered reading path */
+    .lm-path { list-style: none; padding: 0; margin: .55rem 0 .65rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr)); gap: .45rem .8rem; }
+    .lm-path li { display: grid; grid-template-columns: 1.45rem 1.25rem minmax(0, 1fr); gap: .38rem; align-items: start; padding: .42rem .55rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-surface); font-size: .85rem; line-height: 1.35; min-width: 0; }
+    .lm-path li.tgt { border-color: var(--lm); background: var(--lm-soft); }
+    .lm-path li.is-done { opacity: .68; }
+    .lm-path li.is-done a { text-decoration: line-through; }
+    .lm-path .lm-ord { font-family: var(--font-mono); font-size: .72rem; color: var(--text-muted); padding-top: .14rem; font-weight: 600; }
+    .lm-path input[type="checkbox"] { margin: .18rem 0 0; accent-color: var(--lm); cursor: pointer; width: .95rem; height: .95rem; }
+    .lm-path a { color: var(--text-primary); text-decoration: none; font-weight: 500; }
     .lm-path a:hover { text-decoration: underline; }
-    .lm-path small { display: block; color: var(--text-muted); font-size: .76rem; }
-    .lm-path li.tgt a { font-weight: 600; color: var(--lm); }
-    .lm-tag { font-family: var(--font-mono); font-size: .64rem; border: 1px solid currentColor; border-radius: 6px; padding: 0 .3rem; margin-left: .3rem; color: var(--lm); }
-    .lm-legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .8rem; color: var(--text-muted); margin: .6rem 0 0; }
+    .lm-path li.tgt a { font-weight: 700; color: var(--lm); }
+    .lm-path small { display: block; color: var(--text-muted); font-size: .72rem; margin-top: .1rem; }
+    .lm-tag { font-family: var(--font-mono); font-size: .61rem; border: 1px solid currentColor; border-radius: 5px; padding: 0 .3rem; margin-left: .28rem; color: var(--lm); vertical-align: 1px; text-transform: uppercase; letter-spacing: .04em; }
+    .lm-after { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin-top: .35rem; padding-top: .5rem; border-top: 1px dashed var(--border); font-size: .82rem; color: var(--text-secondary); }
+    .lm-after button { font: inherit; font-size: .77rem; color: var(--lm-next); border: 1px solid rgba(4,120,87,.3); background: rgba(4,120,87,.07); border-radius: 999px; padding: .16rem .56rem; cursor: pointer; }
+    [data-theme="dark"] .lm-after button { border-color: rgba(52,211,153,.32); background: rgba(52,211,153,.1); }
+    .lm-after button:hover { border-color: var(--lm-next); }
+
+    /* SVG Prerequisite Graph */
+    .lm-mapwrap { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: .6rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .lm-mapwrap[hidden] { display: none !important; }
+    #lmSvg { display: block; width: 100%; min-width: 920px; height: auto; max-height: none !important; }
+    #lmSvg .lane-h { font: 700 12.5px Inter, sans-serif; letter-spacing: .01em; }
+    #lmSvg .lane-sub { font: 500 10px 'JetBrains Mono', monospace; fill: var(--text-muted); }
+    #lmSvg .lane-bg { opacity: .055; }
+    #lmSvg .edge { fill: none; stroke: var(--lm-edge); stroke-width: 1.25; transition: opacity .18s, stroke .18s, stroke-width .18s; }
+    #lmSvg .edge.on { stroke: var(--lm); stroke-width: 2.4; opacity: 1; }
+    #lmSvg .edge.out { stroke: var(--lm-next); stroke-width: 2.1; opacity: .92; }
+    #lmSvg .edge.hov { stroke: var(--lm); stroke-width: 2.2; opacity: .95; }
+    #lmSvg .node { cursor: pointer; transition: opacity .18s; }
+    #lmSvg .node rect { fill: var(--bg-surface); stroke-width: 1.7; transition: stroke-width .15s, fill .15s; }
+    #lmSvg .node text { font: 11.2px Inter, sans-serif; fill: var(--text-primary); pointer-events: none; }
+    #lmSvg .node .ch { font: 9.2px 'JetBrains Mono', monospace; fill: var(--text-muted); }
+    #lmSvg .node .chk { font: 700 10px Inter, sans-serif; fill: var(--lm-next); }
+    #lmSvg .node.extra rect { stroke-dasharray: 4 3; }
+    #lmSvg .node:hover rect, #lmSvg .node:focus rect { stroke-width: 2.8; }
+    #lmSvg .node:focus { outline: none; }
+    #lmSvg .node:focus-visible rect { stroke: var(--lm); stroke-width: 3.4; }
+    #lmSvg.sel .node { opacity: .22; } #lmSvg.sel .edge { opacity: .12; }
+    #lmSvg.sel .node.on, #lmSvg.sel .node.tgt { opacity: 1; }
+    #lmSvg.sel .node.next { opacity: .78; }
+    #lmSvg.sel .node.next rect { stroke: var(--lm-next); stroke-width: 2.1; }
+    #lmSvg .node.tgt rect { stroke-width: 3.4; fill: var(--lm-soft-strong); }
+    #lmSvg .node.tgt text:not(.ch) { font-weight: 700; }
+    #lmSvg .node.done rect { fill: rgba(4,120,87,.09); }
+    [data-theme="dark"] #lmSvg .node.done rect { fill: rgba(52,211,153,.11); }
+
+    /* Stage / Tier view */
+    .lm-stages { display: flex; flex-direction: column; gap: .9rem; }
+    .lm-stages[hidden] { display: none !important; }
+    .lm-stage-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: .85rem 1rem; }
+    .lm-stage-h { display: flex; flex-wrap: wrap; gap: .35rem .65rem; align-items: baseline; margin: 0 0 .6rem; padding-bottom: .35rem; border-bottom: 1px solid var(--border); }
+    .lm-stage-h strong { font: 600 .98rem/1.3 var(--font-serif, 'Source Serif 4', Georgia, serif); color: var(--text-primary); }
+    .lm-stage-h span { font-family: var(--font-mono); font-size: .7rem; color: var(--text-muted); }
+    .lm-stage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: .55rem; }
+    .lm-scard { border: 1px solid var(--border); border-left: 3.5px solid var(--sc-col, var(--lm)); border-radius: 10px; padding: .55rem .7rem; background: var(--bg-surface); text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: .18rem; transition: border-color .15s, background .15s; min-width: 0; }
+    .lm-scard:hover { border-color: var(--lm); }
+    .lm-scard.is-on { border-color: var(--lm); background: var(--lm-soft); }
+    .lm-scard.is-tgt { border-color: var(--lm); background: var(--lm-soft-strong); box-shadow: 0 0 0 1px var(--lm); }
+    .lm-scard.is-dim { opacity: .35; }
+    .lm-scard .lm-sc-top { font-family: var(--font-mono); font-size: .66rem; color: var(--text-muted); display: flex; justify-content: space-between; gap: .4rem; }
+    .lm-scard .lm-sc-name { font-size: .86rem; font-weight: 600; color: var(--text-primary); line-height: 1.3; }
+    .lm-scard .lm-sc-meta { font-family: var(--font-mono); font-size: .65rem; color: var(--text-muted); }
+
+    .lm-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.05rem; font-size: .79rem; color: var(--text-muted); margin: .65rem 0 0; align-items: center; }
     .lm-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 2px solid; margin-right: .3rem; vertical-align: -1px; }
-    .lm-note { font-size: .84rem; color: var(--text-muted); line-height: 1.6; max-width: 80ch; margin-top: 1rem; }
+    .lm-legend .lg-arrow { display: inline-block; width: 18px; height: 2px; background: var(--lm); margin-right: .3rem; vertical-align: 3px; border-radius: 2px; }
+    .lm-legend .lg-arrow.next { background: var(--lm-next); }
+    .lm-note { font-size: .84rem; color: var(--text-muted); line-height: 1.6; max-width: 82ch; margin-top: 1rem; }
+
+    @media (max-width: 720px) {
+      .lm-steps { grid-template-columns: 1fr; }
+      .lm-mode-toggle { margin-left: 0; }
+    }
   </style>
 </head>
 <body>
@@ -98,12 +177,11 @@
   <div class="page-hero" style="--page-color:#3d3f8f;--page-bg:rgba(61,63,143,0.06);--page-border:rgba(61,63,143,0.2);">
     <div class="container">
       <div class="page-hero-text">
-        <div class="page-hero-eyebrow" style="background:rgba(61,63,143,0.08);border-color:rgba(61,63,143,0.24);">🗺️ Start here · what builds on what</div>
+        <div class="page-hero-eyebrow" style="background:rgba(61,63,143,0.08);border-color:rgba(61,63,143,0.24);">🗺️ Dependency map · what to read first</div>
         <h1>The <span class="grad-text" style="--ga:#a5b4fc;--gb:#3d3f8f;">Learning</span> Map</h1>
         <p class="page-hero-desc">
-          Every chapter of the toolkit and the chapters it builds on, in one picture. Pick a page you want to understand, or a role you
-          are aiming for, and the map lights up everything you need first, then lists it in reading order. The links between chapters
-          are the prerequisites printed in <a href="../book/">the book</a>, so the map and the book always agree.
+          Pick any destination page — or a role you are aiming for — and this map traces backward through every chapter it depends on,
+          producing a shortest ordered reading list. Links follow the exact prerequisites printed in <a href="../book/">the book</a>.
         </p>
       </div>
     </div>
@@ -111,30 +189,45 @@
 
   <div class="page-content">
     <div class="container">
-      <div class="lm-bar" role="group" aria-label="Choose a goal">
-        <label for="lmTo">I want to reach</label>
-        <select id="lmTo"><option value="">choose a page…</option></select>
-        <span class="lm-fl">or work as</span>
-        <span class="lm-roles" id="lmRoles"></span>
-        <button type="button" class="lm-clear" id="lmClear">Clear</button>
+      <div class="lm-steps" aria-label="How the learning map works">
+        <div class="lm-step"><span class="lm-step-n">1</span><div><strong>Pick a goal</strong><span>Choose a target page, click any box on the map, or pick a career role.</span></div></div>
+        <div class="lm-step"><span class="lm-step-n">2</span><div><strong>See what comes first</strong><span>Prerequisites light up in indigo; pages it unlocks highlight in green.</span></div></div>
+        <div class="lm-step"><span class="lm-step-n">3</span><div><strong>Check off as you read</strong><span>Your reading progress saves locally in this browser — no account needed.</span></div></div>
+      </div>
+
+      <div class="lm-bar" role="group" aria-label="Choose a goal and display mode">
+        <div class="lm-bar-row">
+          <div class="lm-bar-group">
+            <label for="lmTo">I want to reach</label>
+            <select id="lmTo"><option value="">choose a page…</option></select>
+          </div>
+          <span class="lm-overall" id="lmOverall"></span>
+          <div class="lm-mode-toggle" role="group" aria-label="Map view mode" id="lmViewMode">
+            <button type="button" data-view="map" aria-pressed="true">Map view</button>
+            <button type="button" data-view="stages" aria-pressed="false">By stage</button>
+          </div>
+          <button type="button" class="lm-clear" id="lmClear">Clear</button>
+        </div>
+        <div class="lm-bar-row">
+          <span class="lm-fl">Or work as</span>
+          <span class="lm-roles" id="lmRoles"></span>
+        </div>
       </div>
 
       <div class="lm-layout">
+        <aside class="lm-panel" id="lmPanel" aria-live="polite"></aside>
+
         <div>
-          <div class="lm-mapwrap"><svg id="lmSvg" role="img" aria-label="Prerequisite map of all chapters; the reading path is listed in the panel."></svg></div>
+          <div class="lm-mapwrap" id="lmMapWrap"><svg id="lmSvg" role="img" aria-label="Prerequisite map of all chapters; the reading path is listed in the panel above."></svg></div>
+          <div class="lm-stages" id="lmStages" hidden></div>
           <div class="lm-legend" id="lmLegend"></div>
         </div>
-        <aside class="lm-panel" id="lmPanel" aria-live="polite">
-          <div class="lm-h" role="heading" aria-level="2">Pick a goal</div>
-          <p>Click any box, choose a page from the list, or pick a role. The map highlights what that goal needs, and this panel turns it into a reading list.</p>
-          <p>Each box is one chapter; lines run from a chapter to the ones that build on it. Columns are the four stories of the site.</p>
-        </aside>
       </div>
 
       <p class="lm-note">
-        Prerequisites come from the book's chapter openings (<code>book/_build/textbook-meta.json</code>), which were checked against each page.
-        A dashed box is a page that is not a book chapter; its prerequisites are given on this page. A reading path is the goal plus
-        everything it depends on, directly or through other chapters, in book order. Roles come from the <a href="roles.html">Skills to Roles</a> page.
+        Prerequisites come from the book's chapter openings (<code>book/_build/textbook-meta.json</code>), verified against each page.
+        A reading path contains the goal plus everything it depends on (directly or transitively), sorted so prerequisites appear before dependents.
+        Role definitions come from the <a href="roles.html">Skills to Roles</a> page.
       </p>
     </div>
   </div>
@@ -213,46 +306,130 @@
     { key: "roles", title: "Skills to Roles in AMO & Quantum Hardware", pre: ["qc-landscape"] }
   ];
   // @@CHAPTERS-END@@
-  /* Pages that are not book chapters: their prerequisites are an editorial choice made here. */
-  var EXTRA = [
-    { key: 'mid-circuit', tool: 'Mid-circuit & Erasure', icon: '🔍', story: 'quantum', after: 'atom-processor', pre: ['learn-quantum', 'imaging-calculator', 'atom-processor'] }
-  ];
+  /* Fallback metadata for chapters that live in js/main.js EXTRAS rather than NAV.build/trapImageCool/quantum/career.
+     Keeping this map prevents missing-NAV crashes while leaving the generated CHAPTERS block untouched. */
+  var FALLBACK_META = {
+    'slm-hologram': { story: 'build', tool: 'SLM Hologram Generator', icon: '🌀', extra: true },
+    'optical-bench': { story: 'build', tool: '2D Optical Bench', icon: '🔬', extra: true },
+    'debug-my-lab': { story: 'trap', tool: 'Debug My Lab', icon: '🛠️', extra: true },
+    'mid-circuit': { story: 'quantum', tool: 'Mid-circuit & Erasure', icon: '🔍', extra: true },
+    'roles': { story: 'career', tool: 'Skills to Roles', icon: '💼', extra: true }
+  };
+  var QUICK_GOALS = ['mot-designer', 'tweezer-designer', 'rydberg-calculator', 'atom-processor', 'remote-entanglement'];
+  var DONE_KEY = 'amo-learning-map-done';
+  var VIEW_KEY = 'amo-learning-map-view';
+
+  function storeGet(key) {
+    try {
+      if (window.AMOStore && typeof window.AMOStore.get === 'function') return window.AMOStore.get(key);
+      return localStorage.getItem(key);
+    } catch (e) { return null; }
+  }
+  function storeSet(key, val) {
+    try {
+      if (window.AMOStore && typeof window.AMOStore.set === 'function') { window.AMOStore.set(key, val); return; }
+      localStorage.setItem(key, val);
+    } catch (e) {}
+  }
+  function loadDone() {
+    try {
+      var raw = storeGet(DONE_KEY);
+      var obj = raw ? JSON.parse(raw) : {};
+      return (obj && typeof obj === 'object') ? obj : {};
+    } catch (e) { return {}; }
+  }
+  function saveDone(obj) {
+    try { storeSet(DONE_KEY, JSON.stringify(obj || {})); } catch (e) {}
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
 
   var NS = 'http://www.w3.org/2000/svg', $ = function (id) { return document.getElementById(id); };
   var STORIES = [
-    { id: 'build', name: 'Build a lab', list: NAV.build, col: 'var(--ln-build)' },
-    { id: 'trap', name: 'Run a first experiment', list: NAV.trapImageCool, col: 'var(--ln-trap)' },
-    { id: 'quantum', name: 'Build a quantum computer', list: NAV.quantum, col: 'var(--ln-qc)' },
-    { id: 'career', name: 'Start a career', list: NAV.career, col: 'var(--ln-career)' }
+    { id: 'build', name: 'Build a lab', list: (window.NAV && NAV.build) || [], col: 'var(--ln-build)' },
+    { id: 'trap', name: 'Run a first experiment', list: (window.NAV && NAV.trapImageCool) || [], col: 'var(--ln-trap)' },
+    { id: 'quantum', name: 'Build a quantum computer', list: (window.NAV && NAV.quantum) || [], col: 'var(--ln-qc)' },
+    { id: 'career', name: 'Start a career', list: (window.NAV && NAV.career) || [], col: 'var(--ln-career)' }
   ];
+  function findStory(id) {
+    for (var i = 0; i < STORIES.length; i++) if (STORIES[i].id === id) return STORIES[i];
+    return STORIES[0];
+  }
+
   var NODES = {}, ORDER = [];
   CHAPTERS.forEach(function (c, i) {
-    var st = STORIES.filter(function (s) { return s.list.some(function (n) { return n.key === c.key; }); })[0];
-    var nav = st.list.filter(function (n) { return n.key === c.key; })[0];
-    NODES[c.key] = { key: c.key, ch: i + 1, title: c.title, pre: c.pre, tool: nav.tool, icon: nav.icon, story: st, rank: i + 1 };
+    var st = null, nav = null;
+    for (var si = 0; si < STORIES.length; si++) {
+      var hit = STORIES[si].list.filter(function (n) { return n.key === c.key; })[0];
+      if (hit) { st = STORIES[si]; nav = hit; break; }
+    }
+    var fb = FALLBACK_META[c.key];
+    if (!st) st = findStory(fb ? fb.story : 'build');
+    var tool = nav ? nav.tool : (fb ? fb.tool : c.title);
+    var icon = nav ? nav.icon : (fb ? fb.icon : '📄');
+    var isExtra = !!(fb && fb.extra && !nav);
+    var pre = (c.pre || []).slice();
+    NODES[c.key] = { key: c.key, ch: i + 1, title: c.title, pre: pre, tool: tool, icon: icon, story: st, extra: isExtra, rank: i + 1 };
     ORDER.push(c.key);
   });
-  EXTRA.forEach(function (x) {
-    var st = STORIES.filter(function (s) { return s.id === x.story; })[0];
-    NODES[x.key] = { key: x.key, ch: null, title: null, pre: x.pre, tool: x.tool, icon: x.icon, story: st, extra: true, rank: NODES[x.after].rank + 0.5 };
-    ORDER.push(x.key);
-  });
-  ORDER.sort(function (a, b) { return NODES[a].rank - NODES[b].rank; });
-  var KIDS = {}; ORDER.forEach(function (k) { KIDS[k] = []; });
-  ORDER.forEach(function (k) { NODES[k].pre.forEach(function (p) { KIDS[p].push(k); }); });
 
-  /* depth = longest chain of prerequisites */
-  var depth = {};
-  function dep(k) { if (depth[k] !== undefined) return depth[k]; var n = NODES[k]; depth[k] = n.pre.length ? 1 + Math.max.apply(null, n.pre.map(dep)) : 0; return depth[k]; }
+  // Drop any prerequisite reference that is not present in NODES so the graph stays safe
+  ORDER.forEach(function (k) {
+    NODES[k].pre = NODES[k].pre.filter(function (p) { return !!NODES[p] && p !== k; });
+  });
+
+  var KIDS = {};
+  ORDER.forEach(function (k) { KIDS[k] = []; });
+  ORDER.forEach(function (k) {
+    NODES[k].pre.forEach(function (p) {
+      if (KIDS[p] && KIDS[p].indexOf(k) < 0) KIDS[p].push(k);
+    });
+  });
+
+  /* depth = longest chain of prerequisites (cycle-safe) */
+  var depth = {}, visiting = {};
+  function dep(k) {
+    if (depth[k] !== undefined) return depth[k];
+    if (visiting[k] || !NODES[k]) return 0;
+    visiting[k] = true;
+    var n = NODES[k];
+    depth[k] = n.pre.length ? 1 + Math.max.apply(null, n.pre.map(dep)) : 0;
+    delete visiting[k];
+    return depth[k];
+  }
   ORDER.forEach(dep);
 
-  /* layout: four story lanes; rows by depth, two boxes per row and lane */
-  var LW = 300, NW = 138, NH = 48, RH = 66, TOP = 56, row = {}, pos = {}, maxD = Math.max.apply(null, ORDER.map(function (k) { return depth[k]; }));
+  /* Topological sort: prerequisites always precede dependents, ties broken by book rank */
+  var TOPO = (function () {
+    var indeg = {}, out = [], queue = [];
+    ORDER.forEach(function (k) { indeg[k] = NODES[k].pre.length; });
+    ORDER.forEach(function (k) { if (indeg[k] === 0) queue.push(k); });
+    queue.sort(function (a, b) { return NODES[a].rank - NODES[b].rank; });
+    while (queue.length) {
+      var cur = queue.shift();
+      out.push(cur);
+      KIDS[cur].forEach(function (nx) {
+        indeg[nx] -= 1;
+        if (indeg[nx] === 0) {
+          queue.push(nx);
+          queue.sort(function (a, b) { return NODES[a].rank - NODES[b].rank; });
+        }
+      });
+    }
+    if (out.length < ORDER.length) {
+      ORDER.forEach(function (k) { if (out.indexOf(k) < 0) out.push(k); });
+    }
+    return out;
+  })();
+
+  /* Layout: four story lanes; rows by depth, two boxes per row and lane */
+  var LW = 300, NW = 138, NH = 48, RH = 66, TOP = 62, pos = {}, maxD = Math.max.apply(null, ORDER.map(function (k) { return depth[k]; }));
   var r0 = 0;
   for (var d = 0; d <= maxD; d++) {
     var used = 1, any = false;
     STORIES.forEach(function (st, li) {
-      var here = ORDER.filter(function (k) { return depth[k] === d && NODES[k].story === st; });
+      var here = TOPO.filter(function (k) { return depth[k] === d && NODES[k].story === st; });
       if (here.length) any = true;
       here.forEach(function (k, j) {
         var r = r0 + Math.floor(j / 2), inRow = Math.min(2, here.length - Math.floor(j / 2) * 2), slot = j % 2;
@@ -263,87 +440,305 @@
     });
     if (any) r0 += used;
   }
-  var H = TOP + r0 * RH + 8, svg = $('lmSvg');
+  var H = TOP + r0 * RH + 10, svg = $('lmSvg');
   svg.setAttribute('viewBox', '0 0 ' + (4 * LW) + ' ' + H);
 
   function el(tag, a, p) { var n = document.createElementNS(NS, tag); for (var k in a) n.setAttribute(k, a[k]); if (p) p.appendChild(n); return n; }
+
+  /* Arrowhead markers */
+  var defs = el('defs', {}, svg);
+  function addMarker(id, color) {
+    var m = el('marker', { id: id, viewBox: '0 0 8 8', refX: 6.5, refY: 4, markerWidth: 5.5, markerHeight: 5.5, orient: 'auto-start-reverse' }, defs);
+    el('path', { d: 'M 0 1 L 7 4 L 0 7 z', fill: color }, m);
+  }
+  addMarker('lmArr', 'var(--lm-edge)');
+  addMarker('lmArrOn', 'var(--lm)');
+  addMarker('lmArrOut', 'var(--lm-next)');
+
   STORIES.forEach(function (st, li) {
+    var count = ORDER.filter(function (k) { return NODES[k].story === st; }).length;
     el('rect', { x: li * LW + 4, y: 4, width: LW - 8, height: H - 8, rx: 12, class: 'lane-bg', style: 'fill:' + st.col }, svg);
-    el('text', { x: li * LW + LW / 2, y: 30, 'text-anchor': 'middle', class: 'lane-h', style: 'fill:' + st.col }, svg).textContent = st.name;
+    el('text', { x: li * LW + LW / 2, y: 27, 'text-anchor': 'middle', class: 'lane-h', style: 'fill:' + st.col }, svg).textContent = st.name;
+    el('text', { x: li * LW + LW / 2, y: 42, 'text-anchor': 'middle', class: 'lane-sub' }, svg).textContent = count + ' pages';
   });
+
   var gE = el('g', {}, svg), gN = el('g', {}, svg), EDGES = [];
-  ORDER.forEach(function (k) {
+  TOPO.forEach(function (k) {
     NODES[k].pre.forEach(function (p) {
-      var a = pos[p], b = pos[k], x1 = a.x + NW / 2, y1 = a.y + NH, x2 = b.x + NW / 2, y2 = b.y, my = (y1 + y2) / 2;
-      var e = el('path', { d: 'M' + x1 + ' ' + y1 + ' C ' + x1 + ' ' + (my + 10) + ', ' + x2 + ' ' + (my - 10) + ', ' + x2 + ' ' + y2, class: 'edge' }, gE);
+      var a = pos[p], b = pos[k], x1 = a.x + NW / 2, y1 = a.y + NH, x2 = b.x + NW / 2, y2 = b.y - 1, my = (y1 + y2) / 2;
+      var e = el('path', {
+        d: 'M' + x1 + ' ' + y1 + ' C ' + x1 + ' ' + (my + 10) + ', ' + x2 + ' ' + (my - 10) + ', ' + x2 + ' ' + y2,
+        class: 'edge',
+        'marker-end': 'url(#lmArr)'
+      }, gE);
       EDGES.push({ from: p, to: k, el: e });
     });
   });
-  function wrap(s, n) { var w = s.split(' '), lines = [''], i; for (i = 0; i < w.length; i++) { var t = lines[lines.length - 1]; if ((t + ' ' + w[i]).trim().length > n && t) lines.push(w[i]); else lines[lines.length - 1] = (t + ' ' + w[i]).trim(); } if (lines.length > 2) { lines = [lines[0], lines.slice(1).join(' ')]; if (lines[1].length > n) lines[1] = lines[1].slice(0, n - 1) + '…'; } return lines; }
-  ORDER.forEach(function (k) {
+
+  function wrap(s, n) {
+    var w = s.split(' '), lines = [''], i;
+    for (i = 0; i < w.length; i++) {
+      var t = lines[lines.length - 1];
+      if ((t + ' ' + w[i]).trim().length > n && t) lines.push(w[i]);
+      else lines[lines.length - 1] = (t + ' ' + w[i]).trim();
+    }
+    if (lines.length > 2) {
+      lines = [lines[0], lines.slice(1).join(' ')];
+      if (lines[1].length > n) lines[1] = lines[1].slice(0, n - 1) + '…';
+    }
+    return lines;
+  }
+
+  var DONE = loadDone();
+  var STATE = {};
+  var VIEW = storeGet(VIEW_KEY) === 'stages' ? 'stages' : 'map';
+
+  function updateEdgeMarkers(hoverKey, onSet) {
+    var hovPre = hoverKey ? ancestors([hoverKey]) : null;
+    var hovKids = {};
+    if (hoverKey) KIDS[hoverKey].forEach(function (k) { hovKids[k] = true; });
+    EDGES.forEach(function (e) {
+      var isOn = !!(onSet && onSet[e.from] && onSet[e.to]);
+      var isOut = !!(STATE.to && e.from === STATE.to) || !!(hoverKey && e.from === hoverKey);
+      var isHov = !!(hovPre && hovPre[e.from] && hovPre[e.to] && !isOn);
+      e.el.classList.toggle('on', isOn);
+      e.el.classList.toggle('out', isOut && !isOn);
+      e.el.classList.toggle('hov', isHov);
+      if (isOn || isHov) e.el.setAttribute('marker-end', 'url(#lmArrOn)');
+      else if (isOut) e.el.setAttribute('marker-end', 'url(#lmArrOut)');
+      else e.el.setAttribute('marker-end', 'url(#lmArr)');
+    });
+  }
+
+  var currentOn = {};
+  TOPO.forEach(function (k) {
     var n = NODES[k], p = pos[k];
-    var g = el('g', { class: 'node' + (n.extra ? ' extra' : ''), tabindex: 0, role: 'button', 'data-key': k,
-      'aria-label': n.tool + (n.ch ? ', chapter ' + n.ch : ', not a book chapter') + '. Show the reading path.' }, gN);
+    var g = el('g', {
+      class: 'node' + (n.extra ? ' extra' : ''),
+      tabindex: 0,
+      role: 'button',
+      'data-key': k,
+      'aria-label': n.tool + (n.ch ? ', chapter ' + n.ch : ', extra tool') + '. Show the reading path.'
+    }, gN);
     el('rect', { x: p.x, y: p.y, width: NW, height: NH, rx: 9, style: 'stroke:' + n.story.col }, g);
-    el('text', { x: p.x + 8, y: p.y + 13, class: 'ch' }, g).textContent = (n.ch ? 'Ch. ' + n.ch : 'extra') + '  ' + n.icon;
+    el('text', { x: p.x + 8, y: p.y + 13, class: 'ch' }, g).textContent = (n.extra ? 'extra' : 'Ch. ' + n.ch) + '  ' + n.icon;
+    var chk = el('text', { x: p.x + NW - 12, y: p.y + 13, class: 'chk', 'text-anchor': 'middle' }, g);
+    chk.textContent = DONE[k] ? '✓' : '';
     wrap(n.tool, 21).forEach(function (line, i) { el('text', { x: p.x + 8, y: p.y + 27 + i * 13 }, g).textContent = line; });
-    el('title', {}, g).textContent = n.tool + (n.title ? ' (book: ' + n.title + ')' : '');
+    el('title', {}, g).textContent = n.tool + (n.title ? ' — ' + n.title : '') + (n.pre.length ? ' (' + n.pre.length + ' prereq)' : ' (start here)');
     n.g = g;
+    n.chkEl = chk;
     g.addEventListener('click', function () { choose({ to: k }); });
     g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); choose({ to: k }); } });
+    g.addEventListener('mouseenter', function () { updateEdgeMarkers(k, currentOn); });
+    g.addEventListener('mouseleave', function () { updateEdgeMarkers(null, currentOn); });
   });
+
   $('lmLegend').innerHTML = STORIES.map(function (s) { return '<span><i style="border-color:' + s.col + '"></i>' + s.name + '</span>'; }).join('') +
-    '<span><i style="border-color:var(--text-muted);border-style:dashed"></i>not a book chapter</span>';
+    '<span><i style="border-color:var(--text-muted);border-style:dashed"></i>companion tool</span>' +
+    '<span><span class="lg-arrow"></span>prerequisite path</span>' +
+    '<span><span class="lg-arrow next"></span>unlocks next</span>';
+
+  /* Stage / tier view */
+  function stageTitle(d) {
+    if (d === 0) return 'Foundations (no prerequisites)';
+    if (d === 1) return 'Stage 1 · Core building blocks';
+    if (d === maxD) return 'Stage ' + d + ' · Advanced & comparative';
+    return 'Stage ' + d;
+  }
+  function renderStages(onSet, isT) {
+    var box = $('lmStages');
+    var hasSel = Object.keys(isT).length > 0;
+    var html = '';
+    for (var sd = 0; sd <= maxD; sd++) {
+      var list = TOPO.filter(function (k) { return depth[k] === sd; });
+      if (!list.length) continue;
+      html += '<section class="lm-stage-box"><div class="lm-stage-h"><strong>' + stageTitle(sd) + '</strong><span>' + list.length + ' page' + (list.length === 1 ? '' : 's') + '</span></div><div class="lm-stage-grid">';
+      list.forEach(function (k) {
+        var n = NODES[k];
+        var cls = 'lm-scard' + (isT[k] ? ' is-tgt' : (onSet[k] ? ' is-on' : (hasSel ? ' is-dim' : '')));
+        var meta = (n.pre.length ? n.pre.length + ' prereq' : 'start here') + (KIDS[k].length ? ' · unlocks ' + KIDS[k].length : '');
+        html += '<button type="button" class="' + cls + '" data-stage-go="' + k + '" style="--sc-col:' + n.story.col + '">' +
+          '<span class="lm-sc-top"><span>' + (n.extra ? 'extra' : 'Ch. ' + n.ch) + ' · ' + esc(n.story.name) + '</span><span>' + (DONE[k] ? '✓ done' : '') + '</span></span>' +
+          '<span class="lm-sc-name">' + n.icon + ' ' + esc(n.tool) + '</span>' +
+          '<span class="lm-sc-meta">' + meta + '</span>' +
+          '</button>';
+      });
+      html += '</div></section>';
+    }
+    box.innerHTML = html;
+    box.querySelectorAll('[data-stage-go]').forEach(function (btn) {
+      btn.addEventListener('click', function () { choose({ to: btn.getAttribute('data-stage-go') }); });
+    });
+  }
+
+  function applyView(v) {
+    VIEW = (v === 'stages') ? 'stages' : 'map';
+    storeSet(VIEW_KEY, VIEW);
+    $('lmMapWrap').hidden = VIEW !== 'map';
+    $('lmStages').hidden = VIEW !== 'stages';
+    $('lmViewMode').querySelectorAll('button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === VIEW));
+    });
+  }
+  $('lmViewMode').querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () { applyView(b.getAttribute('data-view')); });
+  });
+
+  function updateDoneIndicators() {
+    var doneCount = 0;
+    ORDER.forEach(function (k) {
+      var isDone = !!DONE[k];
+      if (isDone) doneCount++;
+      if (NODES[k].g) NODES[k].g.classList.toggle('done', isDone);
+      if (NODES[k].chkEl) NODES[k].chkEl.textContent = isDone ? '✓' : '';
+    });
+    var overall = $('lmOverall');
+    if (overall) overall.innerHTML = 'Progress: <b>' + doneCount + '</b> / ' + ORDER.length + ' read';
+  }
 
   /* controls */
   var sel = $('lmTo');
   STORIES.forEach(function (st) {
     var og = document.createElement('optgroup'); og.label = st.name;
-    ORDER.filter(function (k) { return NODES[k].story === st; }).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = NODES[k].icon + ' ' + NODES[k].tool; og.appendChild(o); });
+    TOPO.filter(function (k) { return NODES[k].story === st; }).forEach(function (k) {
+      var o = document.createElement('option');
+      o.value = k;
+      o.textContent = NODES[k].icon + ' ' + NODES[k].tool;
+      og.appendChild(o);
+    });
     sel.appendChild(og);
   });
   sel.addEventListener('change', function () { choose(sel.value ? { to: sel.value } : {}); });
-  var R = window.AMO_ROLES;
-  $('lmRoles').innerHTML = R.roles.map(function (r) { return '<button type="button" data-role="' + r.id + '" aria-pressed="false">' + r.icon + ' ' + r.name + '</button>'; }).join('');
-  $('lmRoles').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { choose({ role: b.getAttribute('data-role') }); }); });
+  var R = window.AMO_ROLES || { skills: {}, roles: [] };
+  $('lmRoles').innerHTML = (R.roles || []).map(function (r) {
+    return '<button type="button" data-role="' + esc(r.id) + '" aria-pressed="false">' + r.icon + ' ' + esc(r.name) + '</button>';
+  }).join('');
+  $('lmRoles').querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () { choose({ role: b.getAttribute('data-role') }); });
+  });
   $('lmClear').addEventListener('click', function () { choose({}); });
 
-  function ancestors(keys) { var seen = {}; (function up(list) { list.forEach(function (k) { if (seen[k] || !NODES[k]) return; seen[k] = true; up(NODES[k].pre); }); })(keys); return seen; }
-  function rolePages(role) { var out = []; role.skills.forEach(function (s) { R.skills[s].pages.forEach(function (p) { if (NODES[p] && out.indexOf(p) < 0) out.push(p); }); }); return out; }
+  function ancestors(keys) {
+    var seen = {};
+    (function up(list) {
+      list.forEach(function (k) {
+        if (seen[k] || !NODES[k]) return;
+        seen[k] = true;
+        up(NODES[k].pre);
+      });
+    })(keys);
+    return seen;
+  }
+  function rolePages(role) {
+    var out = [];
+    (role.skills || []).forEach(function (s) {
+      var sk = R.skills && R.skills[s];
+      if (!sk || !sk.pages) return;
+      sk.pages.forEach(function (p) { if (NODES[p] && out.indexOf(p) < 0) out.push(p); });
+    });
+    return out;
+  }
   function pageHref(k) { return k + '.html'; }
-  var STATE = {};
+
   function choose(st) {
-    STATE = st;
+    STATE = st || {};
     var targets = [], role = null;
-    if (st.to && NODES[st.to]) targets = [st.to];
-    else if (st.role) { role = R.roles.filter(function (r) { return r.id === st.role; })[0]; if (role) targets = rolePages(role); }
-    sel.value = st.to || '';
-    $('lmRoles').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(!!role && b.getAttribute('data-role') === role.id)); });
-    try { var u = new URL(location.href); u.searchParams.delete('to'); u.searchParams.delete('role'); if (st.to) u.searchParams.set('to', st.to); if (role) u.searchParams.set('role', role.id); history.replaceState(null, '', u); } catch (e) {}
-    var on = ancestors(targets), isT = {}; targets.forEach(function (k) { isT[k] = true; });
-    var next = {}; if (st.to) KIDS[st.to].forEach(function (k) { next[k] = true; });
+    if (STATE.to && NODES[STATE.to]) targets = [STATE.to];
+    else if (STATE.role && R.roles) {
+      role = R.roles.filter(function (r) { return r.id === STATE.role; })[0] || null;
+      if (role) targets = rolePages(role);
+    }
+    sel.value = STATE.to || '';
+    $('lmRoles').querySelectorAll('button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(!!role && b.getAttribute('data-role') === role.id));
+    });
+    try {
+      var u = new URL(location.href);
+      u.searchParams.delete('to');
+      u.searchParams.delete('role');
+      if (STATE.to) u.searchParams.set('to', STATE.to);
+      if (role) u.searchParams.set('role', role.id);
+      history.replaceState(null, '', u);
+    } catch (e) {}
+
+    var on = ancestors(targets), isT = {};
+    targets.forEach(function (k) { isT[k] = true; });
+    currentOn = on;
+    var next = {};
+    if (STATE.to && KIDS[STATE.to]) KIDS[STATE.to].forEach(function (k) { next[k] = true; });
+
     svg.classList.toggle('sel', targets.length > 0);
-    ORDER.forEach(function (k) { var g = NODES[k].g; g.classList.toggle('on', !!on[k]); g.classList.toggle('tgt', !!isT[k]); g.classList.toggle('next', !!next[k]); });
-    EDGES.forEach(function (e) { e.el.classList.toggle('on', !!(on[e.from] && on[e.to])); });
+    ORDER.forEach(function (k) {
+      var g = NODES[k].g;
+      g.classList.toggle('on', !!on[k]);
+      g.classList.toggle('tgt', !!isT[k]);
+      g.classList.toggle('next', !!next[k]);
+    });
+    updateEdgeMarkers(null, on);
+    renderStages(on, isT);
+    updateDoneIndicators();
+
     var panel = $('lmPanel');
     if (!targets.length) {
-      panel.innerHTML = '<div class="lm-h" role="heading" aria-level="2">Pick a goal</div><p>Click any box, choose a page from the list, or pick a role. The map highlights what that goal needs, and this panel turns it into a reading list.</p><p>Each box is one chapter; lines run from a chapter to the ones that build on it. Columns are the four stories of the site.</p>';
+      var chips = QUICK_GOALS.filter(function (k) { return !!NODES[k]; }).map(function (k) {
+        return '<button type="button" class="lm-chip-btn" data-go="' + k + '">' + NODES[k].icon + ' ' + esc(NODES[k].tool) + '</button>';
+      }).join('');
+      panel.innerHTML =
+        '<div class="lm-panel-head"><div class="lm-h" role="heading" aria-level="2">Where do you want to go?</div></div>' +
+        '<p>This map organizes all <b>' + ORDER.length + ' AMO Toolkit pages</b> into one prerequisite graph. Pick a destination page, click any box below, or choose a career role to generate a shortest ordered reading list.</p>' +
+        '<div class="lm-quick"><span class="lm-quick-lbl">Popular goals:</span>' + chips + '</div>';
+      panel.querySelectorAll('[data-go]').forEach(function (b) {
+        b.addEventListener('click', function () { choose({ to: b.getAttribute('data-go') }); });
+      });
       return;
     }
-    var path = ORDER.filter(function (k) { return on[k]; });
-    var head = role ? '<div class="lm-h" role="heading" aria-level="2">' + role.icon + ' ' + role.name + '</div><p>The ' + targets.length + ' pages this role draws on (marked “goal”), plus what they build on: <b>' + path.length + ' pages</b> in reading order. <a href="roles.html#role-' + role.id + '">What the role needs, skill by skill →</a></p>'
-      : '<div class="lm-h" role="heading" aria-level="2">' + NODES[st.to].icon + ' ' + NODES[st.to].tool + '</div><p>' + (path.length === 1 ? 'This page has no prerequisites: start here.' : 'To get the most from it, read these <b>' + path.length + ' pages</b> in order (the last one is your goal).') + '</p>';
-    var list = '<ol class="lm-path">' + path.map(function (k) {
+
+    var path = TOPO.filter(function (k) { return on[k]; });
+    var pathDone = path.filter(function (k) { return !!DONE[k]; }).length;
+    var pct = path.length ? Math.round((pathDone / path.length) * 100) : 0;
+    var progHtml = '<span class="lm-prog-wrap"><span>' + pathDone + ' / ' + path.length + ' done (' + pct + '%)</span><span class="lm-prog-bar"><span class="lm-prog-fill" style="width:' + pct + '%"></span></span></span>';
+    var head = role
+      ? '<div class="lm-panel-head"><div class="lm-h" role="heading" aria-level="2">' + role.icon + ' ' + esc(role.name) + '</div>' + progHtml + '</div>' +
+        '<p>The ' + targets.length + ' pages this role draws on (marked “goal”), plus every prerequisite they build on: <b>' + path.length + ' pages</b> in reading order. <a href="roles.html#role-' + esc(role.id) + '">Skill-by-skill breakdown →</a></p>'
+      : '<div class="lm-panel-head"><div class="lm-h" role="heading" aria-level="2">' + NODES[STATE.to].icon + ' ' + esc(NODES[STATE.to].tool) + '</div>' + progHtml + '</div>' +
+        '<p>' + (path.length === 1 ? 'This page has no prerequisites — start right here.' : 'Read these <b>' + path.length + ' pages</b> in order (your goal is last). Check off each page as you finish it.') + '</p>';
+
+    var list = '<ol class="lm-path">' + path.map(function (k, idx) {
       var n = NODES[k];
-      return '<li class="' + (isT[k] ? 'tgt' : '') + '"><span><a href="' + pageHref(k) + '">' + n.icon + ' ' + n.tool + '</a>' + (isT[k] && role ? '<span class="lm-tag">goal</span>' : '') +
-        '<small>' + (n.ch ? 'Book chapter ' + n.ch + ': ' + n.title : 'Not a book chapter') + '</small></span></li>';
+      var isDone = !!DONE[k];
+      return '<li class="' + (isT[k] ? 'tgt' : '') + (isDone ? ' is-done' : '') + '">' +
+        '<span class="lm-ord">' + (idx + 1) + '.</span>' +
+        '<input type="checkbox" data-done="' + k + '"' + (isDone ? ' checked' : '') + ' aria-label="Mark ' + esc(n.tool) + ' as read">' +
+        '<span><a href="' + pageHref(k) + '">' + n.icon + ' ' + esc(n.tool) + '</a>' +
+        (isT[k] && role ? '<span class="lm-tag">goal</span>' : '') +
+        '<small>' + (n.extra ? 'Companion tool · ' + esc(n.story.name) : 'Ch. ' + n.ch + ': ' + esc(n.title)) + '</small></span>' +
+        '</li>';
     }).join('') + '</ol>';
-    var nx = st.to ? KIDS[st.to] : [];
-    var after = nx.length ? '<p>Builds toward: ' + nx.map(function (k) { return '<a href="#" data-go="' + k + '">' + NODES[k].tool + '</a>'; }).join(', ') + '.</p>' : '';
+
+    var nx = STATE.to ? (KIDS[STATE.to] || []) : [];
+    var after = nx.length
+      ? '<div class="lm-after"><span>Unlocks next:</span>' + nx.map(function (k) {
+          return '<button type="button" data-go="' + k + '">' + NODES[k].icon + ' ' + esc(NODES[k].tool) + ' →</button>';
+        }).join('') + '</div>'
+      : '';
+
     panel.innerHTML = head + list + after;
-    panel.querySelectorAll('[data-go]').forEach(function (a) { a.addEventListener('click', function (ev) { ev.preventDefault(); choose({ to: a.getAttribute('data-go') }); }); });
+    panel.querySelectorAll('[data-go]').forEach(function (a) {
+      a.addEventListener('click', function (ev) { ev.preventDefault(); choose({ to: a.getAttribute('data-go') }); });
+    });
+    panel.querySelectorAll('[data-done]').forEach(function (cb) {
+      cb.addEventListener('change', function () {
+        var key = cb.getAttribute('data-done');
+        if (cb.checked) DONE[key] = true; else delete DONE[key];
+        saveDone(DONE);
+        choose(STATE);
+      });
+    });
   }
-  window.AMOLearningMap = { nodes: NODES, order: ORDER, ancestors: ancestors, choose: choose };
+
+  window.AMOLearningMap = { nodes: NODES, order: TOPO, ancestors: ancestors, choose: choose };
+  applyView(VIEW);
   var q = new URLSearchParams(location.search);
   choose(q.get('to') ? { to: q.get('to') } : (q.get('role') ? { role: q.get('role') } : {}));
 })();
