@@ -8,3 +8,5 @@
 - **Deliberately hedged:** shot-diagram delays are illustrative (measure your own); no SU-Servo numbers (the manual text was not reached); commercial controllers named without specs; the nidaqmx AO example is written from the API (the docs show only an AI example).
 - Fastino rate: datasheet says 3 MS/s per channel, current gateware 2.55 MS/s; the page quotes 2.55. The sinara-core page says "2 MSPS"; not used.
 - `test_control_systems_page` pins the quoted numbers, the interactive elements and step 7.
+
+- 2026-12-31: Section 07 gained a cited cs-note "ARTIQ in daily use: lessons from the Hood Lab" (underflow and slack, break_realtime placement, silent-failure delays incl. 10 μs after zotino.set_dac, RPC type hints, large-array slowdown, AWG sync by UDP) from Peana thesis §3.2 and §2.4.5.

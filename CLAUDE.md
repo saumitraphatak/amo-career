@@ -663,6 +663,14 @@ Text in eq: \text{any text}  \rm{roman font}
 - `CITE_THESIS` holds the thesis citation (Purdue HAMMER, 2026); `CITE_PAPERS` + `CITE_RESEARCH` attach the paper a page is built on (laser-cooling and cooling-simulator: Phatak et al., PRA 110, 043116, 2024) and open that drawer by default. Add a page there when it is built on another of his papers.
 - The citation box gives attribution, not tracking: nobody is notified when a BibTeX entry is pasted. Tracking is Google Scholar alerts on the thesis and papers (Scholar is unlikely to index individual toolkit pages) plus web search for "AMO Toolkit".
 
+### Cite sources in the text itself (rule since 2026-12-31, at Saumitra's request)
+- Citing the paper or thesis a fact comes from is a standing habit for the whole site. Put the link in the sentence (or the callout's closing line), not only in a references list at the bottom.
+- **Hood Lab facts** (apparatus, lasers and locks, measured numbers, techniques, lessons) must link their source with the section: Phatak, PhD thesis (Purdue, 2026) `https://hammer.purdue.edu/articles/thesis/_b_Cooling_Lithium_and_Cesium_Single_Atoms_in_Optical_Tweezers_b_/32867018?file=66390728`; Peana, PhD thesis (Purdue, 2024) `https://hammer.purdue.edu/articles/thesis/PROGRESS_TOWARD_THE_FESHBACH_ASSOCIATION_OF_LITHIUM_AND_CESIUM_ATOMS_IN_OPTICAL_TWEEZER_ARRAYS/26321572`; Lange, PhD thesis (Purdue, 2025, quantum-optics group: molecules in nanophotonic cavities) `https://hammer.purdue.edu/articles/thesis/Quantum_light-matter_interactions_with_organic_molecules/30753941`; or the paper (PRL 131, 083001; PRA 110, 043116). Link text: "Phatak, PhD thesis (Purdue, 2026), §x.y", opened with `target="_blank" rel="noopener"`.
+- The Hood Lab works with **Li and Cs only** (never Rb). Do not write the lab's future plans or speculation onto pages; state completed, published work.
+- Where the theses disagree (685 nm PDH EOM 25 vs 27 MHz; laser linewidth ~10 vs ~1 kHz) the site follows Phatak (2026) and the page note says so.
+- Lab Techniques chapters 01–05 follow Phatak thesis Chapter 5; each tab carries a "Source:" line. Keep it when editing a tab.
+- Audit (2026-12-31): every "Hood Lab" mention on the site sits in a block with a thesis/paper/repo link (the bio, footer and group-finder entry are exempt).
+
 ## Teach with AMO Toolkit (pages/teach.html, 2026-11-22)
 - A 14-week course: week cards (two lectures, the pages, an in-class demo) and one problem set per week, with 3 problems per page tagged Use the tool / By hand / Design. Solutions are not published; instructors request them by email (button in Section 05).
 - Edit `pages/teach.html` directly. Each page's problems sit in `<div class="te-ps" id="ps-<key>">` inside `<details class="te-set" id="ps-week-NN">`; a hash such as `#ps-mot-designer` opens its week. Keep the hero counts (pages, problems) in step; `test_teach_page` checks them.
