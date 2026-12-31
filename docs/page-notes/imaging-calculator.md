@@ -113,3 +113,5 @@ Sitewide change in main.js / styles.css (`main.js?v=35`, `styles.css?v=25`). The
 
 ## 2026-11-14: citation check 2 + contrast pass 2
 - Bergamini 2004 → JOSA B 21, 1889 (DOI); Manetsch title and Nature 647, 60; Blodgett et al. exact title.
+
+- 2026-12-31: Hood Lab imaging callout corrected at Saumitra's request: the lab works with Li–Cs only, never Rb. Replaced "⁸⁷Rb and ¹³³Cs" and the Rb-only details (780 nm D2, ~600 photons from Rb) with ⁶Li and ¹³³Cs and the lab's Λ-GM result (PRL 131, 083001). The objective (NA 0.6, Mitutoyo G Plan Apo), the camera (Andor iXon) and the >8σ target are unchanged and not yet confirmed.
