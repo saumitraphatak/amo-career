@@ -81,3 +81,5 @@ Request: "the figures and animations can be much better … make sure everything
 - **Order:** 01 Why · 02 Protocol · 03 Atom–photon · 04 BSM & HOM · 05 Challenges · 06 Approaches · 07 Rate calculator (+ link sim, FTQC box) · 08 Distillation (now its own section, anchor `#distillation` kept) · 09 Repeater (unchanged anchor and number, so the home showcase "§09" still holds) · 10 Landscape · 11 History · 12 References (now an `.ent-section` with styled `.read-link` cards; they had no CSS on this page and ran together as one paragraph).
 - Tests: new `test_remote_entanglement_figures` (linear-optics Bell sorting derived from scratch, HOM, 19 kHz, calculator, removed claims, section order).
 - 2026-11-27: page scripts moved to `js/pages/remote-entanglement.js`, `-repeater.js` and `-hero.js` (HTML 195 KB → 122 KB). Behaviour checked identical with the control sweep.
+
+- 2026-12-31: Cavity QED approach card gained a Hood Lab bullet (DBT molecules on Si₃N₄ nanobeam cavities, C ≈ 0.53, 44% into the mode; Lange thesis §6.3, linked inline).
