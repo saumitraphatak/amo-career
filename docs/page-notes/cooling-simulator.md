@@ -88,3 +88,5 @@ The four route-cards open chapters 1–4. Simulation Codes and References have n
 ## 2026-11-14: citation check + contrast pass
 - Six species cards now 3 + 3 on wide screens.
 - 2026-11-27: dark-mode colour patch block replaced by `--dk-*` tokens on the inline colours (same look in both themes). KaTeX and Chart.js now load from `vendor/`.
+
+- 2026-12-31: "Our experiment" line in the ⁶Li Λ-GM box corrected from Phatak 2026 §3.2.3, §3.4.3: free-space pulse is 3 ms at δ ≈ +30 MHz, reaching ≈ 100 μK before loading (was "δ/Γ ≈ +2, ≈ 50 μK"); in-tweezer Λ-GM gives ≈ 70–100 μK.
