@@ -1306,7 +1306,7 @@ SteadyStateTweezer(
                     <div class="laser-detail-label">Key challenge</div>
                     <p class="laser-detail-val">Large hyperfine splitting (9.193 GHz) means cooler and repumper must be offset by ~9.2 GHz; use an AOM chain or separate laser with beat lock.</p>
                     <div class="laser-detail-label">Locking strategy</div>
-                    <p class="laser-detail-val">One laser SAS-locked to the Cs D2 line in a vapour cell (F = 3 → F′ = 2/3 crossover); a second laser offset phase-locked to it across the 9.19 GHz splitting addresses F = 4.</p>
+                    <p class="laser-detail-val">One laser SAS-locked to the Cs D2 line in a vapour cell (F = 3 → F′ = 2/3 crossover); a second laser offset phase-locked to it across the 9.19 GHz splitting addresses F = 4 (<a href="https://hammer.purdue.edu/articles/thesis/PROGRESS_TOWARD_THE_FESHBACH_ASSOCIATION_OF_LITHIUM_AND_CESIUM_ATOMS_IN_OPTICAL_TWEEZER_ARRAYS/26321572" target="_blank" rel="noopener">Peana, PhD thesis (Purdue, 2024), §2.3.2–2.3.3</a>).</p>
                   </div>
                   <div>
                     <div class="vendor-card">📦 <strong>Diode sources</strong><br>
@@ -1340,7 +1340,7 @@ SteadyStateTweezer(
                     <div class="laser-detail-label">Key challenge</div>
                     <p class="laser-detail-val"><strong>Forbidden E2 transition</strong> → I_sat ≈ 2.3 W/cm² (much higher than D-lines). No SAS possible. Requires PDH lock to ULE cavity for &lt;1 kHz linewidth. Astigmatism correction needed (prism pair before cavity).</p>
                     <div class="laser-detail-label">Locking strategy</div>
-                    <p class="laser-detail-val">PDH locked to ULE cavity (L = 77.5 mm; F ≈ 15 000 from the mirror specs, 8000 measured; cavity linewidth ~130–240 kHz). Laser linewidth ~1 kHz.</p>
+                    <p class="laser-detail-val">PDH locked to ULE cavity (L = 77.5 mm; F ≈ 15 000 from the mirror specs, 8000 measured; cavity linewidth ~130–240 kHz). Laser linewidth ~1 kHz (<a href="https://hammer.purdue.edu/articles/thesis/_b_Cooling_Lithium_and_Cesium_Single_Atoms_in_Optical_Tweezers_b_/32867018?file=66390728" target="_blank" rel="noopener">Phatak, PhD thesis (Purdue, 2026), §5.1.4.3</a>).</p>
                   </div>
                   <div>
                     <div class="vendor-card">📦 <strong>Diode source</strong><br>
@@ -1534,6 +1534,26 @@ SteadyStateTweezer(
                     </div>
                   </div>
 
+                  <div class="hood-callout">
+                    <span style="font-size:1.3rem">🔬</span>
+                    <div>
+                      <strong>An SAS lock can drift by MHz while staying locked.</strong>
+                      The lock set point is rarely exactly at zero on the error signal, because background light offsets it. If the spectroscopy signal slowly weakens (for example as a long vapour-cell beam path walks out of alignment), the fixed set point slides along the shrinking peak, and the laser frequency follows: locks that held for weeks still drifted 5–10 MHz over a few days. Touching up the set point daily made every detuning in the experiment more stable. If you use a balanced photodetector, keep both inputs out of saturation.
+                      <br><br>
+                      <em>From the Hood Lab:</em> <a href="https://hammer.purdue.edu/articles/thesis/PROGRESS_TOWARD_THE_FESHBACH_ASSOCIATION_OF_LITHIUM_AND_CESIUM_ATOMS_IN_OPTICAL_TWEEZER_ARRAYS/26321572" target="_blank" rel="noopener">Peana, PhD thesis (Purdue, 2024), §2.3.3</a>; <a href="https://hammer.purdue.edu/articles/thesis/_b_Cooling_Lithium_and_Cesium_Single_Atoms_in_Optical_Tweezers_b_/32867018?file=66390728" target="_blank" rel="noopener">Phatak, PhD thesis (Purdue, 2026), §5.6.2</a>.
+                    </div>
+                  </div>
+
+                  <div class="hood-callout">
+                    <span style="font-size:1.3rem">🔬</span>
+                    <div>
+                      <strong>An open BNC tee can swallow part of a GHz beat note.</strong>
+                      An offset lock across the 9.19 GHz Cs splitting was monitored on a spectrum analyzer through a BNC tee with one end left open. The open stub acted like an antenna and strongly attenuated a ~500 MHz band around 4.5 GHz, so the lock box’s half-frequency monitor peak vanished while the 9 GHz peak looked fine. A 50 Ω terminator on the open port fixed it. At GHz frequencies, terminate every unused port.
+                      <br><br>
+                      <em>From the Hood Lab:</em> <a href="https://hammer.purdue.edu/articles/thesis/PROGRESS_TOWARD_THE_FESHBACH_ASSOCIATION_OF_LITHIUM_AND_CESIUM_ATOMS_IN_OPTICAL_TWEEZER_ARRAYS/26321572" target="_blank" rel="noopener">Peana, PhD thesis (Purdue, 2024), §2.3.3</a>.
+                    </div>
+                  </div>
+
                 </div>
               </div>
             </div><!-- /laser locking accordion -->
@@ -1571,6 +1591,16 @@ SteadyStateTweezer(
                     </div>
                   </div>
 
+                  <div class="hood-callout">
+                    <span style="font-size:1.3rem">🔬</span>
+                    <div>
+                      <strong>For a single trapped atom, measure pumping quality with a depumping ratio.</strong>
+                      Pump Cs into |F = 4, m<sub>F</sub> = +4⟩ with σ<sup>+</sup> light on F = 4 → F′ = 4 (plus an F = 3 → F′ = 4 repumper) under a ~6 G bias field along the beam. In the dark state the atom survives the pump light for ~1 ms (off-resonant scattering only); tilt the bias field by ~45° and it is depumped in ~10 μs. The ratio of the two times is the figure of merit: aim for &gt; 100, tuning the laser frequency, the QWP angle and the field direction. That reaches &gt; 99% pumping fidelity.
+                      <br><br>
+                      <em>From the Hood Lab:</em> <a href="https://hammer.purdue.edu/articles/thesis/_b_Cooling_Lithium_and_Cesium_Single_Atoms_in_Optical_Tweezers_b_/32867018?file=66390728" target="_blank" rel="noopener">Phatak, PhD thesis (Purdue, 2026), §5.2.1</a>.
+                    </div>
+                  </div>
+
                 </div>
               </div>
             </div><!-- /optical pumping accordion -->
@@ -1591,6 +1621,16 @@ SteadyStateTweezer(
                       A 1064 nm tweezer far from any transition is an intensity-noise-limited trap. The trap depth U₀ ∝ I, so fractional intensity noise δI/I directly converts to fractional trap-depth noise, driving parametric heating at 2ω<sub>trap</sub>. Frequency noise at 1064 nm has no first-order effect on the trap depth (it only shifts absolute energy by the tiny light-shift gradient).
                       <br><br>
                       <em>Action:</em> use a low-noise laser source at 1064 nm and servo the intensity with an AOM + photodiode + PI loop. Target RIN &lt; −140 dBc/Hz at 2ω<sub>trap</sub> (~2×100 kHz = 200 kHz).
+                    </div>
+                  </div>
+
+                  <div class="hood-callout">
+                    <span style="font-size:1.3rem">🔬</span>
+                    <div>
+                      <strong>If you have power to spare, double-pass the tweezer AOM before the fiber.</strong>
+                      A double-passed AOM ahead of the fiber coupler removes the pointing changes that a single-pass AOM puts into the fiber coupling as its crystal heats up, and it squares the extinction of leak light (an AOM that attenuates by 30 dB single-pass gives 60 dB double-pass). The cost is efficiency, so put a proper beam dump on the rejected power. With a 130 W fiber laser and traps needing milliwatts (Cs) to ~200 mW (Li), this made the tweezer markedly more stable.
+                      <br><br>
+                      <em>From the Hood Lab:</em> <a href="https://hammer.purdue.edu/articles/thesis/PROGRESS_TOWARD_THE_FESHBACH_ASSOCIATION_OF_LITHIUM_AND_CESIUM_ATOMS_IN_OPTICAL_TWEEZER_ARRAYS/26321572" target="_blank" rel="noopener">Peana, PhD thesis (Purdue, 2024), §2.3.8</a>.
                     </div>
                   </div>
 
@@ -1646,6 +1686,16 @@ SteadyStateTweezer(
                     <div>
                       <strong>Charge smear on EMCCD: don't readout during the fluorescence pulse.</strong>
                       EMCCD vertical shift (frame transfer) takes ~1 ms. If your shutter timing overlaps with the shift, every row smears fluorescence into adjacent rows, broadening PSFs and reducing per-pixel SNR. Use a mechanical shutter or an AOM to gate the light, not just the camera trigger.
+                    </div>
+                  </div>
+
+                  <div class="hood-callout">
+                    <span style="font-size:1.3rem">🔬</span>
+                    <div>
+                      <strong>A fast external trigger on an EMCCD can burn the previous exposure into the image.</strong>
+                      With the Andor’s fast external trigger enabled, the camera skips its ~20 ms keep-clean cycle so the exposure starts exactly when triggered. The price is that anything bright in the preceding ~20 ms (MOT light, a resonant pulse) is still on the sensor and washes out the atom image. Leave at least ~30 ms of darkness before each exposure; back-to-back images then need ≥ 100 ms between them.
+                      <br><br>
+                      <em>From the Hood Lab:</em> <a href="https://hammer.purdue.edu/articles/thesis/PROGRESS_TOWARD_THE_FESHBACH_ASSOCIATION_OF_LITHIUM_AND_CESIUM_ATOMS_IN_OPTICAL_TWEEZER_ARRAYS/26321572" target="_blank" rel="noopener">Peana, PhD thesis (Purdue, 2024), §2.4.1</a>.
                     </div>
                   </div>
 
