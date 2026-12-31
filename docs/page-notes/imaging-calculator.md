@@ -115,3 +115,4 @@ Sitewide change in main.js / styles.css (`main.js?v=35`, `styles.css?v=25`). The
 - Bergamini 2004 → JOSA B 21, 1889 (DOI); Manetsch title and Nature 647, 60; Blodgett et al. exact title.
 
 - 2026-12-31: Hood Lab imaging callout corrected at Saumitra's request: the lab works with Li–Cs only, never Rb. Replaced "⁸⁷Rb and ¹³³Cs" and the Rb-only details (780 nm D2, ~600 photons from Rb) with ⁶Li and ¹³³Cs and the lab's Λ-GM result (PRL 131, 083001). The objective (NA 0.6, Mitutoyo G Plan Apo), the camera (Andor iXon) and the >8σ target are unchanged and not yet confirmed.
+- 2026-12-31: "Detection fidelity in practice" callout: removed "For Cs we switch to a 685 nm gray molasses imaging scheme … ≥ 99.5% detection fidelity with only 1 ms exposure". It contradicted its own tooltip (gray molasses runs on D1; Cs D1 is 894 nm, 685 nm is the Cs E2 line) and the figure had no source. The callout is now general.

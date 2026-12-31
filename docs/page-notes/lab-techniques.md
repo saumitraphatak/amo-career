@@ -76,3 +76,5 @@ The six route-cards open their chapters (`data-chapter` 1–6). The card copy "T
 
 ## 2026-11-14: citation check + contrast pass
 - Six route cards now 3 + 3 on wide screens.
+
+- 2026-12-31: The closing "Hood Lab note" in Pitfalls ("discovered the hard way … three days") retitled "The common thread" and the anecdote dropped: many of the pitfalls are Rb-87 specific and the lab works with Li–Cs only, so they should not be presented as lab experience.
