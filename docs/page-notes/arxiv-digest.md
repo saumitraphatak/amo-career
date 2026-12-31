@@ -109,3 +109,42 @@ Left out:
 - The Quantum Insider, EC €25M QKD-in-space contract (30 Dec) — photonic QKD, outside scope.
 - The Quantum Insider, "Quantum computer errors are down to five in a million" (29 Dec) — general explainer; not opened.
 - Records: 2612.46369 reports single-qubit Clifford fidelity 0.9999606(14) on >100 Sr optical qubits — worth checking against the Records Board's single-qubit / optical-qubit entries in the monthly records check. Not added to records.html.
+
+## 2026-12-31 — Filter redesign, reading tools, and three front-page features
+
+Saumitra asked (live chat) for a design/structure review of the page. Flagged issues: the 38-pill flat topic filter filling more
+than a full mobile screen before any content; no visual hierarchy between a landmark result and a minor one; no images/figures;
+no passive delivery (RSS/email). Saumitra asked to improve the hierarchy, visuals and passive-delivery points; a second,
+concurrent pass (by Gemini) reworked the filter bar and reading tools independently in the same file. Both sets of changes are
+combined below, applied on top of each other without reverting either.
+
+Gemini's pass (already applied when this entry was written; not authored by Claude):
+- Topic filters: the flat 38-tag wall → 7 curated buckets (Gates & Readout, Arrays & Control, Error Correction, Clocks & Sensing,
+  Networking & Hybrid, Industry & Field, plus All) shown by default, with the old per-tag pills moved into a collapsible
+  "More filters" drawer — this was independently the fix for the mobile filter-wall issue Claude had flagged.
+- Per-card `inferMethod()` badge (Theory / Sim vs Experiment) and `extractStats()` headline-figure pills pulled out of `num`.
+- Global Full/Compact view toggle (`mode`, persisted), a `~N min read` estimate per section and per view, a local "Saved" reading
+  list (star/save button, `localStorage`/`AMOStore`-backed, its own pseudo-section), a 1-click "copy direct link" button per card,
+  and a richer "This Week" lead sentence (`weekLead`) summarizing counts and the week's busiest themes (`themeCounts`/`topThemes`).
+
+Claude's pass (this entry, layered on top of Gemini's version, same file):
+- **"Pick of the day"**: `cardHTML(it, isPick)` / `sectionHTML(title, items, allowPick)` now give the first (top) item of the
+  Research section, in every view except Saved, a highlighted "★ Today's pick" treatment (accent border + label), while keeping
+  every other per-card feature (method badge, stat pills, save/copy actions, compact-mode details) unchanged.
+- **Busiest-themes sparkline**: a new `sparkHTML()` renders Gemini's existing `themeCounts` (already computed for the week's lead
+  sentence) as a clickable horizontal bar chart in the "This Week" view only; clicking a bar sets the bucket filter, reusing the
+  same bucket-pill click behavior already in `render()`.
+- **RSS feed**: new `scripts/build_feed.js` extracts the untouched `EDITIONS` literal (via `Function()`, same technique the test
+  suite and runbook already use) and writes a static RSS 2.0 `feed-amo-daily.xml` at the repo root (per-item title/link/guid/
+  pubDate/category/description); added a `<link rel="alternate" type="application/rss+xml">` autodiscovery tag and a visible
+  "📡 RSS" link next to the existing "how it's put together" link in the page footer stamp. Rebuild it any time `EDITIONS`
+  changes (`node scripts/build_feed.js`); it is static, not built on request. Email digest was intentionally left as a follow-up
+  (e.g. via an RSS-to-email service) rather than implemented, since it would need a new external account Saumitra hasn't named.
+
+Verification: `node -e "new Function(...)"` syntax-checked the full inline script; a Node harness with stub DOM elements ran
+`render()` end-to-end for both the "This Week" view and a single-edition view with no exceptions, confirmed exactly one
+`dg-pick-label` per Research section, confirmed the sparkline renders only for the week view, and confirmed the RSS link's
+apostrophe-escaping is correct in the rendered `dgStamp` HTML. `feed-amo-daily.xml` validated with `xmllint --noout`. The
+`EDITIONS` literal is byte-for-byte unchanged (`git diff` shows no changed lines inside it). `python3 tests/formula_regression.py`
+passes all 53 tests, including the Safari lookbehind-regex check (no `(?<=` / `(?<!` was introduced) and the EDITIONS/page-link
+integrity checks.

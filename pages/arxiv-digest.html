@@ -23,6 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="canonical" href="https://amotoolkit.com/pages/arxiv-digest.html">
+  <link rel="alternate" type="application/rss+xml" title="AMO Daily → RSS feed" href="https://amotoolkit.com/feed-amo-daily.xml">
   <meta property="og:type" content="article">
   <meta property="og:title" content="The AMO Daily">
   <meta property="og:description" content="A five-minute morning read on new AMO research and quantum-computing news, in plain words and linked to the background.">
@@ -44,45 +45,151 @@
 
   <style>
     /* ── The AMO Daily ── */
-    :root { --dg: #2c4a63; --dg-soft: rgba(44,74,99,.07); --dg-line: rgba(44,74,99,.24); --st-peer: #047857; --st-pre: #b45309; --st-news: #6d4ae0; }
-    [data-theme="dark"] { --dg: #8fbde0; --dg-soft: rgba(143,189,224,.07); --dg-line: rgba(143,189,224,.24); --st-peer: #34d399; --st-pre: #fbbf24; --st-news: #b3a7f5; }
+    :root {
+      --dg: #2c4a63; --dg-ink: #ffffff; --dg-soft: rgba(44,74,99,.07); --dg-soft-strong: rgba(44,74,99,.13); --dg-line: rgba(44,74,99,.24);
+      --st-peer: #047857; --st-peer-bg: rgba(4,120,87,.09);
+      --st-pre: #b45309; --st-pre-bg: rgba(180,83,9,.09);
+      --st-news: #6d4ae0; --st-news-bg: rgba(109,74,224,.09);
+      --st-exp: #0369a1; --st-exp-bg: rgba(3,105,161,.08);
+      --st-thy: #475569; --st-thy-bg: rgba(71,85,105,.09);
+    }
+    [data-theme="dark"] {
+      --dg: #8fbde0; --dg-ink: #071422; --dg-soft: rgba(143,189,224,.08); --dg-soft-strong: rgba(143,189,224,.16); --dg-line: rgba(143,189,224,.26);
+      --st-peer: #34d399; --st-peer-bg: rgba(52,211,153,.12);
+      --st-pre: #fbbf24; --st-pre-bg: rgba(251,191,36,.12);
+      --st-news: #b3a7f5; --st-news-bg: rgba(179,167,245,.13);
+      --st-exp: #7dd3fc; --st-exp-bg: rgba(125,211,252,.12);
+      --st-thy: #cbd5e1; --st-thy-bg: rgba(203,213,225,.12);
+    }
     .page-hero .page-hero-eyebrow { color: #1f3547 !important; } [data-theme="dark"] .page-hero .page-hero-eyebrow { color: #bfdbfe !important; }
-    .dg-stamp { display: inline-flex; flex-wrap: wrap; gap: .5rem; align-items: center; font-family: var(--font-mono); font-size: .76rem; color: var(--text-muted); margin-top: .8rem; }
-    .amo-dateline { font-family: var(--font-serif, 'Source Serif 4', Georgia, serif); border-top: 3px double var(--dg-line); border-bottom: 3px double var(--dg-line); padding: .55rem 0; margin: 0 0 1.3rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; align-items: baseline; }
+    .dg-stamp { display: inline-flex; flex-wrap: wrap; gap: .45rem .65rem; align-items: center; font-family: var(--font-mono); font-size: .76rem; color: var(--text-muted); margin-top: .8rem; }
+    .amo-dateline { font-family: var(--font-serif, 'Source Serif 4', Georgia, serif); border-top: 3px double var(--dg-line); border-bottom: 3px double var(--dg-line); padding: .55rem 0; margin: 0 0 1.2rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; align-items: baseline; }
     .amo-dateline .dl-date { font-weight: 600; font-size: 1.02rem; color: var(--text-primary); letter-spacing: .01em; }
-    .amo-dateline .dl-tag { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
-    .dg-bar { display: flex; flex-wrap: wrap; gap: .6rem 1.1rem; align-items: center; margin: 0 0 1.2rem; padding: .8rem 1rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; }
-    .dg-bar .fl { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
-    .dg-bar select { font: inherit; font-size: .9rem; padding: .28rem .5rem; border-radius: 8px; border: 1px solid var(--border-med); background: var(--bg-surface); color: var(--text-primary); }
-    .dg-tags { display: flex; flex-wrap: wrap; gap: .35rem; }
-    .dg-tags button { font: inherit; font-size: .8rem; cursor: pointer; border-radius: 999px; padding: .2rem .65rem; color: var(--text-primary); background: transparent; border: 1px solid var(--border-med); }
-    .dg-tags button[aria-pressed="true"] { border-color: var(--dg); background: var(--dg-soft); color: var(--dg); }
-    .dg-theme { background: var(--dg-soft); border: 1px solid var(--dg-line); border-radius: 14px; padding: .9rem 1.1rem; margin: 0 0 1.4rem; color: var(--text-secondary); line-height: 1.7; }
-    .dg-theme .dg-th { font: 600 1.15rem/1.35 var(--font-sans); margin: 0 0 .3rem; color: var(--text-primary); }
-    .dg-section-title { display: flex; align-items: baseline; gap: .6rem; font: 600 1.18rem/1.3 var(--font-serif, 'Source Serif 4', Georgia, serif); color: var(--text-primary); margin: 1.6rem 0 .9rem; padding-bottom: .35rem; border-bottom: 2px solid var(--dg-line); }
+    .amo-dateline .dl-meta { display: inline-flex; flex-wrap: wrap; gap: .45rem .85rem; align-items: center; font-family: var(--font-mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+    .amo-dateline .dl-read { padding: .12rem .5rem; border-radius: 999px; background: var(--dg-soft); color: var(--dg); font-weight: 500; letter-spacing: .04em; text-transform: none; }
+
+    /* Filter toolbar */
+    .dg-bar { display: flex; flex-direction: column; gap: .65rem; margin: 0 0 1.15rem; padding: .85rem 1rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; }
+    .dg-bar-row { display: flex; flex-wrap: wrap; gap: .55rem .95rem; align-items: center; min-width: 0; }
+    .dg-bar-group { display: inline-flex; flex-wrap: wrap; gap: .4rem; align-items: center; min-width: 0; }
+    .dg-bar .fl { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
+    .dg-bar select { font: inherit; font-size: .88rem; padding: .28rem .55rem; border-radius: 8px; border: 1px solid var(--border-med); background: var(--bg-surface); color: var(--text-primary); max-width: 100%; }
+    .dg-tags { display: flex; flex-wrap: wrap; gap: .35rem; min-width: 0; }
+    .dg-tags button, .dg-more-btn, .dg-clear-btn { font: inherit; font-size: .79rem; cursor: pointer; border-radius: 999px; padding: .22rem .66rem; color: var(--text-primary); background: transparent; border: 1px solid var(--border-med); transition: background .15s, border-color .15s, color .15s; line-height: 1.3; }
+    .dg-tags button:hover, .dg-more-btn:hover { border-color: var(--dg); }
+    .dg-tags button[aria-pressed="true"] { border-color: var(--dg); background: var(--dg-soft-strong); color: var(--dg); font-weight: 600; }
+    .dg-tags button .dg-tc { font-family: var(--font-mono); font-size: .68rem; opacity: .72; margin-left: .2rem; }
+    .dg-more-btn { display: inline-flex; align-items: center; gap: .28rem; color: var(--dg); border-color: var(--dg-line); background: var(--dg-soft); font-weight: 500; }
+    .dg-more-btn[aria-expanded="true"] { background: var(--dg-soft-strong); border-color: var(--dg); }
+    .dg-clear-btn { border-color: transparent; color: var(--text-muted); font-size: .76rem; padding: .2rem .5rem; text-decoration: underline; }
+    .dg-clear-btn:hover { color: var(--text-primary); }
+    .dg-view-toggle { margin-left: auto; display: inline-flex; border: 1px solid var(--border-med); border-radius: 999px; padding: 2px; background: var(--bg-surface); }
+    .dg-view-toggle button { font: inherit; font-size: .75rem; border: 0; border-radius: 999px; padding: .18rem .6rem; background: transparent; color: var(--text-muted); cursor: pointer; font-weight: 500; }
+    .dg-view-toggle button[aria-pressed="true"] { background: var(--dg); color: var(--dg-ink); }
+    .dg-subtags { border-top: 1px dashed var(--border); padding-top: .65rem; display: flex; flex-direction: column; gap: .4rem; }
+    .dg-subtags[hidden] { display: none !important; }
+    .dg-subtags-note { font-family: var(--font-mono); font-size: .68rem; color: var(--text-muted); letter-spacing: .04em; }
+    .dg-active-chip { display: inline-flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-size: .78rem; color: var(--text-secondary); padding-top: .15rem; }
+    .dg-active-chip[hidden] { display: none !important; }
+    .dg-active-pill { font-family: var(--font-mono); font-size: .72rem; background: var(--dg-soft); color: var(--dg); border: 1px solid var(--dg-line); border-radius: 999px; padding: .12rem .55rem; }
+
+    /* Hero edition summary */
+    .dg-theme { background: var(--dg-soft); border: 1px solid var(--dg-line); border-left: 4px solid var(--dg); border-radius: 14px; padding: .95rem 1.15rem; margin: 0 0 1.4rem; color: var(--text-secondary); line-height: 1.65; }
+    .dg-theme-head { display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: baseline; justify-content: space-between; margin: 0 0 .35rem; }
+    .dg-theme .dg-th { font: 600 1.14rem/1.3 var(--font-serif, 'Source Serif 4', Georgia, serif); margin: 0; color: var(--text-primary); }
+    .dg-theme-stats { display: inline-flex; flex-wrap: wrap; gap: .35rem; align-items: center; font-family: var(--font-mono); font-size: .72rem; color: var(--text-muted); }
+    .dg-theme p { margin: 0; font-size: .92rem; }
+    .dg-latest-note { margin-top: .65rem; padding-top: .55rem; border-top: 1px solid var(--dg-line); font-size: .86rem; color: var(--text-secondary); }
+    .dg-latest-note strong { color: var(--text-primary); }
+    .dg-latest-note button { font: inherit; font-size: .82rem; color: var(--dg); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+    .dg-theme-foot { margin: .55rem 0 0 !important; font-size: .79rem !important; color: var(--text-muted); }
+
+    /* Sections & card grid */
+    .dg-section-title { display: flex; align-items: baseline; gap: .6rem; font: 600 1.18rem/1.3 var(--font-serif, 'Source Serif 4', Georgia, serif); color: var(--text-primary); margin: 1.5rem 0 .85rem; padding-bottom: .35rem; border-bottom: 2px solid var(--dg-line); }
     .dg-section-title .dg-count { font-family: var(--font-mono); font-size: .72rem; font-weight: 500; color: var(--text-muted); }
-    .dg-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1rem; }
-    .dg-card { background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid var(--dg); border-radius: 14px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .45rem; }
-    .dg-card.news { border-top-color: var(--st-news); }
-    .dg-card[hidden] { display: none; }
-    .dg-meta { display: flex; flex-wrap: wrap; gap: .35rem .6rem; align-items: center; font-family: var(--font-mono); font-size: .7rem; color: var(--text-muted); }
-    .dg-st { border: 1px solid currentColor; border-radius: 6px; padding: .05rem .4rem; }
-    .dg-st.peer { color: var(--st-peer); } .dg-st.pre { color: var(--st-pre); } .dg-st.news { color: var(--st-news); }
-    .dg-card .dg-h { font: 600 1.02rem/1.35 var(--font-sans); margin: 0; }
-    .dg-card .dg-h a { color: var(--text-primary); text-decoration: none; } .dg-card .dg-h a:hover { text-decoration: underline; }
-    .dg-who { font-size: .82rem; color: var(--text-muted); }
-    .dg-card p { margin: 0; font-size: .9rem; line-height: 1.6; color: var(--text-secondary); }
+    .dg-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 1rem; }
+    .dg-card { background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--st-pre); border-radius: 12px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; min-width: 0; transition: border-color .2s, box-shadow .2s; }
+    .dg-card.peer { border-left-color: var(--st-peer); }
+    .dg-card.news { border-left-color: var(--st-news); }
+    .dg-card:target, .dg-card.is-flash { box-shadow: 0 0 0 2px var(--dg); }
+    .dg-card[hidden] { display: none !important; }
+
+    /* Card header & badges */
+    .dg-meta-row { display: flex; flex-wrap: wrap; gap: .35rem .5rem; align-items: center; justify-content: space-between; }
+    .dg-meta { display: flex; flex-wrap: wrap; gap: .3rem .45rem; align-items: center; font-family: var(--font-mono); font-size: .69rem; color: var(--text-muted); min-width: 0; }
+    .dg-st { border-radius: 6px; padding: .08rem .42rem; font-weight: 600; border: 1px solid transparent; }
+    .dg-st.peer { color: var(--st-peer); background: var(--st-peer-bg); border-color: rgba(4,120,87,.25); }
+    .dg-st.pre { color: var(--st-pre); background: var(--st-pre-bg); border-color: rgba(180,83,9,.25); }
+    .dg-st.news { color: var(--st-news); background: var(--st-news-bg); border-color: rgba(109,74,224,.25); }
+    .dg-st.exp { color: var(--st-exp); background: var(--st-exp-bg); font-weight: 500; }
+    .dg-st.thy { color: var(--st-thy); background: var(--st-thy-bg); font-weight: 500; }
+    .dg-actions { display: inline-flex; gap: .25rem; align-items: center; margin-left: auto; }
+    .dg-act { font-family: var(--font-mono); font-size: .68rem; border: 1px solid var(--border); background: transparent; color: var(--text-muted); border-radius: 6px; padding: .12rem .42rem; cursor: pointer; display: inline-flex; align-items: center; gap: .22rem; transition: border-color .15s, color .15s, background .15s; }
+    .dg-act:hover { border-color: var(--dg); color: var(--dg); }
+    .dg-act[aria-pressed="true"] { border-color: var(--dg); background: var(--dg-soft-strong); color: var(--dg); font-weight: 600; }
+    .dg-card .dg-h { font: 600 1.03rem/1.36 var(--font-sans); margin: 0; }
+    .dg-card .dg-h a { color: var(--text-primary); text-decoration: none; }
+    .dg-card .dg-h a:hover { text-decoration: underline; }
+    .dg-who { font-size: .81rem; color: var(--text-muted); line-height: 1.4; }
+
+    /* Stat highlights extracted from Key numbers */
+    .dg-stats { display: flex; flex-wrap: wrap; gap: .35rem; margin: .05rem 0 .1rem; }
+    .dg-stat-pill { font-family: var(--font-mono); font-size: .73rem; font-weight: 600; color: var(--dg); background: var(--dg-soft); border: 1px solid var(--dg-line); border-radius: 8px; padding: .18rem .52rem; }
+    .dg-card.news .dg-stat-pill { color: var(--st-news); background: var(--st-news-bg); border-color: rgba(109,74,224,.28); }
+    .dg-card.peer .dg-stat-pill { color: var(--st-peer); background: var(--st-peer-bg); border-color: rgba(4,120,87,.28); }
+
+    /* Body & compact mode */
+    .dg-body { display: flex; flex-direction: column; gap: .42rem; }
+    .dg-card p { margin: 0; font-size: .89rem; line-height: 1.6; color: var(--text-secondary); }
     .dg-card p b { color: var(--text-primary); font-weight: 600; }
-    .dg-num { font-size: .88rem; line-height: 1.55; color: var(--text-primary); background: var(--dg-soft); border-left: 3px solid var(--dg); border-radius: 0 8px 8px 0; padding: .45rem .7rem; }
+    .dg-num { font-size: .86rem; line-height: 1.55; color: var(--text-primary); background: var(--dg-soft); border-left: 3px solid var(--dg); border-radius: 0 8px 8px 0; padding: .42rem .68rem; }
+    .dg-card.peer .dg-num { border-left-color: var(--st-peer); }
     .dg-card.news .dg-num { border-left-color: var(--st-news); }
-    .dg-links { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto; padding-top: .3rem; }
-    .dg-links a { font-size: .8rem; border: 1px solid var(--border-med); border-radius: 999px; padding: .18rem .6rem; text-decoration: none; color: var(--text-primary); }
-    .dg-links a:hover { border-color: var(--dg); }
-    .dg-links a.src { border-color: var(--dg-line); color: var(--dg); }
-    .dg-empty { color: var(--text-muted); font-size: .92rem; padding: 1rem 0; }
+    .dg-card-tags { display: flex; flex-wrap: wrap; gap: .25rem; font-family: var(--font-mono); font-size: .66rem; color: var(--text-muted); }
+    .dg-details summary { font-family: var(--font-mono); font-size: .72rem; color: var(--dg); cursor: pointer; user-select: none; list-style: none; padding: .18rem 0; }
+    .dg-details summary::-webkit-details-marker { display: none; }
+    .dg-details summary::before { content: '▸ '; display: inline-block; transition: transform .15s; }
+    .dg-details[open] summary::before { content: '▾ '; }
+    .dg-details .dg-body { margin-top: .35rem; }
+
+    /* Distinct source button vs background toolkit pills */
+    .dg-links { display: flex; flex-wrap: wrap; gap: .38rem; margin-top: auto; padding-top: .38rem; border-top: 1px dashed var(--border); align-items: center; }
+    .dg-links a { font-size: .76rem; border: 1px solid var(--border); border-radius: 999px; padding: .19rem .58rem; text-decoration: none; color: var(--text-secondary); background: var(--bg-surface); transition: border-color .15s, color .15s, background .15s; }
+    .dg-links a:hover { border-color: var(--dg); color: var(--text-primary); }
+    .dg-links a.src { background: var(--dg); border-color: var(--dg); color: var(--dg-ink); font-weight: 600; font-family: var(--font-mono); font-size: .72rem; }
+    .dg-links a.src:hover { opacity: .9; }
+    .dg-card.news .dg-links a.src { background: var(--st-news); border-color: var(--st-news); color: #fff; }
+    [data-theme="dark"] .dg-card.news .dg-links a.src { color: #120c26; }
+    .dg-card.peer .dg-links a.src { background: var(--st-peer); border-color: var(--st-peer); color: #fff; }
+    [data-theme="dark"] .dg-card.peer .dg-links a.src { color: #052218; }
+    .dg-links .dg-bg-label { font-family: var(--font-mono); font-size: .64rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; margin-left: .1rem; }
+
+    .dg-empty { color: var(--text-muted); font-size: .92rem; padding: 1.2rem 1rem; background: var(--bg-card); border: 1px dashed var(--border-med); border-radius: 12px; }
     .dg-rules { font-size: .92rem; color: var(--text-secondary); line-height: 1.7; }
     .dg-rules li { margin: .3rem 0; }
-    @media (max-width: 420px) { .dg-list { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) {
+      .dg-view-toggle { margin-left: 0; }
+      .dg-list { grid-template-columns: 1fr; }
+      .dg-bar { padding: .75rem .8rem; }
+    }
+
+    /* "Pick of the day" hero card */
+    .dg-card.pick { border-color: var(--dg); box-shadow: 0 0 0 2px var(--dg) inset; }
+    .dg-card.pick .dg-h { font-size: 1.14rem; }
+    .dg-pick-label { font-family: var(--font-mono); font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dg-ink); background: var(--dg); display: inline-block; padding: .18rem .55rem; border-radius: 999px; margin-bottom: .5rem; }
+
+    /* Busiest-themes sparkline (This Week view) */
+    .dg-spark { margin-top: .9rem; padding-top: .8rem; border-top: 1px dashed var(--border); }
+    .dg-spark-title { font-family: var(--font-mono); font-size: .68rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); margin-bottom: .5rem; }
+    .dg-spark-row { display: flex; align-items: center; gap: .5rem; width: 100%; background: none; border: none; padding: .22rem 0; cursor: pointer; font: inherit; color: inherit; text-align: left; }
+    .dg-spark-row:hover .dg-spark-label { color: var(--dg); }
+    .dg-spark-label { flex: 0 0 150px; font-size: .78rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dg-spark-bar-track { flex: 1 1 auto; height: 8px; border-radius: 4px; background: var(--bg-surface); overflow: hidden; }
+    .dg-spark-bar { display: block; height: 100%; background: var(--dg); border-radius: 4px; }
+    .dg-spark-count { flex: 0 0 auto; font-family: var(--font-mono); font-size: .74rem; color: var(--text-muted); min-width: 1.4em; text-align: right; }
+    @media (max-width: 600px) {
+      .dg-spark-label { flex-basis: 110px; }
+    }
   </style>
 </head>
 <body>
@@ -109,20 +216,39 @@
     <div class="container">
       <div class="amo-dateline">
         <span class="dl-date" id="dgDate"></span>
-        <span class="dl-tag">AMO Toolkit · morning edition</span>
+        <span class="dl-meta"><span class="dl-read" id="dgReadTime"></span><span>AMO Toolkit · morning edition</span></span>
       </div>
 
-      <div class="dg-bar" role="group" aria-label="Choose an edition, a section and a topic">
-        <label class="fl" for="dgIssue">Edition</label>
-        <select id="dgIssue"></select>
-        <span class="fl">Section</span>
-        <span class="dg-tags" id="dgSecs">
-          <button type="button" data-sec="all" aria-pressed="true">All</button>
-          <button type="button" data-sec="research" aria-pressed="false">Research</button>
-          <button type="button" data-sec="industry" aria-pressed="false">Industry &amp; News</button>
-        </span>
-        <span class="fl">Topic</span>
-        <span class="dg-tags" id="dgTags"></span>
+      <div class="dg-bar" role="group" aria-label="Choose an edition, section, topic and reading mode">
+        <div class="dg-bar-row">
+          <div class="dg-bar-group">
+            <label class="fl" for="dgIssue">Edition</label>
+            <select id="dgIssue"></select>
+          </div>
+          <div class="dg-bar-group">
+            <span class="fl">Section</span>
+            <span class="dg-tags" id="dgSecs">
+              <button type="button" data-sec="all" aria-pressed="true">All</button>
+              <button type="button" data-sec="research" aria-pressed="false">Research</button>
+              <button type="button" data-sec="industry" aria-pressed="false">Industry &amp; News</button>
+              <button type="button" data-sec="saved" aria-pressed="false" id="dgSavedBtn">Saved (0)</button>
+            </span>
+          </div>
+          <div class="dg-view-toggle" role="group" aria-label="Card reading mode" id="dgViewToggle">
+            <button type="button" data-mode="full" aria-pressed="true">Full</button>
+            <button type="button" data-mode="compact" aria-pressed="false">Compact</button>
+          </div>
+        </div>
+        <div class="dg-bar-row">
+          <span class="fl">Topic</span>
+          <span class="dg-tags" id="dgBuckets"></span>
+          <button type="button" class="dg-more-btn" id="dgMoreBtn" aria-expanded="false" aria-controls="dgSubTags">More filters ▾</button>
+        </div>
+        <div class="dg-subtags" id="dgSubTags" hidden>
+          <span class="dg-subtags-note">Specific tags (species, methods, companies, regions)</span>
+          <span class="dg-tags" id="dgTags"></span>
+        </div>
+        <div class="dg-active-chip" id="dgActiveChip" hidden></div>
       </div>
 
       <section class="dg-theme" id="dgTheme" aria-live="polite"></section>
@@ -358,62 +484,503 @@ var EDITIONS = [
   (typeof NAV !== 'undefined' ? NAV.tools : []).forEach(function (n) { NAMES[n.key] = { name: n.tool, icon: n.icon }; });
   NAMES['mid-circuit'] = { name: 'Mid-circuit & Erasure', icon: '🔍' };
   NAMES['records'] = { name: 'Records Board', icon: '🏆' };
-  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function days(a, b) { return Math.abs((new Date(a) - new Date(b)) / 86400000); }
+
+  /* Safe browser storage via AMOStore when available (Safari "Block All Cookies" safe) */
+  var SAVE_KEY = 'amo-daily-saved';
+  var MODE_KEY = 'amo-daily-mode';
+  function storeGet(key) {
+    try {
+      if (window.AMOStore && typeof window.AMOStore.get === 'function') return window.AMOStore.get(key);
+      return localStorage.getItem(key);
+    } catch (e) { return null; }
+  }
+  function storeSet(key, val) {
+    try {
+      if (window.AMOStore && typeof window.AMOStore.set === 'function') { window.AMOStore.set(key, val); return; }
+      localStorage.setItem(key, val);
+    } catch (e) {}
+  }
+
+  var savedIds = [];
+  try {
+    var rawSaved = JSON.parse(storeGet(SAVE_KEY) || '[]');
+    if (Array.isArray(rawSaved)) savedIds = rawSaved;
+  } catch (e) { savedIds = []; }
+  var savedSet = new Set(savedIds);
+
+  var mode = storeGet(MODE_KEY) === 'compact' ? 'compact' : 'full';
+
+  /* Core category buckets to tame the flat tag cloud */
+  var BUCKETS = [
+    { key: 'all', label: 'All topics', tags: [] },
+    { key: 'gates', label: 'Gates & Readout', tags: ['gates', 'optical qubits', 'microwave control', 'hyperfine', 'readout', 'imaging', 'mid-circuit', 'cooling', 'cavities'] },
+    { key: 'arrays', label: 'Arrays & Control', tags: ['arrays', 'loading', 'assembly', 'dual species', 'transport', 'compilation', 'control', 'quantum simulation'] },
+    { key: 'qec', label: 'Error Correction', tags: ['error correction', 'decoding', 'atom loss', 'erasure'] },
+    { key: 'clocks', label: 'Clocks & Sensing', tags: ['clocks', 'spectroscopy', 'sensing'] },
+    { key: 'network', label: 'Networking & Hybrid', tags: ['photonic interfaces', 'networking'] },
+    { key: 'industry', label: 'Industry & Field', tags: ['industry', 'installs', 'hardware', 'acquisition', 'applications', 'funding', 'field', 'outlook'] }
+  ];
+
+  function slug(s) {
+    return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
+  }
+  function itemKey(it) {
+    if (it.id) return 'arxiv-' + it.id;
+    if (it.doi) return 'doi-' + slug(it.doi);
+    return 'news-' + slug(it.title);
+  }
+  function itemInBucket(it, bKey) {
+    if (bKey === 'all') return true;
+    var b = BUCKETS.filter(function (x) { return x.key === bKey; })[0];
+    if (!b) return false;
+    var tags = it.tags || [];
+    return tags.some(function (t) { return b.tags.indexOf(t) >= 0; });
+  }
+  function inferMethod(it) {
+    if (it.kind === 'news') return null;
+    var tags = (it.tags || []).join(' ').toLowerCase();
+    var text = (String(it.did || '') + ' ' + String(it.num || '')).toLowerCase();
+    if (/\b(theory|proposal|compilation|simulation|decoding|modelling|modeled|modelled)\b/.test(tags) ||
+        /\b(a theory|theory proposal|a proposal, not an experiment|not yet run on hardware|compilation study|all numbers are modelled|all numbers are simulated)\b/.test(text)) {
+      return { label: 'Theory / Sim', cls: 'thy' };
+    }
+    if (/\b(an experiment|bec|bose–einstein|tweezer array|optical lattice|strontium|rubidium|ytterbium|measured|helical antenna|scanning purcell camera)\b/.test(text)) {
+      return { label: 'Experiment', cls: 'exp' };
+    }
+    return null;
+  }
+
+  /* Pull up to 2 crisp headline figures from Key numbers for fast scanning (ES2020-safe, no lookbehind) */
+  function extractStats(it) {
+    var s = String(it.num || '');
+    if (!s) return [];
+    var out = [];
+    function push(val) {
+      val = val.replace(/\s+/g, ' ').trim();
+      if (val && out.length < 2 && out.indexOf(val) < 0) out.push(val);
+    }
+    var m;
+    if ((m = s.match(/F\s*=\s*0\.\d+(?:\(\d+\))?/))) push(m[0]);
+    if ((m = s.match(/(?:above|at least|>|≥)\s*99\.\d+%/i))) push(m[0].replace(/^above\s+/i, '>').replace(/^at least\s+/i, '≥'));
+    if ((m = s.match(/\b\d[\d,]*\s*(?:tweezer\s+)?sites\b/i))) push(m[0].replace(/tweezer\s+/i, ''));
+    if ((m = s.match(/~?98\.\d+%\s*(?:average\s+)?filling/i))) push(m[0].replace(/average\s+/i, ''));
+    if ((m = s.match(/\b\d{2,4}\s*qubits\b/i))) push(m[0]);
+    if ((m = s.match(/\b\d+(?:\.\d+)?×\s*(?:faster|lower)/i))) push(m[0]);
+    if ((m = s.match(/lifetime\s+of\s+([\d.]+\(\d+\)\s*s)/i))) push('τ = ' + m[1]);
+    if ((m = s.match(/\b\d+\s*µs\s*per\s*trap/i))) push(m[0]);
+    if ((m = s.match(/\b\d+(?:\.\d+)?%\s*(?:→|to)\s*\d+(?:\.\d+)?%/))) push(m[0]);
+    if ((m = s.match(/\b\d+\s*of\s*\d+\s*configurations/i))) push(m[0]);
+    if ((m = s.match(/\b\d+[–-]\d+\s*ms\b/))) push(m[0] + ' service');
+    if ((m = s.match(/\b\d+(?:\.\d+)?\s*(?:Hz|GHz)\s*±\s*[\d.]+\s*Hz/))) push(m[0]);
+    if ((m = s.match(/factor of\s+([\d.]+\(\d+\))/i))) push(m[1] + '× suppression');
+    if ((m = s.match(/99\.\d+\(\d+\)%/))) push(m[0]);
+    if ((m = s.match(/35[–-]44%/))) push('+' + m[0] + ' threshold');
+    if ((m = s.match(/\b\d+(?:\.\d+)?\s*kHz\b|\b\d+\s*MHz\b/))) {
+      if (out.length < 2 && /rate|bandwidth/i.test(s)) push(m[0]);
+    }
+    if ((m = s.match(/~?[\d,]+\s*atoms/i))) push(m[0]);
+    return out;
+  }
+
+  function countWords(s) {
+    var m = String(s || '').trim().match(/\S+/g);
+    return m ? m.length : 0;
+  }
+  function estReadMinutes(items, leadText) {
+    var w = countWords(leadText);
+    items.forEach(function (it) {
+      w += countWords(it.title) + countWords(it.did) + countWords(it.num) + countWords(it.why);
+    });
+    return Math.max(1, Math.round(w / 220));
+  }
+
+  function fmtShortDate(idStr) {
+    var parts = String(idStr).split('-');
+    if (parts.length !== 3) return idStr;
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return parseInt(parts[2], 10) + ' ' + months[parseInt(parts[1], 10) - 1];
+  }
+  function fmtMonthRange(edList) {
+    if (!edList.length) return '';
+    var ids = edList.map(function (e) { return e.id; }).sort();
+    var first = ids[0].split('-'), last = ids[ids.length - 1].split('-');
+    var monthsFull = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    if (first[0] === last[0] && first[1] === last[1]) {
+      return parseInt(first[2], 10) + '–' + parseInt(last[2], 10) + ' ' + monthsFull[parseInt(last[1], 10) - 1] + ' ' + last[0];
+    }
+    return fmtShortDate(ids[0]) + ' – ' + fmtShortDate(ids[ids.length - 1]) + ' ' + last[0];
+  }
 
   // Build views: index 0 is a rolling "This Week" (editions within 7 days of the newest), then each edition.
   var newest = EDITIONS[0];
+  var weekEds = EDITIONS.filter(function (e) { return days(e.id, newest.id) <= 6; });
   var weekItems = [];
-  EDITIONS.filter(function (e) { return days(e.id, newest.id) <= 6; }).forEach(function (e) { e.items.forEach(function (it) { weekItems.push(it); }); });
-  var VIEWS = [{ key: 'week', label: 'This Week', date: 'Week of ' + newest.window, lead: newest.lead, items: weekItems, checked: newest.checked }];
-  EDITIONS.forEach(function (e) { VIEWS.push({ key: e.id, label: e.date, date: e.date, lead: e.lead, items: e.items, checked: e.checked }); });
+  var allItems = [];
+  EDITIONS.forEach(function (e) { e.items.forEach(function (it) { allItems.push(it); }); });
+  weekEds.forEach(function (e) { e.items.forEach(function (it) { weekItems.push(it); }); });
 
-  var view = VIEWS[0], topic = 'all', sec = 'all';
+  var weekRange = fmtMonthRange(weekEds);
+  var weekResearch = weekItems.filter(function (i) { return i.section === 'research'; });
+  var weekPeer = weekResearch.filter(function (i) { return i.st === 'peer'; }).length;
+  var weekPre = weekResearch.length - weekPeer;
+  var weekNews = weekItems.filter(function (i) { return i.section === 'industry'; }).length;
+  var themeCounts = {};
+  BUCKETS.slice(1).forEach(function (b) {
+    themeCounts[b.label] = weekItems.filter(function (it) { return itemInBucket(it, b.key); }).length;
+  });
+  var topThemes = Object.keys(themeCounts)
+    .filter(function (k) { return themeCounts[k] > 0; })
+    .sort(function (a, b) { return themeCounts[b] - themeCounts[a]; })
+    .slice(0, 3);
+  var weekLead = weekItems.length + ' items across ' + weekEds.length + ' editions: ' +
+    weekResearch.length + ' research papers (' + weekPeer + ' peer-reviewed, ' + weekPre + ' preprints) and ' +
+    weekNews + ' industry ' + (weekNews === 1 ? 'story' : 'stories') + '.' +
+    (topThemes.length ? ' Most active themes this week: ' + topThemes.join(', ') + '.' : '');
+
+  function sparkHTML() {
+    var rows = BUCKETS.slice(1).map(function (b) {
+      return { key: b.key, label: b.label, count: themeCounts[b.label] || 0 };
+    }).filter(function (r) { return r.count > 0; })
+      .sort(function (a, b) { return b.count - a.count; });
+    if (!rows.length) return '';
+    var max = rows[0].count;
+    return '<div class="dg-spark" role="group" aria-label="Items per topic this week">' +
+      '<div class="dg-spark-title">Busiest themes this week</div>' +
+      rows.map(function (r) {
+        var pct = Math.max(8, Math.round((r.count / max) * 100));
+        return '<button type="button" class="dg-spark-row" data-bucket="' + esc(r.key) + '" title="Filter to ' + esc(r.label) + '">' +
+          '<span class="dg-spark-label">' + esc(r.label) + '</span>' +
+          '<span class="dg-spark-bar-track"><span class="dg-spark-bar" style="width:' + pct + '%"></span></span>' +
+          '<span class="dg-spark-count">' + r.count + '</span>' +
+        '</button>';
+      }).join('') +
+    '</div>';
+  }
+
+  var VIEWS = [{
+    key: 'week',
+    isWeek: true,
+    label: 'This Week',
+    date: 'Week of ' + weekRange + ' · ' + weekEds.length + (weekEds.length === 1 ? ' edition' : ' editions'),
+    lead: weekLead,
+    latestDate: fmtShortDate(newest.id),
+    latestLead: newest.lead,
+    items: weekItems,
+    checked: newest.checked
+  }];
+  EDITIONS.forEach(function (e) {
+    VIEWS.push({
+      key: e.id,
+      isWeek: false,
+      label: e.date,
+      date: e.date,
+      lead: e.lead,
+      items: e.items,
+      checked: e.checked
+    });
+  });
+
+  var view = VIEWS[0], bucket = 'all', topic = 'all', sec = 'all', moreOpen = false;
   var sel = $('dgIssue');
-  VIEWS.forEach(function (v, i) { var o = document.createElement('option'); o.value = i; o.textContent = v.label + ' (' + v.items.length + ')'; sel.appendChild(o); });
-  try { var q = new URLSearchParams(location.search).get('edition'); VIEWS.forEach(function (v, i) { if (v.key === q) { view = v; sel.value = i; } }); } catch (e) {}
+  VIEWS.forEach(function (v, i) {
+    var o = document.createElement('option');
+    o.value = i;
+    o.textContent = v.label + ' (' + v.items.length + ')';
+    sel.appendChild(o);
+  });
+  try {
+    var q = new URLSearchParams(location.search).get('edition');
+    VIEWS.forEach(function (v, i) { if (v.key === q) { view = v; sel.value = i; } });
+  } catch (e) {}
 
-  function matchesSec(it) { return sec === 'all' || it.section === sec; }
-  function cardHTML(it) {
+  function sourceItems() {
+    return sec === 'saved' ? allItems : view.items;
+  }
+  function matchesSec(it) {
+    if (sec === 'saved') return savedSet.has(itemKey(it));
+    return sec === 'all' || it.section === sec;
+  }
+
+  function cardHTML(it, isPick) {
     var isNews = it.kind === 'news';
+    var key = itemKey(it);
+    var isSaved = savedSet.has(key);
     var href = isNews ? it.url : (it.doi ? 'https://doi.org/' + it.doi : 'https://arxiv.org/abs/' + it.id);
-    var badge = isNews ? '<span class="dg-st news">news</span>' : '<span class="dg-st ' + it.st + '">' + (it.st === 'peer' ? 'peer-reviewed' : 'preprint') + '</span>';
+    var badge = isNews
+      ? '<span class="dg-st news">news</span>'
+      : '<span class="dg-st ' + it.st + '">' + (it.st === 'peer' ? 'peer-reviewed' : 'preprint') + '</span>';
+    var method = inferMethod(it);
+    var methodBadge = method ? '<span class="dg-st ' + method.cls + '">' + esc(method.label) + '</span>' : '';
     var src = isNews
-      ? '<a class="src" href="' + it.url + '" target="_blank" rel="noopener">' + esc(it.source || 'Source') + '</a>'
-      : ((it.doi ? '<a class="src" href="https://doi.org/' + it.doi + '" target="_blank" rel="noopener">Journal</a>' : '') + (it.id ? '<a class="src" href="https://arxiv.org/abs/' + it.id + '" target="_blank" rel="noopener">arXiv:' + it.id + '</a>' : ''));
-    var pages = (it.pages || []).map(function (k) { var n = NAMES[k] || { name: k, icon: '' }; return '<a href="' + k + '.html">' + n.icon + ' ' + esc(n.name) + '</a>'; }).join('');
+      ? '<a class="src" href="' + it.url + '" target="_blank" rel="noopener">' + esc(it.source || 'Source') + ' ↗</a>'
+      : ((it.doi ? '<a class="src" href="https://doi.org/' + it.doi + '" target="_blank" rel="noopener">Journal ↗</a>' : '') +
+         (it.id ? '<a class="src" href="https://arxiv.org/abs/' + it.id + '" target="_blank" rel="noopener">arXiv:' + it.id + ' ↗</a>' : ''));
+    var pages = (it.pages || []).map(function (k) {
+      var n = NAMES[k] || { name: k, icon: '' };
+      return '<a href="' + k + '.html">' + n.icon + ' ' + esc(n.name) + '</a>';
+    }).join('');
+    var stats = extractStats(it);
+    var statsHTML = stats.length ? '<div class="dg-stats">' + stats.map(function (st) { return '<span class="dg-stat-pill">' + esc(st) + '</span>'; }).join('') + '</div>' : '';
     var numBlock = it.num ? '<div class="dg-num"><b>Key numbers.</b> ' + esc(it.num) + '</div>' : '';
-    return '<article class="dg-card' + (isNews ? ' news' : '') + '">' +
-      '<div class="dg-meta">' + badge + '<span>' + esc(it.when) + '</span><span>' + (it.tags || []).map(esc).join(' · ') + '</span></div>' +
+    var tagsLine = (it.tags || []).length ? '<div class="dg-card-tags">' + (it.tags || []).map(function (t) { return '#' + esc(t); }).join(' · ') + '</div>' : '';
+    var bodyInner = '<div class="dg-body">' +
+      '<p><b>' + (isNews ? 'What happened.' : 'What they did.') + '</b> ' + esc(it.did) + '</p>' +
+      numBlock +
+      '<p><b>Why it matters.</b> ' + esc(it.why) + '</p>' +
+      tagsLine + '</div>';
+    var bodyHTML = (mode === 'compact')
+      ? '<details class="dg-details"><summary>Read summary &amp; why it matters</summary>' + bodyInner + '</details>'
+      : bodyInner;
+    var bgLinks = pages ? '<span class="dg-bg-label">Background:</span>' + pages : '';
+    var pickLabel = isPick ? '<div class="dg-pick-label">★ Today\'s pick</div>' : '';
+
+    return '<article class="dg-card ' + (isNews ? 'news' : it.st) + (isPick ? ' pick' : '') + '" id="' + esc(key) + '">' +
+      pickLabel +
+      '<div class="dg-meta-row">' +
+        '<div class="dg-meta">' + badge + methodBadge + '<span>' + esc(it.when) + '</span></div>' +
+        '<div class="dg-actions">' +
+          '<button type="button" class="dg-act" data-copy="' + esc(key) + '" title="Copy direct link">🔗</button>' +
+          '<button type="button" class="dg-act" data-save="' + esc(key) + '" aria-pressed="' + isSaved + '" title="Save to local reading list">' + (isSaved ? '★ Saved' : '☆ Save') + '</button>' +
+        '</div>' +
+      '</div>' +
       '<div class="dg-h" role="heading" aria-level="3"><a href="' + href + '" target="_blank" rel="noopener">' + esc(it.title) + '</a></div>' +
       '<div class="dg-who">' + esc(it.who) + '</div>' +
-      '<p><b>' + (isNews ? 'What happened.' : 'What they did.') + '</b> ' + esc(it.did) + '</p>' + numBlock +
-      '<p><b>Why it matters.</b> ' + esc(it.why) + '</p>' +
-      '<div class="dg-links">' + src + pages + '</div></article>';
+      statsHTML +
+      bodyHTML +
+      '<div class="dg-links">' + src + bgLinks + '</div>' +
+      '</article>';
   }
-  function sectionHTML(title, items) {
+
+  function sectionHTML(title, items, allowPick) {
     if (!items.length) return '';
-    return '<div class="dg-section-title" role="heading" aria-level="2">' + esc(title) + '<span class="dg-count">' + items.length + (items.length === 1 ? ' item' : ' items') + '</span></div>' +
-      '<div class="dg-list">' + items.map(cardHTML).join('') + '</div>';
+    var mins = estReadMinutes(items, '');
+    var cardsHTML = items.map(function (it, i) {
+      return cardHTML(it, !!(allowPick && i === 0));
+    }).join('');
+    return '<div class="dg-section-title" role="heading" aria-level="2">' + esc(title) +
+      '<span class="dg-count">' + items.length + (items.length === 1 ? ' item' : ' items') + ' · ~' + mins + ' min</span></div>' +
+      '<div class="dg-list">' + cardsHTML + '</div>';
   }
+
+  function updateSavedCount() {
+    var b = $('dgSavedBtn');
+    if (b) b.textContent = 'Saved (' + savedSet.size + ')';
+  }
+
+  function wireCards() {
+    $('dgList').querySelectorAll('[data-save]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var k = btn.getAttribute('data-save');
+        if (savedSet.has(k)) savedSet.delete(k); else savedSet.add(k);
+        storeSet(SAVE_KEY, JSON.stringify(Array.from(savedSet)));
+        updateSavedCount();
+        if (sec === 'saved') { render(); return; }
+        var nowSaved = savedSet.has(k);
+        btn.setAttribute('aria-pressed', String(nowSaved));
+        btn.textContent = nowSaved ? '★ Saved' : '☆ Save';
+      });
+    });
+    $('dgList').querySelectorAll('[data-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var k = btn.getAttribute('data-copy');
+        var url = location.origin + location.pathname + (view.isWeek ? '' : '?edition=' + encodeURIComponent(view.key)) + '#' + k;
+        function done() {
+          var prev = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(function () { btn.textContent = prev; }, 1200);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(done).catch(function () {
+            try { history.replaceState(null, '', '#' + k); } catch (e) {}
+            done();
+          });
+        } else {
+          try { history.replaceState(null, '', '#' + k); } catch (e) {}
+          done();
+        }
+      });
+    });
+  }
+
   function render() {
-    $('dgDate').textContent = view.date;
-    var topics = ['all']; view.items.forEach(function (it) { (it.tags || []).forEach(function (t) { if (topics.indexOf(t) < 0) topics.push(t); }); });
-    if (topics.indexOf(topic) < 0) topic = 'all';
-    $('dgTags').innerHTML = topics.map(function (t) { return '<button type="button" data-tag="' + t + '" aria-pressed="' + (t === topic) + '">' + (t === 'all' ? 'All topics' : esc(t)) + '</button>'; }).join('');
-    $('dgTags').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { topic = b.getAttribute('data-tag'); render(); }); });
-    $('dgSecs').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-sec') === sec); });
-    $('dgTheme').innerHTML = '<div class="dg-th" role="heading" aria-level="2">' + esc(view.label) + '</div><p style="margin:0">' + esc(view.lead) + '</p><p style="margin:.5rem 0 0;font-size:.82rem;color:var(--text-muted)">Last checked ' + esc(view.checked) + '. New editions every morning.</p>';
-    function vis(it) { return matchesSec(it) && (topic === 'all' || (it.tags || []).indexOf(topic) >= 0); }
-    var research = view.items.filter(function (it) { return it.section === 'research' && vis(it); });
-    var industry = view.items.filter(function (it) { return it.section === 'industry' && vis(it); });
-    var out = sectionHTML('Research', research) + sectionHTML('Industry & News', industry);
-    $('dgList').innerHTML = out || '<p class="dg-empty">Nothing matches that filter.</p>';
+    var pool = sourceItems();
+    updateSavedCount();
+    $('dgDate').textContent = sec === 'saved' ? 'Your saved reading list (stored locally in this browser)' : view.date;
+
+    /* Category bucket pills */
+    var bucketHTML = BUCKETS.map(function (b) {
+      var cnt = pool.filter(function (it) { return matchesSec(it) && itemInBucket(it, b.key); }).length;
+      if (b.key !== 'all' && cnt === 0) return '';
+      return '<button type="button" data-bucket="' + b.key + '" aria-pressed="' + (b.key === bucket) + '">' +
+        esc(b.label) + '<span class="dg-tc">' + cnt + '</span></button>';
+    }).join('');
+    $('dgBuckets').innerHTML = bucketHTML;
+    $('dgBuckets').querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        bucket = b.getAttribute('data-bucket');
+        topic = 'all';
+        render();
+      });
+    });
+
+    /* Granular tags inside collapsible drawer */
+    var tagCounts = {};
+    pool.filter(matchesSec).forEach(function (it) {
+      (it.tags || []).forEach(function (t) { tagCounts[t] = (tagCounts[t] || 0) + 1; });
+    });
+    var tagList = Object.keys(tagCounts).sort();
+    if (topic !== 'all' && !tagCounts[topic]) topic = 'all';
+    $('dgTags').innerHTML = tagList.length
+      ? tagList.map(function (t) {
+          return '<button type="button" data-tag="' + esc(t) + '" aria-pressed="' + (t === topic) + '">' +
+            esc(t) + '<span class="dg-tc">' + tagCounts[t] + '</span></button>';
+        }).join('')
+      : '<span class="dg-subtags-note">No tags in this view.</span>';
+    $('dgTags').querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var clicked = b.getAttribute('data-tag');
+        topic = (topic === clicked) ? 'all' : clicked;
+        if (topic !== 'all') bucket = 'all';
+        render();
+      });
+    });
+
+    $('dgMoreBtn').setAttribute('aria-expanded', String(moreOpen));
+    $('dgMoreBtn').textContent = moreOpen ? 'More filters ▴' : 'More filters ▾';
+    $('dgSubTags').hidden = !moreOpen;
+
+    $('dgSecs').querySelectorAll('button').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-sec') === sec);
+    });
+    $('dgViewToggle').querySelectorAll('button').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-mode') === mode);
+    });
+
+    /* Active filter chip + Clear */
+    var chip = $('dgActiveChip');
+    var activeParts = [];
+    if (bucket !== 'all') {
+      var bk = BUCKETS.filter(function (x) { return x.key === bucket; })[0];
+      if (bk) activeParts.push(bk.label);
+    }
+    if (topic !== 'all') activeParts.push('#' + topic);
+    if (activeParts.length) {
+      chip.hidden = false;
+      chip.innerHTML = '<span>Filtered by:</span>' +
+        activeParts.map(function (p) { return '<span class="dg-active-pill">' + esc(p) + '</span>'; }).join('') +
+        '<button type="button" class="dg-clear-btn" id="dgClearBtn">Clear filters</button>';
+      $('dgClearBtn').addEventListener('click', function () { bucket = 'all'; topic = 'all'; render(); });
+    } else {
+      chip.hidden = true;
+      chip.innerHTML = '';
+    }
+
+    function vis(it) {
+      return matchesSec(it) && itemInBucket(it, bucket) && (topic === 'all' || (it.tags || []).indexOf(topic) >= 0);
+    }
+    var research = pool.filter(function (it) { return it.section === 'research' && vis(it); });
+    var industry = pool.filter(function (it) { return it.section === 'industry' && vis(it); });
+    var shownItems = research.concat(industry);
+    var totalRead = mode === 'compact'
+      ? Math.max(1, Math.round(shownItems.length * 0.35))
+      : estReadMinutes(shownItems, sec === 'saved' ? '' : view.lead);
+
+    $('dgReadTime').textContent = '~' + totalRead + ' min read';
+
+    if (sec === 'saved') {
+      $('dgTheme').innerHTML =
+        '<div class="dg-theme-head">' +
+          '<div class="dg-th" role="heading" aria-level="2">Saved Reading List</div>' +
+          '<div class="dg-theme-stats">' + savedSet.size + ' saved across all editions</div>' +
+        '</div>' +
+        '<p>Bookmarks are stored locally in your browser so you can come back to papers without creating an account. Use the ☆ Save / ★ Saved button on any card to update this list.</p>';
+    } else {
+      var latestHtml = view.isWeek
+        ? '<div class="dg-latest-note"><strong>Latest (' + esc(view.latestDate) + '):</strong> ' + esc(view.latestLead) +
+          ' <button type="button" id="dgJumpLatest">Open full ' + esc(view.latestDate) + ' edition →</button></div>'
+        : '';
+      var sparkHtml = view.isWeek ? sparkHTML() : '';
+      $('dgTheme').innerHTML =
+        '<div class="dg-theme-head">' +
+          '<div class="dg-th" role="heading" aria-level="2">' + esc(view.label) + '</div>' +
+          '<div class="dg-theme-stats">' + view.items.length + ' items · ~' + estReadMinutes(view.items, view.lead) + ' min full read</div>' +
+        '</div>' +
+        '<p>' + esc(view.lead) + '</p>' +
+        latestHtml +
+        sparkHtml +
+        '<p class="dg-theme-foot">Last checked ' + esc(view.checked) + '. New editions every morning. Saved bookmarks stay local in your browser.</p>';
+      var jl = $('dgJumpLatest');
+      if (jl) {
+        jl.addEventListener('click', function () {
+          view = VIEWS[1];
+          sel.value = 1;
+          bucket = 'all'; topic = 'all'; sec = 'all';
+          try { var u = new URL(location.href); u.searchParams.set('edition', view.key); history.replaceState(null, '', u); } catch (e) {}
+          render();
+        });
+      }
+      $('dgTheme').querySelectorAll('.dg-spark-row').forEach(function (b) {
+        b.addEventListener('click', function () {
+          bucket = b.getAttribute('data-bucket');
+          topic = 'all';
+          render();
+        });
+      });
+    }
+
+    var out = sectionHTML('Research', research, sec !== 'saved') + sectionHTML('Industry & News', industry, false);
+    if (out) {
+      $('dgList').innerHTML = out;
+      wireCards();
+    } else if (sec === 'saved' && savedSet.size === 0) {
+      $('dgList').innerHTML = '<p class="dg-empty">No saved items yet. Click <strong>☆ Save</strong> on any paper or news card to build your reading list.</p>';
+    } else {
+      $('dgList').innerHTML = '<p class="dg-empty">Nothing matches that filter. Try clearing a topic or switching editions.</p>';
+    }
   }
-  sel.addEventListener('change', function () { view = VIEWS[+sel.value]; try { var u = new URL(location.href); u.searchParams.set('edition', view.key); history.replaceState(null, '', u); } catch (e) {} topic = 'all'; render(); });
-  $('dgSecs').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { sec = b.getAttribute('data-sec'); render(); }); });
-  $('dgStamp').innerHTML = 'Updated every morning · latest ' + esc(newest.date) + ' · <a href="#method">how it\'s put together</a>';
+
+  sel.addEventListener('change', function () {
+    view = VIEWS[+sel.value];
+    if (sec === 'saved') sec = 'all';
+    try { var u = new URL(location.href); u.searchParams.set('edition', view.key); history.replaceState(null, '', u); } catch (e) {}
+    bucket = 'all'; topic = 'all';
+    render();
+  });
+  $('dgSecs').querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () { sec = b.getAttribute('data-sec'); render(); });
+  });
+  $('dgMoreBtn').addEventListener('click', function () {
+    moreOpen = !moreOpen;
+    $('dgMoreBtn').setAttribute('aria-expanded', String(moreOpen));
+    $('dgMoreBtn').textContent = moreOpen ? 'More filters ▴' : 'More filters ▾';
+    $('dgSubTags').hidden = !moreOpen;
+  });
+  $('dgViewToggle').querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      mode = b.getAttribute('data-mode');
+      storeSet(MODE_KEY, mode);
+      render();
+    });
+  });
+
+  $('dgStamp').innerHTML = 'Updated every morning · latest ' + esc(newest.date) + ' · <a href="#method">how it\'s put together</a> · <a href="https://amotoolkit.com/feed-amo-daily.xml">📡 RSS</a>';
   render();
+
+  /* Jump to shared card anchor on initial load */
+  if (location.hash && location.hash.length > 1) {
+    var targetId = location.hash.slice(1);
+    var targetEl = document.getElementById(targetId);
+    if (targetEl) {
+      setTimeout(function () {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        targetEl.classList.add('is-flash');
+        setTimeout(function () { targetEl.classList.remove('is-flash'); }, 1800);
+      }, 150);
+    }
+  }
 })();
 </script>
 </body>

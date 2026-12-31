@@ -59,10 +59,12 @@ Window: from the previous edition's `checked` date to now (usually the last ~24â
 ## 4. Finish
 1. Verify: `node -e "$(sed -n '/^var EDITIONS = \[/,/^];/p' pages/arxiv-digest.html); console.log(EDITIONS.length)"` runs, and
    `python3 tests/formula_regression.py` ends in `OK` (`test_arxiv_digest`).
-2. Append a dated entry to `docs/page-notes/arxiv-digest.md`: items added (with URLs), preprints promoted, and candidates left out
+2. Rebuild the RSS feed: `node scripts/build_feed.js` (regenerates `feed-amo-daily.xml` at the repo root from the `EDITIONS`
+   literal you just edited â€” run this any time `EDITIONS` changes, since the feed file is static and not built on request).
+3. Append a dated entry to `docs/page-notes/arxiv-digest.md`: items added (with URLs), preprints promoted, and candidates left out
    with the reason.
-3. Commit with explicit paths (`git add pages/arxiv-digest.html docs/page-notes/arxiv-digest.md`), message
+4. Commit with explicit paths (`git add pages/arxiv-digest.html feed-amo-daily.xml docs/page-notes/arxiv-digest.md`), message
    `The AMO Daily: <YYYY-MM-DD>` plus the attribution lines from the session's system reminder. Move any `.lock` or `tmp_obj_*`
    file git leaves into `.git/_to_delete/<date>/` (this sandbox cannot delete; never put anything under `.git/refs`). Do not push.
-4. Write `free <now>` to the lock. Summarise: the items added (one line each), promotions, and what was left out and why. If a
+5. Write `free <now>` to the lock. Summarise: the items added (one line each), promotions, and what was left out and why. If a
    result looks like a new record, say so for the monthly records check; do not edit `pages/records.html` here.
