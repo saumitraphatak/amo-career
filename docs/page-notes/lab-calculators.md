@@ -79,3 +79,5 @@ The seven route-cards open their chapters (`data-chapter` 1–7). The Page Playb
 ## 2026-11-14: citation check 2 + contrast pass 2
 - Foot, Atomic Physics: correct OUP DOI restored.
 - 2026-12-06: Modulators: β slider and a power-vs-β plot (J₀², J₁², J₂²; AM: carrier and ±1) with the carrier null at 2.405, the ±1 peak at 1.84 (33.9 % each) and the PDH optimum at 1.08 marked; canvases redraw when the tab opens (they were sized while hidden).
+
+- 2026-12-31: Hood Lab EOM callout corrected by Saumitra: the 9.19 GHz Cs offset comes from separate lasers with a beat-note lock, not a resonant EOM; the ~200 MHz free-space EOM is for lithium. The unsourced ">10 dB for 5 MHz off resonance" figure was dropped. The 20 MHz PDH EOM for the 685 nm cavity is kept but not confirmed.
