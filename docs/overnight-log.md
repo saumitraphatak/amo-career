@@ -415,3 +415,29 @@ Newest entries at the bottom. Each overnight run appends one entry covering: dat
 
 ## 2026-12-22: Safari fix
 - Saumitra reported many pages not opening in Safari. Found: an unguarded localStorage read at the top of main.js throws in Safari with "Block All Cookies", stopping main.js, so pages had no nav and invisible content (reproduced in Chromium by making storage throw: 41/41 pages broken before, 0 after). Fixed with AMOStore; also made the service worker redirect-safe for Safari (cache v4), removed a regex lookbehind from versus.js (Safari < 16.4) and added a roundRect fallback (Safari < 16). main.js v62, versus.js v4. Not tested in real Safari (no WebKit in the sandbox).
+
+## 2026-12-31: Depth pass — reference tables and a "show all tabs" toggle (Gemini; reviewed, logged and committed by Claude)
+
+Gemini's own run (`.git/overnight-lock`: `Gemini: depth-pass`), left uncommitted; reviewed and committed here per
+"Working alongside other agents" in CLAUDE.md.
+
+- **New reference content** on four pages that were thinner than their neighbours: Apparatus Map gets a "Typical neutral-atom
+  apparatus specifications" table (UHV pressure/lifetime, glass-cell/viewport specs, MOT/bias-coil fields, objective NA/working
+  distance, tweezer/Rydberg laser power and noise budget, control-system timing); Optical Bench gets a "Lab Alignment &
+  Engineering Checklist" (aperture clipping at 3w/4w, Rayleigh range and confocal parameter, 4f relay axial sensitivity, thermal
+  lensing, PM-fiber mode-matching overlap — spot-checked the clipping-loss and mode-overlap numbers against the standard Gaussian-
+  beam formulas, both correct); Records gets a "Why headline numbers aren't always comparable" table (RB vs. Bell/XEB, hero-pair
+  vs. full-array, post-selected vs. raw, T₁/T₂* vs. T₂ with dynamical decoupling, and detected-vs-corrected-vs-Λ for QEC); SLM
+  Hologram gets an "Experimentalist Lab Notes & Troubleshooting" section (diffraction-efficiency/blazing envelope, zero-order DC
+  leakage suppression, phase-LUT/LC-flicker calibration, thermal wavefront drift, GS vs. WGS vs. MRAF trade-offs).
+- **"Show all" tab-stacking toggle** on 9 tabbed pages (atom-library, cooling-simulator, lab-calculators, lab-techniques,
+  laser-locking, paper-syllabus, qc-landscape, zernike, polarimetry): a small button next to the tab bar switches between the
+  normal one-tab-at-a-time view and a stacked view with every panel visible and labelled, for in-page search (Ctrl/Cmd+F) and
+  skimming. Reduced-motion respected on the scroll-to-section jump; existing tab-click behavior is untouched (the toggle only
+  acts when stacked mode is on, so it layers on top of each page's own tab script rather than replacing it).
+- The 8 non-polarimetry pages carry a byte-identical ~80-line inline `<style>`/`<script>` block rather than a shared
+  `js/<name>.js?v=N` file (the convention in CLAUDE.md "Page scripts in js/pages/"); works correctly as shipped, but is a
+  maintenance nit worth factoring out in a follow-up pass if the same toggle is added to more pages.
+
+Verified before committing: `new Function(...)` on every `<script>` block across all 13 files; no regex lookbehind introduced
+(Safari < 16.4); `python3 tests/formula_regression.py` passes all 53 tests unchanged.

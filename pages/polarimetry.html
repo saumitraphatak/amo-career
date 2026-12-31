@@ -1486,5 +1486,51 @@
   </script>
 <div id="amo-nav-ready" hidden></div>
 <script>document.addEventListener('DOMContentLoaded', () => { const n = document.querySelector('.pol-tab-nav'); if (n && window.AMOTransitions) AMOTransitions.attachInk(n, '.pol-tab-btn.active'); });</script>
+<style id="amo-tab-layout-helper">
+.amo-stack-toggle{margin-left:auto;font:inherit;font-size:.76rem;font-weight:600;padding:.34rem .72rem;border-radius:999px;border:1px solid var(--border-med);background:var(--bg-card);color:var(--text-secondary);cursor:pointer;white-space:nowrap;flex-shrink:0;align-self:center}
+.amo-stack-toggle:hover,.amo-stack-toggle[aria-pressed="true"]{border-color:#e879f9;color:var(--text-primary);background:var(--bg-surface)}
+.pol-tab-nav.amo-stack-bar-sticky{position:sticky;top:64px;z-index:8;background:var(--bg-card);flex-wrap:wrap;padding:.35rem .5rem;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+body.amo-pol-stack .pol-section{display:block !important;opacity:1 !important;visibility:visible !important;position:static !important;transform:none !important;animation:none !important;margin-top:2rem;padding-top:1.7rem;border-top:1px solid var(--border);scroll-margin-top:132px}
+body.amo-pol-stack .pol-section:first-of-type{margin-top:1rem;padding-top:1rem;border-top:none}
+.amo-stack-label{display:none;font-family:var(--font-mono);font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#e879f9;margin:0 0 .85rem}
+body.amo-pol-stack .amo-stack-label{display:block}
+@media (max-width:720px){.pol-tab-nav.amo-stack-bar-sticky{position:static;box-shadow:none}.amo-stack-toggle{margin-left:0}}
+</style>
+<script>
+(function(){
+  'use strict';
+  var nav = document.querySelector('.pol-tab-nav');
+  if(!nav || nav.querySelector('.amo-stack-toggle')) return;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  nav.classList.add('amo-stack-bar-sticky');
+  var btns = Array.prototype.slice.call(nav.querySelectorAll('.pol-tab-btn'));
+  var secs = Array.prototype.slice.call(document.querySelectorAll('.pol-section'));
+  btns.forEach(function(b, i){
+    var s = secs[i];
+    if(s && !s.querySelector('.amo-stack-label')){
+      var lbl = document.createElement('div');
+      lbl.className = 'amo-stack-label';
+      lbl.textContent = (b.textContent || '').replace(/\s+/g,' ').trim();
+      s.insertBefore(lbl, s.firstChild);
+    }
+    b.addEventListener('click', function(){
+      if(!document.body.classList.contains('amo-pol-stack') || !s) return;
+      setTimeout(function(){ s.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'}); }, 20);
+    });
+  });
+  var tgl = document.createElement('button');
+  tgl.type = 'button';
+  tgl.className = 'amo-stack-toggle';
+  function setStacked(on){
+    document.body.classList.toggle('amo-pol-stack', on);
+    tgl.setAttribute('aria-pressed', on ? 'true' : 'false');
+    tgl.textContent = on ? 'Tabs view' : 'Show all';
+    setTimeout(function(){ try{ window.dispatchEvent(new Event('resize')); }catch(e){} }, 80);
+  }
+  tgl.addEventListener('click', function(){ setStacked(!document.body.classList.contains('amo-pol-stack')); });
+  nav.appendChild(tgl);
+  setStacked(true);
+})();
+</script>
 </body>
 </html>

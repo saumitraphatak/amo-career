@@ -432,6 +432,38 @@
         </div>
       </section>
 
+      <!-- 03 Experimentalist Lab Notes & Troubleshooting -->
+      <section class="section-block" id="slm-lab-notes">
+        <h2 class="section-title"><span class="accent">03</span> Experimentalist Lab Notes &amp; Troubleshooting</h2>
+        <p class="section-desc">
+          Simulations converge cleanly on an ideal phase screen, but real liquid-crystal-on-silicon (LCoS) SLMs in neutral-atom tweezer apparatuses run into finite fill factor, phase flicker, and optical aberrations. Use this checklist when moving from a simulated mask to atoms.
+        </p>
+
+        <div class="topic-card" style="margin-top:0">
+          <h3>Key Practical Effects &amp; Fixes</h3>
+          <ul>
+            <li><strong>Diffraction efficiency &amp; blazing envelope:</strong> Pixelated phase modulation multiplies the focal plane by a $\operatorname{sinc}^2(\pi x p_{\text{SLM}} / \lambda f_{\text{obj}})$ envelope. Traps placed near the edge of the first-order FOV require significantly higher WGS weights to match the center depth, which reduces overall efficiency and lifts background speckle.</li>
+            <li><strong>Zero-order (DC) leakage suppression:</strong> Unmodulated light from pixel dead space and imperfect $2\pi$ stroke focuses on-axis. Combine a <strong>linear phase grating</strong> (shifts the array off-axis) with a mild <strong>defocus lens term</strong> (puts the DC spot in a different axial plane so a small razor blade or wire block in the intermediate $4f$ Fourier plane removes it without clipping traps).</li>
+            <li><strong>Phase-LUT (gamma) calibration &amp; LC flicker:</strong> Liquid-crystal birefringence is nonlinear in drive voltage and wavelength-dependent. Calibrate the 8-bit grayscale-to-$2\pi$ lookup table (LUT) at the exact trapping wavelength via a binary grating or Twyman–Green interferometer. Check for high-frequency frame-rate phase flicker (often 60–500 Hz) if it parametrically heats atoms near $2\nu_r$ or $2\nu_z$.</li>
+            <li><strong>Thermal wavefront drift at watt-level power:</strong> Multi-watt tweezer beams heat the SLM backplane and cause subtle defocus/astigmatism as laser power ramps. Water-cool the SLM mount, keep the incident beam slightly under-filled ($w_{\text{SLM}} / R_{\text{pupil}} \approx 0.7\text{–}0.9$) only as far as power allows, and verify trap frequencies with parametric heating after thermal equilibration.</li>
+            <li><strong>WGS vs. GS vs. MRAF trade-offs:</strong> Standard GS maximizes total diffraction efficiency but stalls at poor uniformity (~10–25% RMS spread). <strong>WGS</strong> reaches &lt;1% camera uniformity in ~20–30 iterations for discrete spot arrays. For continuous arbitrary potentials (rings, box traps, painted landscapes), switch to <strong>MRAF</strong> (Mixed-Region Amplitude Freedom), trading efficiency for a quiet signal region free of speckle.</li>
+          </ul>
+        </div>
+
+        <div class="out-grid" style="margin-top:var(--sp-4)">
+          <div class="out-card">
+            <div class="out-lbl">Pre-Atom Camera Check</div>
+            <div class="out-val" style="font-size:.95rem">&sigma;<sub>I</sub> / I&#772; &lt; 2&ndash;3%</div>
+            <div class="out-sub">Then refine to &lt;1% with atom light-shift spectroscopy</div>
+          </div>
+          <div class="out-card">
+            <div class="out-lbl">Recommended Offset</div>
+            <div class="out-val" style="font-size:.95rem">20&ndash;35% of FOV</div>
+            <div class="out-sub">Clears DC ghost while staying inside the sinc&sup2; envelope</div>
+          </div>
+        </div>
+      </section>
+
     </div>
   </div>
 </main>

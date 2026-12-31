@@ -2120,5 +2120,86 @@ In Python: <code>sympy.physics.wigner.wigner_3j(j1, j2, j3, m1, m2, m3)</code></
 
   </script>
 <div id="amo-nav-ready" hidden></div>
+<style id="amo-tab-layout-helper">
+.amo-stack-toggle{margin-left:auto;font:inherit;font-size:.76rem;font-weight:600;padding:.34rem .72rem;border-radius:999px;border:1px solid var(--border-med);background:var(--bg-card);color:var(--text-secondary);cursor:pointer;white-space:nowrap;flex-shrink:0;transition:border-color .15s,color .15s,background .15s}
+.amo-stack-toggle:hover,.amo-stack-toggle[aria-pressed="true"]{border-color:var(--page-color,var(--accent));color:var(--text-primary);background:var(--bg-surface)}
+.amo-stack-scope.amo-stack-on > .tab-panel,.amo-stack-scope.amo-stack-on .tab-panel{display:block !important;opacity:1 !important;visibility:visible !important;position:static !important;transform:none !important;animation:none !important;margin-top:2rem;padding-top:1.7rem;border-top:1px solid var(--border);scroll-margin-top:132px}
+.amo-stack-scope.amo-stack-on > .tab-panel:first-of-type{margin-top:1rem;padding-top:1rem;border-top:none}
+.amo-stack-label{display:none;font-family:var(--font-mono);font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--page-color,var(--text-muted));margin:0 0 .85rem}
+.amo-stack-scope.amo-stack-on .amo-stack-label{display:block}
+.amo-stack-bar-sticky{position:sticky;top:64px;z-index:8;background:var(--bg-card);border-radius:12px;padding:.35rem .5rem;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+@media (max-width:720px){.amo-stack-bar-sticky{position:static;box-shadow:none;padding:0}.amo-stack-toggle{margin-left:0}}
+</style>
+<script>
+(function(){
+  'use strict';
+  var DEFAULT_STACK = false;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function findScope(bar){
+    var el = bar.parentElement;
+    while(el && el !== document.body){
+      if(el.querySelectorAll('.tab-panel').length >= 2) return el;
+      el = el.parentElement;
+    }
+    return bar.parentElement;
+  }
+  function directPanels(bar, scope){
+    var btns = Array.prototype.slice.call(bar.querySelectorAll('.tab-btn'));
+    var list = [];
+    btns.forEach(function(b){
+      var id = b.getAttribute('aria-controls') || b.getAttribute('data-tab') || b.getAttribute('data-target');
+      var p = null;
+      if(id){
+        p = document.getElementById(id) || document.getElementById('tab-' + id) || scope.querySelector('.tab-panel[data-tab="' + id + '"]');
+      }
+      if(p && list.indexOf(p) === -1) list.push({btn:b, panel:p});
+    });
+    if(!list.length){
+      var ps = Array.prototype.slice.call(scope.children).filter(function(c){ return c.classList && c.classList.contains('tab-panel'); });
+      ps.forEach(function(p, i){ if(btns[i]) list.push({btn:btns[i], panel:p}); });
+    }
+    return list;
+  }
+  function kickResize(){
+    setTimeout(function(){ try{ window.dispatchEvent(new Event('resize')); }catch(e){} }, 80);
+  }
+  document.querySelectorAll('.tab-bar').forEach(function(bar){
+    if(bar.querySelector('.amo-stack-toggle')) return;
+    var scope = findScope(bar);
+    var pairs = directPanels(bar, scope);
+    if(pairs.length < 2) return;
+    if(DEFAULT_STACK) bar.classList.add('amo-stack-bar-sticky');
+    pairs.forEach(function(pair){
+      if(!pair.panel.querySelector('.amo-stack-label')){
+        var lbl = document.createElement('div');
+        lbl.className = 'amo-stack-label';
+        lbl.textContent = (pair.btn.textContent || '').replace(/\s+/g,' ').trim();
+        pair.panel.insertBefore(lbl, pair.panel.firstChild);
+      }
+    });
+    var tgl = document.createElement('button');
+    tgl.type = 'button';
+    tgl.className = 'amo-stack-toggle';
+    function setStacked(on){
+      scope.classList.toggle('amo-stack-on', on);
+      tgl.setAttribute('aria-pressed', on ? 'true' : 'false');
+      tgl.textContent = on ? 'Tabs view' : 'Show all';
+      tgl.title = on ? 'Switch back to single-tab view' : 'Stack all sections vertically';
+      kickResize();
+    }
+    tgl.addEventListener('click', function(){ setStacked(!scope.classList.contains('amo-stack-on')); });
+    bar.appendChild(tgl);
+    pairs.forEach(function(pair){
+      pair.btn.addEventListener('click', function(){
+        if(!scope.classList.contains('amo-stack-on')) return;
+        setTimeout(function(){
+          pair.panel.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'});
+        }, 20);
+      });
+    });
+    setStacked(DEFAULT_STACK);
+  });
+})();
+</script>
 </body>
 </html>

@@ -135,6 +135,49 @@
 
       <div id="rbCats"></div>
 
+      <section class="rb-cat" id="caveats">
+        <h2>Why headline numbers aren&rsquo;t always comparable</h2>
+        <p>Before comparing two cards across platforms (or even across two papers on the same platform), check what protocol, subset, and loss model produced the number.</p>
+        <div style="overflow-x:auto">
+          <table class="rb-caveat-tbl" style="width:100%;border-collapse:collapse;font-size:.86rem;line-height:1.55;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;overflow:hidden">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border-med);background:var(--rb-soft)">
+                <th scope="col" style="text-align:left;padding:.65rem .85rem;font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--rb)">Metric / Claim</th>
+                <th scope="col" style="text-align:left;padding:.65rem .85rem;font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--rb)">What it actually measures</th>
+                <th scope="col" style="text-align:left;padding:.65rem .85rem;font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--rb)">Common pitfall when comparing</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:.6rem .85rem;color:var(--text-primary);font-weight:600">SPAM vs. RB vs. Bell / XEB</td>
+                <td style="padding:.6rem .85rem;color:var(--text-secondary)">Randomized benchmarking (RB) separates gate error per Clifford from state-prep &amp; measurement (SPAM). Bell-state fidelity and XEB estimate entangling performance directly.</td>
+                <td style="padding:.6rem .85rem;color:var(--text-secondary)">SPAM-corrected Bell fidelities look higher than raw RB; coherent over-rotation errors show up differently under Clifford twirling than in a single targeted circuit.</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:.6rem .85rem;color:var(--text-primary);font-weight:600">One pair vs. Full array</td>
+                <td style="padding:.6rem .85rem;color:var(--text-secondary)">Hero pair measurements isolate the best-tuned two qubits; full-system averages fold in beam/flux inhomogeneity, crosstalk, and spectator errors.</td>
+                <td style="padding:.6rem .85rem;color:var(--text-secondary)">A 99.9%+ hero pair does not predict logical error rate if worst-percentile qubits sit near or above the fault-tolerance threshold.</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:.6rem .85rem;color:var(--text-primary);font-weight:600">Post-selected vs. Raw</td>
+                <td style="padding:.6rem .85rem;color:var(--text-secondary)">Conditional (heralded or loss-rejected) numbers drop shots where an atom escaped or a photon was lost.</td>
+                <td style="padding:.6rem .85rem;color:var(--text-secondary)">Erasure/loss conversion helps QEC thresholds, but unheralded leakage silently hurts logical decoding unless folded back into the physical error rate.</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:.6rem .85rem;color:var(--text-primary);font-weight:600">T₁, T₂*, T₂<sup>echo</sup>, T₂<sup>DD</sup></td>
+                <td style="padding:.6rem .85rem;color:var(--text-secondary)">T₁ is energy relaxation; T₂* includes static/slow dephasing; Hahn echo cancels DC drifts; dynamical decoupling (XY8/CPMG) filters low-frequency noise.</td>
+                <td style="padding:.6rem .85rem;color:var(--text-secondary)">Comparing T₂<sup>DD</sup> on one platform against T₂* on another exaggerates coherence gaps by 10&times;&ndash;100&times;. Divide by gate time t<sub>2Q</sub> for a fairer ratio.</td>
+              </tr>
+              <tr>
+                <td style="padding:.6rem .85rem;color:var(--text-primary);font-weight:600">QEC: detected vs. corrected vs. &Lambda;</td>
+                <td style="padding:.6rem .85rem;color:var(--text-secondary)">Error-detecting codes discard flagged shots; error-correcting codes fix them in-line. &Lambda; = &epsilon;<sub>d</sub> / &epsilon;<sub>d+2</sub> measures error suppression per code-distance step.</td>
+                <td style="padding:.6rem .85rem;color:var(--text-secondary)">Error-detected logical qubit counts are typically 2&times; larger than error-corrected counts on the same hardware. Always check whether decoding ran in real time.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <section class="rb-cat" id="method">
         <h2>How entries are chosen</h2>
         <ul class="rb-method">
