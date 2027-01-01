@@ -176,3 +176,31 @@ Left out:
 - Phys. Rev. Research 8, 043261 (near-deterministic tweezer loading via repulsive barricades, 17 Dec) and 8, 043268 (minimally destructive fast imaging with coherent excitation, 17 Dec), and PRX 16, 041074 (Rydberg-array spectral functions, 10 Dec) — seen in search results only, not opened; before the window. Candidates for a future quiet day if their pages can be read.
 - Tsai et al. PRL (30 Dec edition): the APS abstract page showed a Cloudflare "verify you are human" check in the built-in browser, so it was left untouched and the published date (22 Dec, PRL 137, 263401, seen only in a search snippet) is still NOT used; arXiv:2603.21643 shows no journal ref yet. `when` stays "accepted 9 Nov 2026".
 - Records: nothing today looks like a records-board candidate (the 2.2(3) dB molecular squeezing could be noted under molecules if the board tracks that).
+
+## 2027-01-01 — Friday edition (scheduled run)
+
+Window 31 Dec 2026 – 1 Jan 2027 (the Fri 1 Jan arXiv mailing, papers submitted 31 Dec: 5 new atom-ph, 108 new quant-ph, 2 new
+quant-gas, 14 new physics.optics), plus one Phys. Rev. X paper from late December that no earlier edition had covered. The four
+"new" lists and every arXiv abs page used were read in the built-in browser (WebFetch of the atom-ph list again returned the stale
+3 Dec cached copy). No neutral-atom industry news with a primary source fell in the window, so the edition has no news item and
+the lead says so. `EDITIONS` now holds 6 editions (under the 30 cap, nothing trimmed). ld+json dateModified → 2027-01-01. Feed
+rebuilt (6 editions, 30 items; xmllint OK). Not a Monday, so no promotion check.
+
+Added:
+- Research (pick) — Hu, Li, Jia, … Covey, "An atomic quantum processing architecture with streamed ancilla arrays", https://arxiv.org/abs/2612.50999 (31 Dec; experiment; ancillas at 0.55 m/s, two-qubit gates ≳97%, four-atom GHZ, galvo-tracked imaging of moving atoms). Affiliations not on the abs page, so not given.
+- Research — Šumarac, Qiu, Tsesses, … Lukin, Vuletić, "Controlling Rydberg atom-polariton interactions: from exceptional points to fast readout", Phys. Rev. X, DOI 10.1103/bm5h-5jpx, arXiv https://arxiv.org/abs/2601.06345. Held over: published in December before the window (MIT News, 23 Dec: https://news.mit.edu/2026/physicists-use-light-to-see-atom-without-illuminating-it-1223, which gives the journal and DOI). The APS abstract page showed a Cloudflare "verify you are human" check in the built-in browser, so it was left untouched and the journal page was NOT read; marked peer-reviewed on the strength of MIT News's statement of publication and DOI. The arXiv abs page (no journal-ref yet) and arXiv HTML v1 were read; the figures (47(5)% single shot within 30 µs; 79(4)% with 20 × 10 µs repetitions; ~90% preparation; path to ~99%) are from v1 and the entry says they are unchecked against the published version. Secondary coverage (ScienceAlert, Xenospectrum, etc.) mentioned ~20 µm separation and ~200 atoms per cloud; not used because it was not confirmed in a primary source. Exact PRX publication date (22 Dec per secondary sites) not used for the same reason. Re-check `when`/`num` when the APS page can be read.
+- Research — He, Gu, Xu, "AtomLossFEED: decoding delayed erasures with an effective energy", https://arxiv.org/abs/2612.50799 (31 Dec; simulation; [[144,12,12]] BB code, 3.6–5.6× lower logical error than reported BLT-8 at p = 0.2–0.6%; matches reported integer-programming MLE on surface codes).
+- Research — Borisov, Safin, "Reducing master-clock phase-noise infidelity in quantum processors with a room-temperature sapphire oscillator", https://arxiv.org/abs/2612.49501 (31 Dec; calculated infidelities; −163 dBc/Hz floor, >20 dB 1/f³ suppression, 2–4 orders lower infidelity, 10⁻⁹–10⁻⁷ from 50 ns to 100 ms).
+- Research — Maroń, Pachucki, "Helium fine structure through order mα^8 and the fine-structure constant", https://arxiv.org/abs/2612.50430 (31 Dec; theory; corrections 3.91(1) / −1.73(1) kHz; intervals 29 616 955.12(3) and 2 291 176.60(3) kHz; >50× lower uncertainty; α⁻¹ = 137.035 999 41(15)). No page key fits, so `pages: []`.
+
+Left out:
+- arXiv:2612.49829 (Wang … Feng, entanglement-assisted non-Hermitian sensing with two trapped ions, 31 Dec) — read; an ion-trap sensing experiment whose gain is conditional on postselection; outside the neutral-atom hardware focus on a day with stronger items.
+- arXiv:2612.50877 (Argüello … Wölk, multi-qubit gate compilation with global Ising interactions, 31 Dec) — read; theory with a trapped-ion (MAGIC) noise model; no atom-array link in the abstract.
+- arXiv:2612.50403 (Wen, Liu, generalized spin squeezing and cat states, 31 Dec) — read; abstract many-body theory, no concrete hardware proposal.
+- arXiv:2612.50260 (Maroń, Pachucki, α⁷m²/M recoil corrections in hydrogenic systems) — title/abstract seen on the list; a companion precision-theory paper, one Pachucki item is enough today.
+- Other 1 Jan atom-ph/quant-gas/optics entries (Area2Atom cluster structures, H₂⁺ dissociative recombination, edge-plasma rate coefficients, graphene nanophotonics, etc.) — titles/abstracts seen on the lists; outside scope.
+- The Quantum Insider 30–31 Dec (French update already noted on 31 Dec; PolyU QKD network; US PQC statement; seven predictions for 2027; EC €25M space QKD; UCSD $6M initiative) — listing read; none on neutral-atom/AMO hardware.
+- QuEra video "Why buy a quantum computer instead of renting one" (Yuval Boger on theCUBE, listed in Bob Sutor's 31 Dec daily update) — a video interview, not an announcement; not opened.
+- Infleqtion UK ProQure $18.2M (BizWest 28 Dec) — the underlying announcement was 6 Dec, already noted as before the window. Pasqal in Saudi Arabia (jawlah.co, 26 Dec) — secondary interview piece, no primary source; not opened.
+- Fujitsu $1.8bn build-up (Nikkei, 31 Dec) — superconducting/colour centres, outside scope; paywalled.
+- Records: nothing today looks like a records-board candidate. The helium α⁻¹ value is an independent determination but its stated uncertainty is larger than the best atom-recoil values; the ≳97% moving-atom gate is below stationary-gate records.
