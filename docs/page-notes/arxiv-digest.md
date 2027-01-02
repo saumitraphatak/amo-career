@@ -204,3 +204,29 @@ Left out:
 - Infleqtion UK ProQure $18.2M (BizWest 28 Dec) — the underlying announcement was 6 Dec, already noted as before the window. Pasqal in Saudi Arabia (jawlah.co, 26 Dec) — secondary interview piece, no primary source; not opened.
 - Fujitsu $1.8bn build-up (Nikkei, 31 Dec) — superconducting/colour centres, outside scope; paywalled.
 - Records: nothing today looks like a records-board candidate. The helium α⁻¹ value is an independent determination but its stated uncertainty is larger than the best atom-recoil values; the ≳97% moving-atom gate is below stationary-gate records.
+
+## 2027-01-02 — Saturday edition (scheduled run)
+
+Window 1–2 Jan 2027. arXiv has no Saturday mailing: the physics.atom-ph and quant-ph "new" lists (read in the built-in browser)
+still showed the Fri 1 Jan mailing, already covered, and a keyword scan of the 180 quant-ph entries found no atom-array paper that
+the 1 Jan edition had missed. No neutral-atom journal paper or company announcement from the window could be read at its source,
+so this edition catches up on three December papers and one December announcement that earlier editions had flagged or missed,
+and the lead says so. `EDITIONS` now holds 7 editions (under the 30 cap, nothing trimmed). ld+json dateModified → 2027-01-02.
+Feed rebuilt (7 editions, 34 items; xmllint OK). Not a Monday, so no promotion check.
+
+Added:
+- Research (pick) — Yokoyama, Kashimoto, Shibata, … Takasu, Takahashi (Kyoto University; Yaqumo Inc.), "Minimally destructive fast imaging of single atoms in an optical tweezer array with coherent excitation", Phys. Rev. Research 8, 043268, published 17 Dec 2026, DOI 10.1103/yk8d-43rk (https://journals.aps.org/prresearch/abstract/10.1103/yk8d-43rk, read via WebFetch, stored copy of 18 Dec), arXiv https://arxiv.org/abs/2605.24175 (read in the built-in browser; v2, no journal-ref yet). ¹⁷⁴Yb; 99.89(5)% discrimination, 98.80(44)% survival, 17.6 µs; heating about half of the incoherent scheme. This is the paper left out on 2026-12-19 because its journal page could not be opened; it is now published and read.
+- Research — Baldock, Matthies, Caldwell, Williams (Durham; UCL), "Near-deterministic loading of optical tweezer arrays via repulsive barricade potentials", Phys. Rev. Research 8, 043261, published 17 Dec 2026, DOI 10.1103/91d5-q7lf (https://journals.aps.org/prresearch/abstract/10.1103/91d5-q7lf, WebFetch stored copy), arXiv https://arxiv.org/abs/2604.22406 (abs page and HTML v2 read in the built-in browser). Proposal with 3D semiclassical Monte Carlo simulations; abstract: >1 s lifetimes, >80% after four cycles; arXiv v2 conclusion: 1.3(3) s for ⁸⁷Rb and CaF, predicted 87% / 81% after four cycles. Affiliations from the arXiv HTML. Flagged on 2026-12-31 as a quiet-day candidate.
+- Research — Biagioni, Bonvalet, Dardier, Bloch, Hofer, Browaeys, Ferrier-Barbut, "Light-assisted collisions between two dysprosium atoms in optical tweezers", https://arxiv.org/abs/2612.26882 (16 Dec; read in the built-in browser; no headline figures in the abstract). Flagged on 2026-12-29 as a quiet-day candidate. Affiliations not on the abs page, so not given.
+- News — DLR Quantum Computing Initiative, "Next milestone in neutral-atom research: PlanQc demonstrates a 2-qubit gate", https://qci.dlr.de/en/next-milestone-in-neutral-atom-research-planqc-demonstrates-a-2-qubit-gate/ (15 Dec 2026; DiNAQC project; Sr; global single-qubit 99.7% on 100 qubits by randomised benchmarking; first two-qubit gates shown as blockade Rabi oscillations, no fidelity; SPAM characterised, no values; final milestone summer 2027). Not covered by any earlier edition.
+
+Left out:
+- Shalev, Levi, Malkinson, Hen, Stern, Bar-Gill, "Hybrid magnetometry using diamond nitrogen-vacancy centers and rubidium cells", Science Advances, DOI 10.1126/sciadv.aek6516 (in press / published 1 Jan 2027 per the Hebrew University release https://www.afhu.org/2027/01/01/two-are-better-than-one-tiny-flaws-in-diamond-together-with-an-atomic-vapor-cell-read-magnetic-fields-more-precisely/ and TQI 1 Jan). In the window, but the science.org page showed a Cloudflare "verify you are human" check in the built-in browser, which was left untouched; the arXiv preprint (2508.15638v1) quotes "beyond 10 dB", which differs from the release's measured ×2 (strength) / ×3 (direction) and simulated >×10 in shielding, so the published numbers could not be confirmed. Also vapour-cell magnetometry, which earlier editions have treated as outside the array-hardware scope.
+- Eurasia Review / Indo-Pacific Defense FORUM, "AUKUS Partners Turn Quantum Research Into Maritime Capabilities" (1 Jan 2027) — read; a roundup of 2025–26 events (QuantX/Adelaide clock trials Nov 2025, Infleqtion Tiqker at sea in 2026, Q-CTRL Coral Sea trials Aug 2026); nothing new in the window.
+- Lin, Mei, Zhang, "Cold atomic ensembles as quantum antennas for distributed networks of single-atom arrays", PRA 114, L060602 (9 Dec 2026) — seen on the PRA Letters list (stored copy); proposal, before the window and not opened on its own page. Possible future quiet-day pick.
+- Fujitsu–Yaqumo STAR testing (electronicsforu, 9 Sep 2026) — old.
+- Motley Fool pieces on Infleqtion (1 Jan) and "Themes to watch in 2027" (2 Jan) — investment commentary, not announcements.
+- QuEra theCUBE video (in Bob Sutor's 31 Dec update) — already left out on 1 Jan.
+- Quantum Zeitgeist 1 Jan write-ups of 2612.50999 and 2612.50799 — both already in the 1 Jan edition.
+- Atom Computing $355M Series D (8 Dec) — still not opened at a primary source; left for Saumitra to decide on as a catch-up item.
+- Records: nothing today looks like a records-board candidate. The Yb imaging figures (99.89(5)% / 98.80(44)% in 17.6 µs) could be compared with the board's fast-imaging entries in the monthly check.
